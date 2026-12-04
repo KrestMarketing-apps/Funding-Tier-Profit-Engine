@@ -73,7 +73,7 @@ export const PROGRAMS: Record<ProgramKey, {
     partner: "Elite Legal Practice",
     primary: false,
     minDebt: 6000,
-    blockedStates: ["ID", "ND", "GA"],
+    blockedStates: ["ID", "ND"], // GA accepted as of 2026-11-18 (Legacy Capital / Alma)
     timing: "First program payment clears (weekly cohorts) → Funding Tier is paid 12 to 19 days later → you are paid the 20th of the following month.",
     chargebackFreeAfter: 1,
     payLagMonths: 1,
