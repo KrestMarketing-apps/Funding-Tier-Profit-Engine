@@ -8,6 +8,7 @@ export type PubInputs = {
   feePerRepWeek: number; weeksBilled: number; servicesPerRepMonth: number;
   deduction: number; monthsMultiple: number; stdRatePct: number; highRatePct: number; cliff: number;
   settlementPct: number; settleMin: number; perpN: number; perpPct: number;
+  cutPct: number; cutAmt: number;  // share of $270+ files whose payment is cut, and by how much
   payments: number[];   // client monthly payment per program
   mix: number[];        // percent of net paid files per program
 };
@@ -18,6 +19,7 @@ export const PUB_DEFAULTS: PubInputs = {
   deduction: CS.servicingDeductionPerPayment, monthsMultiple: 6,
   stdRatePct: 65, highRatePct: 100, cliff: CS.buyout.highDebtMinDebt,
   settlementPct: 8, settleMin: 7000, perpN: 4, perpPct: 35,
+  cutPct: 0, cutAmt: 50,
   payments: PROGS.map((p) => p.payment),
   mix: [0, 0, 0, 0, 100, 0, 0, 0, 0],
 };
@@ -33,6 +35,17 @@ export function payoutFor(i: number, x: PubInputs): number {
   const rate = (PROGS[i].min >= x.cliff ? x.highRatePct : x.stdRatePct) / 100;
   return Math.max(0, x.payments[i] - x.deduction) * x.monthsMultiple * rate;
 }
+
+/** Programs with a client payment of $270 or more can have it adjusted down. */
+export const CUT_MIN = 270;
+export function cutPayoutFor(i: number, x: PubInputs): number {
+  if (x.payments[i] < CUT_MIN) return payoutFor(i, x);
+  const rate = (PROGS[i].min >= x.cliff ? x.highRatePct : x.stdRatePct) / 100;
+  return Math.max(0, x.payments[i] - x.cutAmt - x.deduction) * x.monthsMultiple * rate;
+}
+/** Buyout per file after blending in the share of eligible files that are cut. */
+export const blendedPayoutFor = (i: number, x: PubInputs) =>
+  (1 - x.cutPct / 100) * payoutFor(i, x) + (x.cutPct / 100) * cutPayoutFor(i, x);
 
 export function payoutAtDebt(debt: number, x: PubInputs): { i: number; payout: number } {
   let i = 0;
@@ -65,7 +78,7 @@ export function simulate(x: PubInputs) {
   const paidWeek = enrollWeek * x.clearPct / 100;
   const paidMonth = enrollMonth * x.clearPct / 100;
   const avgDebt = w.reduce((a, s, i) => a + s * MID[i], 0);
-  const payPerFile = w.reduce((a, s, i) => a + s * payoutFor(i, x), 0);
+  const payPerFile = w.reduce((a, s, i) => a + s * blendedPayoutFor(i, x), 0);
   const revenue = paidMonth * payPerFile;
   const shieldFee = x.reps * x.feePerRepWeek * x.weeksBilled / 12;
   const services = x.reps * x.servicesPerRepMonth;
@@ -97,16 +110,18 @@ export function parseInputs(q: Record<string, string | string[] | undefined>): P
     feePerRepWeek: num(g('fee'), base.feePerRepWeek, 0, 100000),
     weeksBilled: num(g('wkb'), base.weeksBilled, 0, 52),
     servicesPerRepMonth: num(g('svc'), base.servicesPerRepMonth, 0, 100000),
-    deduction: num(g('ded'), base.deduction, 0, 10000),
-    monthsMultiple: num(g('mult'), base.monthsMultiple, 0, 60),
-    stdRatePct: num(g('std'), base.stdRatePct, 0, 100),
-    highRatePct: num(g('high'), base.highRatePct, 0, 100),
-    cliff: num(g('cliff'), base.cliff, 0, 1e7),
-    settlementPct: num(g('settle'), base.settlementPct, 0, 100),
-    settleMin: num(g('smin'), base.settleMin, 0, 1e7),
+    deduction: PUB_DEFAULTS.deduction,
+    monthsMultiple: PUB_DEFAULTS.monthsMultiple,
+    stdRatePct: PUB_DEFAULTS.stdRatePct,
+    highRatePct: PUB_DEFAULTS.highRatePct,
+    cliff: PUB_DEFAULTS.cliff,
+    settlementPct: PUB_DEFAULTS.settlementPct,
+    settleMin: PUB_DEFAULTS.settleMin,
     perpN: num(g('pn'), base.perpN, 0, 60),
     perpPct: num(g('pp'), base.perpPct, 0, 100),
-    payments: PROGS.map((_, i) => num(g('p' + i), base.payments[i], 0, 100000)),
+    cutPct: num(g('cut'), base.cutPct, 0, 100),
+    cutAmt: num(g('cuta'), base.cutAmt, 0, 270),
+    payments: PUB_DEFAULTS.payments,
     mix: PROGS.map((_, i) => num(g('m' + i), base.mix[i], 0, 100)),
   };
 }

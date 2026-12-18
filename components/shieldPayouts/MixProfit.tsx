@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import { Callout, Field, NumberInput, Panel, Row, T, fmtMoney, fmtNum, td, tdNum, th } from '../operatingModel/ui';
 import {
-  COSTS, MID, PAY_BANDS, PAYOUT, PROGS, SCENARIOS, breakEvenClearRate, compute, mixStats, type Mix,
+  COSTS, CUT_AMOUNT, MID, PAY_BANDS, PAYOUT, PROGS, SCENARIOS, breakEvenClearRate, compute, mixStats, type Mix,
 } from './model';
 
 // Full simulator. Every variable is live: reps, enrollments per rep, the share of
@@ -77,14 +77,16 @@ export default function MixProfit() {
   const [weeksBilled, setWeeksBilled] = useState(COSTS.billedWeeksPerYear);
   const [svc, setSvc] = useState(COSTS.servicesPerRepMonth);
   const [other, setOther] = useState(COSTS.otherFixedMonth);
+  const [cutPct, setCutPct] = useState(0);
+  const [cutAmt, setCutAmt] = useState(CUT_AMOUNT);
 
   const base = useMemo(() => ({
     reps, enrollPerRepWeek: perRepWeek, clearRate: clear / 100, productivity: productivity / 100,
-    payRates: rates, feePerRepWeek: feeWeek, billedWeeksPerYear: weeksBilled, servicesPerRepMonth: svc, otherFixedMonth: other,
-  }), [reps, perRepWeek, clear, productivity, rates, feeWeek, weeksBilled, svc, other]);
+    payRates: rates, feePerRepWeek: feeWeek, billedWeeksPerYear: weeksBilled, servicesPerRepMonth: svc, otherFixedMonth: other, cutShare: cutPct / 100, cutAmt,
+  }), [reps, perRepWeek, clear, productivity, rates, feeWeek, weeksBilled, svc, other, cutPct, cutAmt]);
 
   const r = useMemo(() => compute({ ...base, mix: w }), [base, w]);
-  const ms = useMemo(() => mixStats(w), [w]);
+  const ms = useMemo(() => mixStats(w, cutPct / 100, cutAmt), [w, cutPct, cutAmt]);
   const sum = w.reduce((a, b) => a + b, 0);
   const keepPerFile = r.paidMonth > 0 ? (r.revenue - r.repPay) / r.paidMonth : 0;
   const bevenClear = useMemo(() => {
@@ -134,6 +136,8 @@ export default function MixProfit() {
         <Field label="Weeks billed per year" hint="52 less holidays, outages and training weeks Shield credits"><NumberInput value={weeksBilled} min={0} max={52} step={1} onChange={setWeeksBilled} /></Field>
         <Field label="Credit reports and documents per rep per month"><NumberInput value={svc} min={0} step={25} prefix="$" onChange={setSvc} /></Field>
         <Field label="Other fixed costs a month"><NumberInput value={other} min={0} step={100} prefix="$" onChange={setOther} /></Field>
+        <Field label="Files with a client payment of $270 or more that are cut (%)" hint="Client payments on those programs may be adjusted down. 0 means none are cut. All files are assumed bought out."><NumberInput value={cutPct} min={0} max={100} step={5} suffix="%" onChange={setCutPct} /></Field>
+        <Field label="Amount each cut payment drops ($)" hint="Lowers the Shield buyout; see the payment-cut panel"><NumberInput value={cutAmt} min={0} max={270} step={10} prefix="$" onChange={setCutAmt} /></Field>
         <Field label="Rep pay per paid file: 1–20 / 21–35 / 36+">
           <div style={{ display: 'flex', gap: 6 }}>
             {rates.map((v, i) => (

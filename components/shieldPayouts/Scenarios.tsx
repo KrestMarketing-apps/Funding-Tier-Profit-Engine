@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { Callout, Field, NumberInput, Panel, Row, T, fmtMoney, fmtNum, td, tdNum, th } from '../operatingModel/ui';
-import { REP_COUNTS, SCENARIOS, MID, PROGS, mixFromAverage, mixStats, scenarioResult, MIXES } from './model';
+import { REP_COUNTS, SCENARIOS, MID, PROGS, mixFromAverage, mixStats, scenarioResult, MIXES, CUT_AMOUNT } from './model';
 
 // The four default scenarios. The same four are in the PDF shared with Shield
 // Services, so everyone is reading the same numbers.
@@ -16,6 +16,8 @@ const signed = (n: number) => fmtMoney(n);
 export default function Scenarios() {
   const [reps, setReps] = useState(4);
   const [prod, setProd] = useState(1);
+  const [cutPct, setCutPct] = useState(0);
+  const [cutAmt, setCutAmt] = useState(CUT_AMOUNT);
   const [clearPct, setClearPct] = useState(60); // one specified default, applied to all four scenarios
   const [mixMode, setMixMode] = useState<'own' | 'avg' | 'alloc'>('own');
   const [avgDebt, setAvgDebt] = useState(17500);
@@ -30,7 +32,7 @@ export default function Scenarios() {
 
   const overrideMix = mixMode === 'avg' ? mixFromAverage(avgDebt) : mixMode === 'alloc' ? (allocSum > 0 ? alloc : null) : null;
   const withClear = (s: typeof SCENARIOS[number]) => ({ ...s, clearRate: clearPct / 100, ...(overrideMix ? { mix: overrideMix } : {}) });
-  const res = SCENARIOS.map((s0) => { const s = withClear(s0); return { s, r: scenarioResult(s, reps, prod) }; });
+  const res = SCENARIOS.map((s0) => { const s = withClear(s0); return { s, r: scenarioResult(s, reps, prod, cutPct / 100, cutAmt) }; });
 
   return (
     <Panel
@@ -55,6 +57,14 @@ export default function Scenarios() {
             <button onClick={() => setMixMode('avg')} style={btn(mixMode === 'avg')}>Average enrolled debt</button>
             <button onClick={() => setMixMode('alloc')} style={btn(mixMode === 'alloc')}>Allocation by range</button>
           </div>
+        </Field>
+      </Row>
+      <Row cols={3} style={{ marginTop: 8 }}>
+        <Field label="Files with a client payment of $270 or more that are cut (%)" hint="Those programs may be adjusted down. 0 means none are cut. Every file is assumed bought out.">
+          <NumberInput value={cutPct} min={0} max={100} step={5} suffix="%" onChange={setCutPct} />
+        </Field>
+        <Field label="Amount each cut payment drops ($)" hint="Lowers the Shield buyout. See the Payment Cut panel below.">
+          <NumberInput value={cutAmt} min={0} max={270} step={10} prefix="$" onChange={setCutAmt} />
         </Field>
       </Row>
       {mixMode === 'avg' && (
@@ -146,7 +156,7 @@ export default function Scenarios() {
               <tr key={n}>
                 <td style={{ ...td, fontWeight: 700 }}>{n} reps{n > 4 ? ` (+${n - 4})` : ''}</td>
                 {SCENARIOS.map((s) => {
-                  const r = scenarioResult(withClear(s), n, prod);
+                  const r = scenarioResult(withClear(s), n, prod, cutPct / 100, cutAmt);
                   return <td key={s.key} style={{ ...tdNum, color: r.profit >= 0 ? T.good : T.bad, fontWeight: n === reps ? 800 : 400 }}>{signed(r.profit)}</td>;
                 })}
               </tr>

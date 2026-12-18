@@ -1,5 +1,5 @@
 import { PROGS, MID } from "../../components/shieldPayouts/model";
-import { PRESETS, PUB_DEFAULTS, advanceFor, parseInputs, payoutAtDebt, payoutFor, pctRange, simulate, type PubInputs } from "../../components/shieldPayouts/publicSim";
+import { CUT_MIN, PRESETS, PUB_DEFAULTS, advanceFor, cutPayoutFor, parseInputs, payoutAtDebt, payoutFor, pctRange, simulate, type PubInputs } from "../../components/shieldPayouts/publicSim";
 
 // Public and server-rendered: no login, no client JavaScript. Every variable is a form
 // field and the result is a normal URL, so a scenario is a link and the browser's
@@ -58,8 +58,8 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
   const qs = new URLSearchParams();
   const add = (k: string, v: number) => qs.set(k, String(+v.toFixed(4)));
   add("reps", x.reps); add("wk", x.perRepWeek); add("clear", x.clearPct); add("fee", x.feePerRepWeek); add("wkb", x.weeksBilled); add("svc", x.servicesPerRepMonth);
-  add("ded", x.deduction); add("mult", x.monthsMultiple); add("std", x.stdRatePct); add("high", x.highRatePct); add("cliff", x.cliff); add("settle", x.settlementPct); add("smin", x.settleMin); add("pn", x.perpN); add("pp", x.perpPct);
-  PROGS.forEach((_, i) => { add("p" + i, x.payments[i]); add("m" + i, x.mix[i]); });
+  add("cut", x.cutPct); add("cuta", x.cutAmt); add("pn", x.perpN); add("pp", x.perpPct);
+  PROGS.forEach((_, i) => { add("m" + i, x.mix[i]); });
   const link = "?" + qs.toString();
   const mixSum = x.mix.reduce((a, b) => a + b, 0);
 
@@ -94,6 +94,9 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
       </div>
 
       <form method="get" className="noprint" style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 16, background: "#fff" }}>
+        <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 10, lineHeight: 1.5 }}>
+          Terms used: the buyout is (client payment − {$(x.deduction)} servicing) × {x.monthsMultiple} months × {x.stdRatePct}% under {$(x.cliff)} of enrolled debt and {x.highRatePct}% at {$(x.cliff)} and up, paid once, after the first payment clears. Debt settlement is compared at {x.settlementPct}% of enrolled debt, from {$(x.settleMin)}. These are fixed on this page. Please tell us if any of them is wrong.
+        </div>
         <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>Volume</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12 }}>
           <Field label="Reps inside Shield" name="reps" value={x.reps} />
@@ -105,27 +108,22 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
           <Field label="Shield fee per rep per completed 40-hour week ($)" name="fee" value={x.feePerRepWeek} hint={`That is ${$(x.feePerRepWeek / 40)} per rep hour`} />
           <Field label="Weeks billed per year" name="wkb" value={x.weeksBilled} hint="52 less holidays, outages and training weeks credited" />
           <Field label="Credit reports and documents per rep per month ($)" name="svc" value={x.servicesPerRepMonth} />
-          <Field label="Servicing deduction per payment ($)" name="ded" value={x.deduction} />
-          <Field label="Months of payment paid in the buyout" name="mult" value={x.monthsMultiple} />
-          <Field label="Buyout rate under the cliff (%)" name="std" value={x.stdRatePct} />
-          <Field label="Buyout rate at the cliff and up (%)" name="high" value={x.highRatePct} />
-          <Field label="Cliff: enrolled debt where the higher rate starts ($)" name="cliff" value={x.cliff} />
-          <Field label="Debt settlement comparison (% of enrolled debt)" name="settle" value={x.settlementPct} hint="What we are paid on a settlement file" />
-          <Field label="Debt settlement minimum enrolled debt ($)" name="smin" value={x.settleMin} hint="Settlement usually needs about $7,000 or more. Below it only this program fits" />
+          <Field label="Files with a client payment of $270 or more that are cut (%)" name="cut" value={x.cutPct} hint="Those programs may be adjusted down. 0 means none. Every file is assumed bought out" />
+          <Field label="Amount each cut payment drops ($)" name="cuta" value={x.cutAmt} hint="Lowers the buyout. See the payment cut table below" />
           <Field label="Revenue share: payments paid at 100%" name="pn" value={x.perpN} hint="Used only for the buyout versus revenue share table" />
           <Field label="Revenue share: % of payment after that" name="pp" value={x.perpPct} />
         </div>
-        <div style={{ fontSize: 13, fontWeight: 800, margin: "16px 0 4px" }}>Programs: client payment and mix of files</div>
+        <div style={{ fontSize: 13, fontWeight: 800, margin: "16px 0 4px" }}>Programs and mix of files</div>
         <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 6 }}>The mix is the share of net paid files in each program. It does not need to add to 100; it is scaled. Now: {mixSum}%.</div>
         <div style={{ overflowX: "auto" }}>
           <table>
-            <thead><tr><th style={{ ...head, ...left }}>Program</th><th style={{ ...head, ...left }}>Enrolled debt</th><th style={head}>Client payment ($)</th><th style={head}>Share of paid files (%)</th></tr></thead>
+            <thead><tr><th style={{ ...head, ...left }}>Program</th><th style={{ ...head, ...left }}>Enrolled debt</th><th style={head}>Client payment</th><th style={head}>Share of paid files (%)</th></tr></thead>
             <tbody>
               {PROGS.map((p, i) => (
                 <tr key={p.code}>
                   <td style={{ ...cell, ...left, fontWeight: 700 }}>{p.code}</td>
                   <td style={{ ...cell, ...left }}>{$(p.min)}{Number.isFinite(p.max) ? ` to ${$(Math.floor(p.max))}` : " and up"}</td>
-                  <td style={cell}><input name={"p" + i} defaultValue={x.payments[i]} type="number" step="any" style={{ ...inp, width: 100, textAlign: "right" }} /></td>
+                  <td style={cell}>{$(x.payments[i])}</td>
                   <td style={cell}><input name={"m" + i} defaultValue={x.mix[i]} type="number" step="any" style={{ ...inp, width: 90, textAlign: "right" }} /></td>
                 </tr>
               ))}
@@ -221,6 +219,34 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
       <p style={{ fontSize: 11.5, color: MUTED, lineHeight: 1.55, marginTop: 8 }}>
         Reading it: on a $15,000 file (program E) the buyout pays about 3.9 months of full payments in one lump, which a revenue-share file would take until payment 4 to match, so the lump is paid roughly 3 months (91 days) ahead. At $20,000 and up the buyout is 6 full months of payment and a revenue-share file needs 10 payments, so the lump is paid about 9 months (274 days) ahead. The cost is the rest of the program: the revenue share keeps paying if the client does, and stops if the client cancels.
       </p>
+
+      <h2 className="pb" style={{ fontSize: 17, margin: "28px 0 6px" }}>If A Client Payment Is Adjusted Down: What It Does To The Buyout</h2>
+      <p style={{ fontSize: 12.5, color: BODY, lineHeight: 1.55, margin: "0 0 8px", maxWidth: 780 }}>
+        Client payments of {$(CUT_MIN)} or more may be adjusted down by {$(x.cutAmt)}. This table assumes every file is bought out. The buyout is calculated on the payment, so a lower payment lowers it. Programs at {$(CUT_MIN - 50)} or less cannot be cut. Question for Shield: is the buyout calculated on the adjusted payment, and who approves the adjustment?
+      </p>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead><tr><th style={{ ...head, ...left }}>Program</th><th style={{ ...head, ...left }}>Enrolled debt</th><th style={head}>Client payment</th><th style={head}>Payment if cut</th><th style={head}>Buyout now</th><th style={head}>Buyout if cut</th><th style={head}>Lost per file</th><th style={head}>Share lost</th><th style={head}>Client pays less in total</th></tr></thead>
+          <tbody>
+            {PROGS.map((p, i) => {
+              const ok = x.payments[i] >= CUT_MIN, now = payoutFor(i, x), cutv = cutPayoutFor(i, x);
+              return (
+                <tr key={p.code}>
+                  <td style={{ ...cell, ...left, fontWeight: 700 }}>{p.code}</td>
+                  <td style={{ ...cell, ...left }}>{$(p.min)}{Number.isFinite(p.max) ? ` to ${$(Math.floor(p.max))}` : " and up"}</td>
+                  <td style={cell}>{$(x.payments[i])}</td>
+                  <td style={cell}>{ok ? $(x.payments[i] - x.cutAmt) : "Not eligible"}</td>
+                  <td style={cell}>{$(now)}</td>
+                  <td style={cell}>{$(cutv)}</td>
+                  <td style={{ ...cell, color: ok ? "#b91c1c" : MUTED }}>{ok ? "-" + $(now - cutv) : "n/a"}</td>
+                  <td style={cell}>{ok && now > 0 ? ((now - cutv) / now * 100).toFixed(1) + "%" : "n/a"}</td>
+                  <td style={cell}>{ok ? $(x.cutAmt * p.term) : "n/a"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
       <h2 style={{ fontSize: 17, margin: "24px 0 4px" }}>One-Time Buyout As A Share Of Enrolled Debt</h2>
       <p style={{ fontSize: 12, color: MUTED, margin: "0 0 6px" }}>Each point is a file with that much enrolled debt. The dashed line is what debt settlement pays on the same debt. Where the green line is below it, the same file would have paid more as a settlement.</p>

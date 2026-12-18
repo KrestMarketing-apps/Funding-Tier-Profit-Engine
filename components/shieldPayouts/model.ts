@@ -6,6 +6,16 @@ import { shield } from '../operatingModel/backends';
 export const CS = DEFAULT_INPUTS.consumerShield;
 export const PROGS = CS.programs;
 export const PAYOUT = PROGS.map((pr) => shield.buyoutPayout(pr.min, CS));
+/** Client payments of this much or more may be adjusted down (Nathan, Dec 17). */
+export const CUT_MIN_PAYMENT = 270;
+export const CUT_AMOUNT = 50;
+/** Buyout for one program if its client payment is cut by `amt`. Programs under the minimum payment cannot be cut. */
+export function cutPayout(i: number, amt = CUT_AMOUNT): number {
+  const p = PROGS[i];
+  if (p.payment < CUT_MIN_PAYMENT) return PAYOUT[i];
+  const rate = p.min >= CS.buyout.highDebtMinDebt ? CS.buyout.highDebtRate : CS.buyout.standardRate;
+  return Math.max(0, p.payment - amt - CS.servicingDeductionPerPayment) * CS.buyout.months * rate;
+}
 export const MID = PROGS.map((pr) =>
   Number.isFinite(pr.max) ? Math.round((pr.min + pr.max) / 2) : Math.round(pr.min * 1.2));
 const I20 = PROGS.findIndex((pr) => pr.min === CS.buyout.highDebtMinDebt);
@@ -92,12 +102,14 @@ export const SCENARIOS: Scenario[] = [
 
 export const REP_COUNTS = [4, 6, 8, 12];
 
-export function mixStats(w: Mix) {
+/** cutShare = share (0 to 1) of eligible files (client payment $270 or more) whose payment is cut by cutAmt. */
+export function mixStats(w: Mix, cutShare = 0, cutAmt = CUT_AMOUNT) {
   const sum = w.reduce((a, b) => a + b, 0) || 1;
   const n = w.map((x) => x / sum);
+  const pay = (i: number) => (1 - cutShare) * PAYOUT[i] + cutShare * cutPayout(i, cutAmt);
   return {
     avgDebt: n.reduce((a, x, i) => a + x * MID[i], 0),
-    payout: n.reduce((a, x, i) => a + x * PAYOUT[i], 0),
+    payout: n.reduce((a, x, i) => a + x * pay(i), 0),
     above20: n.slice(I20).reduce((a, b) => a + b, 0),
     under10: n.slice(0, I10).reduce((a, b) => a + b, 0),
   };
@@ -112,7 +124,7 @@ export type Result = {
 
 export function compute(opts: {
   reps: number; enrollPerRepWeek: number; clearRate: number; mix: Mix; productivity?: number;
-  payRates?: number[];
+  payRates?: number[]; cutShare?: number; cutAmt?: number;
   feePerRepWeek?: number; servicesPerRepMonth?: number; otherFixedMonth?: number; billedWeeksPerYear?: number;
 }): Result {
   const reps = Math.max(0, opts.reps);
@@ -126,7 +138,7 @@ export function compute(opts: {
   const enrollMonth = enrollWeek * 52 / 12;
   const paidWeek = enrollWeek * opts.clearRate; // net of first-payment failures
   const paidMonth = enrollMonth * opts.clearRate;
-  const ms = mixStats(opts.mix);
+  const ms = mixStats(opts.mix, opts.cutShare ?? 0, opts.cutAmt ?? CUT_AMOUNT);
   const revenue = paidMonth * ms.payout;
   const repPay = reps > 0 ? reps * repPayFor(paidMonth / reps, opts.payRates) : 0;
   const shieldFee = reps * fee * (opts.billedWeeksPerYear ?? COSTS.billedWeeksPerYear) / 12;
@@ -141,8 +153,8 @@ export function compute(opts: {
   };
 }
 
-export const scenarioResult = (s: Scenario, reps = 4, productivity = 1) =>
-  compute({ reps, enrollPerRepWeek: s.enrollPerRepWeek, clearRate: s.clearRate, mix: s.mix, productivity });
+export const scenarioResult = (s: Scenario, reps = 4, productivity = 1, cutShare = 0, cutAmt = CUT_AMOUNT) =>
+  compute({ reps, enrollPerRepWeek: s.enrollPerRepWeek, clearRate: s.clearRate, mix: s.mix, productivity, cutShare, cutAmt });
 
 /** Lowest share of first payments that must clear for the month to break even. null = not reachable even at 100%. */
 export function breakEvenClearRate(opts: Omit<Parameters<typeof compute>[0], 'clearRate'>): number | null {
