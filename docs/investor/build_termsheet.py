@@ -93,7 +93,7 @@ Q.append(page('Exhibit A · 4', 'Revised Terms — Version 3.0',
   ['12', 'Litigation and insurance', 'The Company carries errors-and-omissions, general liability, cyber and key-person cover; a litigation line is set in the reserve discussion; defending Company claims is a Company expense.'],
   ['13', 'Master Umbrella Agreement', 'The definitive documents are bound together in one Master Umbrella Agreement; projections are illustrations and are not relied on; each party has separate counsel.'],
   ['14', 'Contributions and valuation', 'The founder provides a schedule of contributions as disclosure. The 30% for $100,000 is not reopened by it.'],
-  ['15', 'Array integration', 'Targeted for [DATE] as a milestone, not a condition to close. It is not represented as built.'],
+  ['15', 'Array integration', 'Targeted for February 1, 2027 as a milestone, not a condition to close; not represented as built. Two functions: (1) a credit-pull cost saver for in-house and non-Shield enrollments using the Offers Engine, and (2) landing-page integration that pings or soft-pulls consenting, high-intent prospects from debt-relief ads and organic website leads.'],
   ['16', 'IP and software', 'Perpetual, irrevocable, royalty-free, non-exclusive licence of the platform to the Company, assignable only with the business (page 5).'],
  ], 'sm', ['0.3in', '1.7in', '7.7in']), doc, 5, T))
 
