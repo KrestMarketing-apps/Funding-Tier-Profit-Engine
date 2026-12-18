@@ -42,7 +42,7 @@ export default function ToolShell({
       <div className={styles.hero} data-mode={mode}>
         <div className={styles.heroTop}>
           <div className={styles.eyebrow}>
-            <div className={styles.eyebrowIcon}>◆</div>
+            <div className={styles.eyebrowIcon}><svg width="16" height="16" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l15 8.5v19L20 38 5 29.5v-19z" fill="none" stroke="#2de2c3" strokeWidth="2.4"/><path d="M11 25l6-6 4 4 8-9" fill="none" stroke="#2de2c3" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
             <span className={styles.eyebrowText}>{eyebrow}</span>
           </div>
           {badge && (

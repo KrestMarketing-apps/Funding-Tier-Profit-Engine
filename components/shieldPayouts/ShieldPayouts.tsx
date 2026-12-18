@@ -228,7 +228,7 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
             <PayoutChart rows={rows} view={view} />
             {cliffBelow && cliffAbove && oneTime && (
               <Callout tone="warn">
-                <strong>The $20,000 cliff.</strong> A file at {fmtMoney(cliffBelow.max)} pays {fmtMoney(cliffBelow.buyout)}; a file at {fmtMoney(cliffAbove.min)} pays {fmtMoney(cliffAbove.buyout)}.
+                <strong>The $20,000 cliff.</strong> A file at {fmtMoney(Math.floor(cliffBelow.max))} pays {fmtMoney(cliffBelow.buyout)}; a file at {fmtMoney(cliffAbove.min)} pays {fmtMoney(cliffAbove.buyout)}.
                 The buyout rate jumps from {Math.round(cliffBelow.rate * 100)}% to {Math.round(cliffAbove.rate * 100)}%, so the shaded band is where a padded debt number is most tempting. Verify enrolled debt against the credit report on every file.
               </Callout>
             )}

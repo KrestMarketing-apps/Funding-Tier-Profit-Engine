@@ -24,7 +24,9 @@
   overflow: hidden;
   box-shadow: 0 12px 34px rgba(10, 20, 25, 0.18);
   border: 1px solid #d7ddda;
+  border-radius: 16px;
 }
+.hero { border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, #2de2c3, #38bdf8, transparent) 1; }
 
 /* The top bar lives in toolkit.js — shared across both repos, shadow-DOM
    isolated and already role-aware. Its styles used to sit here; keeping a
@@ -35,6 +37,9 @@
   position: relative;
   overflow: hidden;
   background:
+    linear-gradient(rgba(148, 200, 220, 0.06) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, rgba(148, 200, 220, 0.06) 1px, transparent 1px) 0 0 / 34px 34px,
+    radial-gradient(900px 300px at 90% -10%, rgba(45, 226, 195, 0.2), transparent 60%),
     radial-gradient(120% 140% at 88% -20%, var(--sky-600) 0%, transparent 58%),
     radial-gradient(90% 110% at -10% 115%, rgba(20, 184, 166, 0.22) 0%, transparent 62%),
     linear-gradient(150deg, var(--navy-1) 0%, var(--navy-2) 60%, var(--navy-2) 100%);
@@ -66,7 +71,7 @@
 }
 .eyebrow { display: flex; align-items: center; gap: 8px; }
 .eyebrowIcon {
-  width: 20px; height: 20px; border-radius: 6px; background: rgba(255, 255, 255, 0.08);
+  width: 26px; height: 26px; border-radius: 8px; background: rgba(45, 226, 195, 0.12); border: 1px solid rgba(45, 226, 195, 0.3);
   display: flex; align-items: center; justify-content: center; color: var(--sky-300); font-size: 11px;
 }
 .eyebrowText {
@@ -78,7 +83,7 @@
 .badge.agent { background: rgba(61, 157, 255, 0.16); color: var(--blue-400); border: 1px solid rgba(61, 157, 255, 0.4); }
 .badge.wip { background: rgba(245, 165, 36, 0.15); color: var(--amber-400); border: 1px solid rgba(245, 165, 36, 0.3); }
 
-.heroTitle { position: relative; font-size: 25px; font-weight: 700; color: var(--white); margin: 0 0 6px; letter-spacing: -0.01em; }
+.heroTitle { position: relative; font-size: 28px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.02em; background: linear-gradient(90deg, #ffffff 45%, #9ff0e0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .heroSub {
   position: relative; font-size: 13.5px; color: var(--muted); max-width: 600px; line-height: 1.5;
   margin: 0 0 18px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -133,7 +138,7 @@
 .tabstrip button.active { background: var(--sky-400); color: #04302b; }
 
 /* ============ BODY — page-specific content, unchanged ============ */
-.bodyContent { background: #fff; padding: 26px 28px; }
+.bodyContent { background: linear-gradient(180deg, #f6f9fb 0%, #eef3f7 100%); padding: 26px 28px; }
 .contentCard { background: #f5f9f8; border: 1px solid #e1e8e6; border-radius: 8px; padding: 16px 18px; border-left: 2px solid var(--teal-500); }
 .contentCard h3 { margin: 0 0 6px; font-size: 14px; color: #0c2a26; }
 .contentCard p { margin: 0; font-size: 13px; color: #516560; line-height: 1.5; }

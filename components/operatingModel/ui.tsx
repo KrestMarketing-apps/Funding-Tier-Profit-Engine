@@ -242,18 +242,18 @@ export function Panel({ title, tooltip, subtitle, right, children, accent, defau
   const [open, setOpen] = useState(collapsible ? defaultOpen : true);
   return (
     <section style={{
-      border: `1px solid ${T.line}`, borderRadius: T.radius, background: G.panel,
-      marginBottom: 14, overflow: 'hidden',
-      boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 8px 24px -18px rgba(15,23,42,.28)',
+      border: `1px solid ${T.line}`, borderRadius: 16, background: '#fff',
+      marginBottom: 16, overflow: 'hidden',
+      boxShadow: '0 1px 2px rgba(15,23,42,.04), 0 12px 28px -16px rgba(15,23,42,.22)',
     }}>
-      {accent && <div style={{ height: 3, background: `linear-gradient(90deg, ${accent} 0%, ${accent}00 78%)` }} />}
+      <div style={{ height: 3, background: `linear-gradient(90deg, #2de2c3 0%, ${accent ?? '#0f9d8a'} 45%, ${(accent ?? '#0f9d8a')}00 100%)` }} />
       <header style={{
         display: 'flex', alignItems: 'center', gap: 10, padding: '12px 15px',
         borderBottom: open ? `1px solid ${T.lineSoft}` : 'none', background: 'transparent',
       }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', fontSize: 13.5, fontWeight: 700, color: T.ink }}>
-            {title}{tooltip && <Info text={tooltip} />}
+          <div style={{ display: 'flex', alignItems: 'center', fontSize: 14.5, fontWeight: 800, color: T.ink, letterSpacing: -0.1 }}>
+            <span style={{ width: 4, height: 16, borderRadius: 2, background: 'linear-gradient(180deg,#2de2c3,#0f9d8a)', marginRight: 9, flex: '0 0 auto' }} />{title}{tooltip && <Info text={tooltip} />}
           </div>
           {subtitle && <div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>{subtitle}</div>}
         </div>
