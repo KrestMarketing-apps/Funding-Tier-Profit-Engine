@@ -42,8 +42,9 @@ function PctChart({ x }: { x: PubInputs }) {
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img" aria-label="One-time buyout as a share of enrolled debt, by enrolled debt">
       {yt.map((t) => <g key={t}><line x1={L} x2={W - R} y1={sy(t)} y2={sy(t)} stroke={LINE} /><text x={L - 6} y={sy(t) + 3.5} textAnchor="end" fontSize="10" fill={MUTED}>{(t * 100).toFixed(0)}%</text></g>)}
       {xt.map((t) => <text key={t} x={sx(t)} y={H - 30} textAnchor="middle" fontSize="10" fill={MUTED}>{"$" + t / 1000 + "K"}</text>)}
-      <line x1={L} x2={W - R} y1={sy(x.settlementPct / 100)} y2={sy(x.settlementPct / 100)} stroke={AMBER} strokeDasharray="5 4" strokeWidth="2" />
-      <text x={W - R - 4} y={sy(x.settlementPct / 100) - 6} textAnchor="end" fontSize="10.5" fill="#b45309">Debt settlement: {x.settlementPct}% of enrolled debt</text>
+      <line x1={sx(Math.max(4000, x.settleMin))} x2={W - R} y1={sy(x.settlementPct / 100)} y2={sy(x.settlementPct / 100)} stroke={AMBER} strokeDasharray="5 4" strokeWidth="2" />
+      {x.settleMin > 4000 && <text x={sx(4000) + 4} y={sy(x.settlementPct / 100) - 6} fontSize="10" fill="#b45309">Settlement not available under {"$" + x.settleMin.toLocaleString("en-US")}</text>}
+      <text x={W - R - 4} y={sy(x.settlementPct / 100) - 6} textAnchor="end" fontSize="10.5" fill="#b45309">Debt settlement: {x.settlementPct}% of enrolled debt, from {"$" + x.settleMin.toLocaleString("en-US")}</text>
       <path d={path} fill="none" stroke={TEAL} strokeWidth="2.4" />
       <text x={L + (W - L - R) / 2} y={H - 8} textAnchor="middle" fontSize="11" fontWeight="700" fill={BODY}>Enrolled debt on the file</text>
       <text transform={`translate(13 ${T + (H - T - B) / 2}) rotate(-90)`} textAnchor="middle" fontSize="11" fontWeight="700" fill={BODY}>One-time buyout, as % of enrolled debt</text>
@@ -57,7 +58,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
   const qs = new URLSearchParams();
   const add = (k: string, v: number) => qs.set(k, String(+v.toFixed(4)));
   add("reps", x.reps); add("wk", x.perRepWeek); add("clear", x.clearPct); add("fee", x.feePerRepWeek); add("svc", x.servicesPerRepMonth);
-  add("ded", x.deduction); add("mult", x.monthsMultiple); add("std", x.stdRatePct); add("high", x.highRatePct); add("cliff", x.cliff); add("settle", x.settlementPct); add("pn", x.perpN); add("pp", x.perpPct);
+  add("ded", x.deduction); add("mult", x.monthsMultiple); add("std", x.stdRatePct); add("high", x.highRatePct); add("cliff", x.cliff); add("settle", x.settlementPct); add("smin", x.settleMin); add("pn", x.perpN); add("pp", x.perpPct);
   PROGS.forEach((_, i) => { add("p" + i, x.payments[i]); add("m" + i, x.mix[i]); });
   const link = "?" + qs.toString();
   const mixSum = x.mix.reduce((a, b) => a + b, 0);
@@ -73,7 +74,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
     ["Credit reports and documents", "-" + $(r.services), `${x.reps} reps × ${$(x.servicesPerRepMonth)} a month`],
     ["Left to cover our own costs", $(r.leftForOurCosts), "Before our rep pay and overhead, which are not shown here"],
     ["Our buyout as % of enrolled debt", pc(r.payPctOfDebt, 2), "Blended across the mix"],
-    ["Debt settlement would pay on the same debt", pc(x.settlementPct / 100, 1), `${$(r.settlementPerFile)} a file, against ${$(r.payPerFile)} here`],
+    ["Debt settlement would pay on the same debt", r.settleEligible ? pc(x.settlementPct / 100, 1) : "Not eligible", r.settleEligible ? `${$(r.settlementPerFile)} a file, against ${$(r.payPerFile)} here` : `Average debt is under the ${$(x.settleMin)} settlement minimum, so only this program fits`],
     ["Share of paid files at the cliff or above", pc(r.above20, 0), `${$(x.cliff)} of enrolled debt and up`],
   ];
 
@@ -109,6 +110,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
           <Field label="Buyout rate at the cliff and up (%)" name="high" value={x.highRatePct} />
           <Field label="Cliff: enrolled debt where the higher rate starts ($)" name="cliff" value={x.cliff} />
           <Field label="Debt settlement comparison (% of enrolled debt)" name="settle" value={x.settlementPct} hint="What we are paid on a settlement file" />
+          <Field label="Debt settlement minimum enrolled debt ($)" name="smin" value={x.settleMin} hint="Settlement usually needs about $7,000 or more. Below it only this program fits" />
           <Field label="Revenue share: payments paid at 100%" name="pn" value={x.perpN} hint="Used only for the buyout versus revenue share table" />
           <Field label="Revenue share: % of payment after that" name="pp" value={x.perpPct} />
         </div>
@@ -150,7 +152,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
       </div>
 
       <h2 className="pb" style={{ fontSize: 17, margin: "28px 0 6px" }}>Payout Schedule: What We Are Paid, As A Share Of Enrolled Debt</h2>
-      <p style={{ fontSize: 12, color: MUTED, margin: "0 0 8px", lineHeight: 1.5 }}>What Shield pays us, as a share of enrolled debt. Each range runs from the smallest debt in the program (the highest share) to the largest (the lowest share). Program I is shown up to $100,000. The last column is what a debt settlement file would pay on the same debt at {x.settlementPct}%.</p>
+      <p style={{ fontSize: 12, color: MUTED, margin: "0 0 8px", lineHeight: 1.5 }}>What Shield pays us, as a share of enrolled debt. Each range runs from the smallest debt in the program (the highest share) to the largest (the lowest share). Program I is shown up to $100,000. The last column is what a debt settlement file would pay on the same debt at {x.settlementPct}%. Debt settlement needs a minimum of {$(x.settleMin)} enrolled debt, so smaller files can only go to this program.</p>
       <div style={{ overflowX: "auto" }}>
         <table>
           <thead>
@@ -170,7 +172,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
                   <td style={cell}>{$(x.payments[i] * p.term)}</td>
                   <td style={{ ...cell, fontWeight: 700 }}>{$(payoutFor(i, x))}</td>
                   <td style={{ ...cell, fontWeight: 700 }}>{pc(g.buyPctLow, 2)} to {pc(g.buyPctHigh, 2)}</td>
-                  <td style={cell}>{$(g.settleHigh)} to {$(g.settleLow)}</td>
+                  <td style={cell}>{g.settleEligible ? `${$(g.settleHigh)} to ${$(g.settleLow)}${g.settlePartial ? " (from " + $(x.settleMin) + ")" : ""}` : `Not eligible (under ${$(x.settleMin)})`}</td>
                 </tr>
               );
             })}
@@ -179,7 +181,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
       </div>
       <p style={{ fontSize: 11.5, color: MUTED, lineHeight: 1.55, marginTop: 8 }}>
         Buyout = (client payment − {$(x.deduction)}) × {x.monthsMultiple} × the buyout rate ({x.stdRatePct}% under {$(x.cliff)}, {x.highRatePct}% at {$(x.cliff)} and up). A file one dollar either side of the cliff pays very differently, which is why the mix of file sizes matters more than the average.
-        Programs A, B and C charge the same payment over 18, 24 and 36 payments so clients can pick the pace that fits their budget; the term does not change the buyout.
+        Programs A, B and C charge the same payment, but the program is set by the enrolled debt, not chosen by the client: $4,000 to $4,999 runs 18 payments, $5,000 to $8,799 runs 24 and $8,800 to $9,999 runs 36. Smaller debts finish sooner. The term does not change the buyout.
       </p>
 
 

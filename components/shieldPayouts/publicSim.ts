@@ -7,7 +7,7 @@ export type PubInputs = {
   reps: number; perRepWeek: number; clearPct: number;
   feePerRepWeek: number; servicesPerRepMonth: number;
   deduction: number; monthsMultiple: number; stdRatePct: number; highRatePct: number; cliff: number;
-  settlementPct: number; perpN: number; perpPct: number;
+  settlementPct: number; settleMin: number; perpN: number; perpPct: number;
   payments: number[];   // client monthly payment per program
   mix: number[];        // percent of net paid files per program
 };
@@ -17,7 +17,7 @@ export const PUB_DEFAULTS: PubInputs = {
   feePerRepWeek: 1000, servicesPerRepMonth: 375,
   deduction: CS.servicingDeductionPerPayment, monthsMultiple: 6,
   stdRatePct: 65, highRatePct: 100, cliff: CS.buyout.highDebtMinDebt,
-  settlementPct: 8, perpN: 4, perpPct: 35,
+  settlementPct: 8, settleMin: 7000, perpN: 4, perpPct: 35,
   payments: PROGS.map((p) => p.payment),
   mix: [0, 0, 0, 0, 100, 0, 0, 0, 0],
 };
@@ -50,7 +50,10 @@ export function pctRange(i: number, x: PubInputs) {
     payPctHigh: pay / lo, payPctLow: pay / hi,
     buyPctHigh: buy / lo, buyPctLow: buy / hi,
     totalPctHigh: total / lo, totalPctLow: total / hi,
-    settleHigh: (x.settlementPct / 100) * lo, settleLow: (x.settlementPct / 100) * hi,
+    // Debt settlement needs a minimum enrolled debt. Below it the file is not eligible, so only Shield fits.
+    settleEligible: hi >= x.settleMin,
+    settleHigh: (x.settlementPct / 100) * Math.max(lo, x.settleMin), settleLow: (x.settlementPct / 100) * hi,
+    settlePartial: lo < x.settleMin && hi >= x.settleMin,
   };
 }
 
@@ -66,12 +69,13 @@ export function simulate(x: PubInputs) {
   const revenue = paidMonth * payPerFile;
   const shieldFee = x.reps * x.feePerRepWeek * 52 / 12;
   const services = x.reps * x.servicesPerRepMonth;
-  const settlementPerFile = (x.settlementPct / 100) * avgDebt;
+  const settlementPerFile = avgDebt >= x.settleMin ? (x.settlementPct / 100) * avgDebt : 0;
+  const settleEligible = avgDebt >= x.settleMin;
   return {
     enrollWeek, enrollMonth, paidWeek, paidMonth, avgDebt, payPerFile, revenue, shieldFee, services,
     leftForOurCosts: revenue - shieldFee - services,
     payPctOfDebt: avgDebt > 0 ? payPerFile / avgDebt : 0,
-    settlementPerFile,
+    settlementPerFile, settleEligible,
     above20: w.reduce((a, s, i) => a + (PROGS[i].min >= x.cliff ? s : 0), 0),
   };
 }
@@ -98,6 +102,7 @@ export function parseInputs(q: Record<string, string | string[] | undefined>): P
     highRatePct: num(g('high'), base.highRatePct, 0, 100),
     cliff: num(g('cliff'), base.cliff, 0, 1e7),
     settlementPct: num(g('settle'), base.settlementPct, 0, 100),
+    settleMin: num(g('smin'), base.settleMin, 0, 1e7),
     perpN: num(g('pn'), base.perpN, 0, 60),
     perpPct: num(g('pp'), base.perpPct, 0, 100),
     payments: PROGS.map((_, i) => num(g('p' + i), base.payments[i], 0, 100000)),
