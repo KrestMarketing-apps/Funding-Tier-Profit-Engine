@@ -16,6 +16,7 @@ const signed = (n: number) => fmtMoney(n);
 export default function Scenarios() {
   const [reps, setReps] = useState(4);
   const [prod, setProd] = useState(1);
+  const [clearOverride, setClearOverride] = useState<number | null>(null);
 
   const btn = (active: boolean): React.CSSProperties => ({
     border: `1px solid ${active ? T.brand : T.line}`, background: active ? T.brandSoft : '#fff',
@@ -23,7 +24,8 @@ export default function Scenarios() {
     fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: T.sans,
   });
 
-  const res = SCENARIOS.map((s) => ({ s, r: scenarioResult(s, reps, prod) }));
+  const withClear = (s: typeof SCENARIOS[number]) => (clearOverride == null ? s : { ...s, clearRate: clearOverride });
+  const res = SCENARIOS.map((s0) => { const s = withClear(s0); return { s, r: scenarioResult(s, reps, prod) }; });
 
   return (
     <Panel
@@ -35,6 +37,11 @@ export default function Scenarios() {
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Reps</span>
           {REP_COUNTS.map((n) => <button key={n} onClick={() => setReps(n)} style={btn(reps === n)}>{n}</button>)}
+        </div>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>First payments clearing</span>
+          <button onClick={() => setClearOverride(null)} style={btn(clearOverride == null)}>As defined</button>
+          {[0.4, 0.5, 0.6, 0.7, 0.8].map((v) => <button key={v} onClick={() => setClearOverride(v)} style={btn(clearOverride === v)}>{Math.round(v * 100)}%</button>)}
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Output per rep</span>
@@ -106,7 +113,7 @@ export default function Scenarios() {
               <tr key={n}>
                 <td style={{ ...td, fontWeight: 700 }}>{n} reps{n > 4 ? ` (+${n - 4})` : ''}</td>
                 {SCENARIOS.map((s) => {
-                  const r = scenarioResult(s, n, prod);
+                  const r = scenarioResult(withClear(s), n, prod);
                   return <td key={s.key} style={{ ...tdNum, color: r.profit >= 0 ? T.good : T.bad, fontWeight: n === reps ? 800 : 400 }}>{signed(r.profit)}</td>;
                 })}
               </tr>

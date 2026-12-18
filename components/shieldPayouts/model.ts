@@ -25,9 +25,10 @@ export const PAY_BANDS = [
   { upTo: Infinity, rate: 350 },
 ];
 
-export function repPayFor(paidPerRep: number): number {
+export function repPayFor(paidPerRep: number, rates?: number[]): number {
   let pay = 0, prev = 0;
-  for (const b of PAY_BANDS) {
+  for (let i = 0; i < PAY_BANDS.length; i++) {
+    const b = { upTo: PAY_BANDS[i].upTo, rate: rates?.[i] ?? PAY_BANDS[i].rate };
     const n = Math.max(0, Math.min(paidPerRep, b.upTo) - prev);
     pay += n * b.rate;
     prev = b.upTo;
@@ -94,6 +95,7 @@ export type Result = {
 
 export function compute(opts: {
   reps: number; enrollPerRepWeek: number; clearRate: number; mix: Mix; productivity?: number;
+  payRates?: number[];
   feePerRepWeek?: number; servicesPerRepMonth?: number; otherFixedMonth?: number;
 }): Result {
   const reps = Math.max(0, opts.reps);
@@ -106,7 +108,7 @@ export function compute(opts: {
   const paidMonth = enrollMonth * opts.clearRate;
   const ms = mixStats(opts.mix);
   const revenue = paidMonth * ms.payout;
-  const repPay = reps > 0 ? reps * repPayFor(paidMonth / reps) : 0;
+  const repPay = reps > 0 ? reps * repPayFor(paidMonth / reps, opts.payRates) : 0;
   const shieldFee = reps * fee * 52 / 12;
   const services = reps * svc;
   const fixed = shieldFee + services + other;
@@ -121,3 +123,14 @@ export function compute(opts: {
 
 export const scenarioResult = (s: Scenario, reps = 4, productivity = 1) =>
   compute({ reps, enrollPerRepWeek: s.enrollPerRepWeek, clearRate: s.clearRate, mix: s.mix, productivity });
+
+/** Lowest share of first payments that must clear for the month to break even. null = not reachable even at 100%. */
+export function breakEvenClearRate(opts: Omit<Parameters<typeof compute>[0], 'clearRate'>): number | null {
+  if (compute({ ...opts, clearRate: 1 }).profit < 0) return null;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (compute({ ...opts, clearRate: mid }).profit >= 0) hi = mid; else lo = mid;
+  }
+  return hi;
+}
