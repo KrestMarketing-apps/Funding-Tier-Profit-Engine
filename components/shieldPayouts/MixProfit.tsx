@@ -127,7 +127,7 @@ export default function MixProfit() {
         <Field label="First payments that clear" hint="One cleared payment triggers the buyout.">
           <NumberInput value={clear} min={0} max={100} step={5} suffix="%" onChange={setClear} />
         </Field>
-        <Field label="Output per rep, against the above"><NumberInput value={productivity} min={0} max={200} step={5} suffix="%" onChange={setProductivity} /></Field>
+        <Field label="Output of reps beyond the first 4 (%)" hint="The first 4 reps produce the enrollments per rep above. Each rep added beyond 4 produces this share of it. No effect at 4 or fewer reps."><NumberInput value={productivity} min={0} max={200} step={5} suffix="%" onChange={setProductivity} /></Field>
       </Row>
       <Row cols={4} style={{ marginTop: 8 }}>
         <Field label="Shield fee per rep per completed 40-hour week"><NumberInput value={feeWeek} min={0} step={50} prefix="$" onChange={setFeeWeek} /></Field>

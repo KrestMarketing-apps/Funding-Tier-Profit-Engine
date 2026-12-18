@@ -114,7 +114,7 @@ export default function Charts() {
     values: repXs.map((n) => compute({ reps: n, enrollPerRepWeek: s.enrollPerRepWeek, clearRate: s.clearRate, mix: s.mix }).profit),
   }));
   const C75: Series[] = SCENARIOS.map((s) => ({
-    name: `${s.name}, reps produce 75%`, color: SCEN_COLOR[s.key], dash: '5 4',
+    name: `${s.name}, added reps produce 75%`, color: SCEN_COLOR[s.key], dash: '5 4',
     values: repXs.map((n) => compute({ reps: n, enrollPerRepWeek: s.enrollPerRepWeek, clearRate: s.clearRate, mix: s.mix, productivity: 0.75 }).profit),
   }));
 
@@ -185,10 +185,10 @@ export default function Charts() {
 
       <ChartCard
         title="How much a month earns, by number of reps"
-        what="Solid lines assume each added rep produces what the first four do. Dashed lines assume each rep produces 75% as much. A losing month loses more as reps are added."
+        what="Solid lines assume each rep added beyond the first four produces what the first four do. Dashed lines assume each added rep produces 75% as much. A losing month loses more as reps are added."
         assume="Volume per rep and file sizes follow each scenario. Shield fee and credit-report costs scale with reps."
       >
-        <Legend items={[...C, { name: 'Dashed: reps produce 75%', color: '#64748b', dash: '5 4' }]} />
+        <Legend items={[...C, { name: 'Dashed: added reps produce 75%', color: '#64748b', dash: '5 4' }]} />
         <LineChart xs={repXs} series={[...C, ...C75]} xTitle="Number of reps inside Shield" yTitle={PROFIT_Y} xFmt={(n) => `${n}`} height={320} />
       </ChartCard>
 

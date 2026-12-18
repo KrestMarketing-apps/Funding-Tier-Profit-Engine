@@ -37,6 +37,22 @@ export function repPayFor(paidPerRep: number, rates?: number[]): number {
   return pay;
 }
 
+export const BASE_REPS = 4;
+
+/** File mix that reproduces a chosen average enrolled debt: split between the two nearest program midpoints so the average matches. */
+export function mixFromAverage(avg: number): number[] {
+  const w = new Array(MID.length).fill(0);
+  if (avg <= MID[0]) { w[0] = 100; return w; }
+  if (avg >= MID[MID.length - 1]) { w[MID.length - 1] = 100; return w; }
+  for (let i = 0; i < MID.length - 1; i++) {
+    if (avg >= MID[i] && avg <= MID[i + 1]) {
+      const t = (avg - MID[i]) / (MID[i + 1] - MID[i]);
+      w[i] = (1 - t) * 100; w[i + 1] = t * 100; break;
+    }
+  }
+  return w;
+}
+
 export type Mix = number[]; // percent of paid files in bands A..I
 
 export const MIXES: Record<string, { label: string; w: Mix }> = {
@@ -104,7 +120,9 @@ export function compute(opts: {
   const fee = opts.feePerRepWeek ?? COSTS.feePerRepWeek;
   const svc = opts.servicesPerRepMonth ?? COSTS.servicesPerRepMonth;
   const other = opts.otherFixedMonth ?? COSTS.otherFixedMonth;
-  const enrollWeek = reps * opts.enrollPerRepWeek * prod;
+  // The first four reps produce the scenario's per-rep volume. Reps added beyond four produce `prod` times it.
+  const effectiveReps = Math.min(reps, BASE_REPS) + Math.max(0, reps - BASE_REPS) * prod;
+  const enrollWeek = effectiveReps * opts.enrollPerRepWeek;
   const enrollMonth = enrollWeek * 52 / 12;
   const paidWeek = enrollWeek * opts.clearRate; // net of first-payment failures
   const paidMonth = enrollMonth * opts.clearRate;

@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
-import { Callout, Panel, T, fmtMoney, fmtNum, td, tdNum, th } from '../operatingModel/ui';
-import { REP_COUNTS, SCENARIOS, scenarioResult } from './model';
+import { Callout, Field, NumberInput, Panel, Row, T, fmtMoney, fmtNum, td, tdNum, th } from '../operatingModel/ui';
+import { REP_COUNTS, SCENARIOS, MID, PROGS, mixFromAverage, mixStats, scenarioResult, MIXES } from './model';
 
 // The four default scenarios. The same four are in the PDF shared with Shield
 // Services, so everyone is reading the same numbers.
@@ -16,7 +16,11 @@ const signed = (n: number) => fmtMoney(n);
 export default function Scenarios() {
   const [reps, setReps] = useState(4);
   const [prod, setProd] = useState(1);
-  const [clearOverride, setClearOverride] = useState<number | null>(null);
+  const [clearPct, setClearPct] = useState(60); // one specified default, applied to all four scenarios
+  const [mixMode, setMixMode] = useState<'own' | 'avg' | 'alloc'>('own');
+  const [avgDebt, setAvgDebt] = useState(17500);
+  const [alloc, setAlloc] = useState<number[]>([...MIXES.tightBelowCliff.w]);
+  const allocSum = alloc.reduce((a, b) => a + b, 0);
 
   const btn = (active: boolean): React.CSSProperties => ({
     border: `1px solid ${active ? T.brand : T.line}`, background: active ? T.brandSoft : '#fff',
@@ -24,7 +28,8 @@ export default function Scenarios() {
     fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: T.sans,
   });
 
-  const withClear = (s: typeof SCENARIOS[number]) => (clearOverride == null ? s : { ...s, clearRate: clearOverride });
+  const overrideMix = mixMode === 'avg' ? mixFromAverage(avgDebt) : mixMode === 'alloc' ? (allocSum > 0 ? alloc : null) : null;
+  const withClear = (s: typeof SCENARIOS[number]) => ({ ...s, clearRate: clearPct / 100, ...(overrideMix ? { mix: overrideMix } : {}) });
   const res = SCENARIOS.map((s0) => { const s = withClear(s0); return { s, r: scenarioResult(s, reps, prod) }; });
 
   return (
@@ -33,21 +38,47 @@ export default function Scenarios() {
       subtitle="Same four scenarios as the PDF for Shield Services. Volume is per rep, so they scale with headcount."
       accent="#d97706"
     >
-      <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Reps</span>
-          {REP_COUNTS.map((n) => <button key={n} onClick={() => setReps(n)} style={btn(reps === n)}>{n}</button>)}
-        </div>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>First payments clearing</span>
-          <button onClick={() => setClearOverride(null)} style={btn(clearOverride == null)}>As defined</button>
-          {[0.4, 0.5, 0.6, 0.7, 0.8].map((v) => <button key={v} onClick={() => setClearOverride(v)} style={btn(clearOverride === v)}>{Math.round(v * 100)}%</button>)}
-        </div>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Output per rep</span>
-          {[1, 0.75, 0.5].map((v) => <button key={v} onClick={() => setProd(v)} style={btn(prod === v)}>{Math.round(v * 100)}%</button>)}
-        </div>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 10 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color: T.muted, textTransform: 'uppercase', letterSpacing: 0.5 }}>Reps</span>
+        {REP_COUNTS.map((n) => <button key={n} onClick={() => setReps(n)} style={btn(reps === n)}>{n}</button>)}
       </div>
+      <Row cols={3}>
+        <Field label="First-payment success rate (%)" hint="Share of gross enrollments whose first payment clears. One rate, applied to all four scenarios. Default 60%.">
+          <NumberInput value={clearPct} min={0} max={100} step={1} suffix="%" onChange={setClearPct} />
+        </Field>
+        <Field label="Output of added reps (%)" hint="The first 4 reps produce each scenario's enrollments per rep per week. Every rep beyond 4 produces this share of that. 100% means added reps match the first four. No effect at 4 reps.">
+          <NumberInput value={Math.round(prod * 100)} min={0} max={150} step={5} suffix="%" onChange={(v) => setProd(v / 100)} />
+        </Field>
+        <Field label="File mix" hint="What share of net paid files fall in each program. Choose how to set it.">
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <button onClick={() => setMixMode('own')} style={btn(mixMode === 'own')}>Each scenario&rsquo;s own</button>
+            <button onClick={() => setMixMode('avg')} style={btn(mixMode === 'avg')}>Average enrolled debt</button>
+            <button onClick={() => setMixMode('alloc')} style={btn(mixMode === 'alloc')}>Allocation by range</button>
+          </div>
+        </Field>
+      </Row>
+      {mixMode === 'avg' && (
+        <div style={{ margin: '10px 0' }}>
+          <Row cols={3}>
+            <Field label="Average enrolled debt" hint="Files are split between the two nearest program midpoints so the average matches. Applied to all four scenarios.">
+              <NumberInput value={avgDebt} min={4000} max={60000} step={500} prefix="$" onChange={setAvgDebt} />
+            </Field>
+          </Row>
+        </div>
+      )}
+      {mixMode === 'alloc' && (
+        <div style={{ margin: '10px 0' }}>
+          <div style={{ fontSize: 11, color: T.muted, marginBottom: 4 }}>Share of net paid files in each program (scaled to 100%). Total now {Math.round(allocSum)}%. Average enrolled debt: {fmtMoney(mixStats(alloc).avgDebt)}.</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
+            {PROGS.map((p, k) => (
+              <Field key={p.code} label={`${p.code}: ${fmtMoney(p.min)}${Number.isFinite(p.max) ? ' to ' + fmtMoney(Math.floor(p.max)) : '+'}`}>
+                <NumberInput value={alloc[k]} min={0} max={100} step={5} suffix="%" onChange={(v) => setAlloc(alloc.map((a, q) => (q === k ? v : a)))} />
+              </Field>
+            ))}
+          </div>
+        </div>
+      )}
+      {mixMode !== 'own' && <div style={{ fontSize: 11, color: T.muted, margin: '4px 0 8px' }}>The four scenarios now differ only in volume per rep. The file mix and first-payment rate above are the same for all four.</div>}
 
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -95,13 +126,13 @@ export default function Scenarios() {
           <div key={s.key} style={{ border: `1px solid ${T.line}`, borderLeft: `4px solid ${TONE[s.key]}`, borderRadius: 8, padding: '9px 11px', background: '#fff' }}>
             <div style={{ fontSize: 12, fontWeight: 800, color: TONE[s.key] }}>{s.name}</div>
             <div style={{ fontSize: 11, color: T.muted, lineHeight: 1.5, marginTop: 3 }}>{s.blurb}</div>
-            <div style={{ fontSize: 10.5, color: T.faint, marginTop: 4 }}>Mix: {s.mixLabel}</div>
+            <div style={{ fontSize: 10.5, color: T.faint, marginTop: 4 }}>Mix: {overrideMix ? (mixMode === 'avg' ? `average ${fmtMoney(avgDebt)}` : 'your allocation') : s.mixLabel}</div>
           </div>
         ))}
       </div>
 
       <div style={{ marginTop: 18, fontSize: 12.5, fontWeight: 700, color: T.ink }}>What more reps does: profit a month</div>
-      <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>Each rep keeps the output shown above. Switch “Output per rep” to see what happens if added reps produce less.</div>
+      <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>Each rep keeps the output shown above. Change “Output of added reps” to see what happens if reps beyond the first four produce less.</div>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
