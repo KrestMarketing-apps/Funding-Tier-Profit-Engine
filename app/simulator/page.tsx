@@ -13,10 +13,10 @@ const $ = (n: number) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLo
 const pc = (n: number, d = 1) => (n * 100).toFixed(d) + "%";
 const f1 = (n: number) => n.toFixed(1);
 
-const cell: React.CSSProperties = { padding: "7px 9px", borderBottom: `1px solid ${LINE}`, fontSize: 12.5, textAlign: "right", fontVariantNumeric: "tabular-nums" };
+const cell: React.CSSProperties = { padding: "9px 10px", borderBottom: `1px solid ${LINE}`, fontSize: 12.5, textAlign: "right", fontVariantNumeric: "tabular-nums" };
 const head: React.CSSProperties = { ...cell, fontSize: 10.5, fontWeight: 700, color: MUTED, textTransform: "uppercase", letterSpacing: 0.4, background: "#f8fafc" };
 const left: React.CSSProperties = { textAlign: "left" };
-const inp: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: "6px 8px", border: `1px solid ${LINE}`, borderRadius: 6, fontSize: 13 };
+const inp: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: "8px 10px", border: `1px solid ${LINE}`, borderRadius: 8, fontSize: 13.5, background: "#fbfdff", marginTop: 4, fontFamily: "inherit" };
 
 function Field({ label, name, value, hint, step = "any" }: { label: string; name: string; value: number; hint?: string; step?: string }) {
   return (
@@ -63,6 +63,14 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
   const link = "?" + qs.toString();
   const mixSum = x.mix.reduce((a, b) => a + b, 0);
 
+  const activeKey = typeof searchParams.s === "string" ? searchParams.s : "";
+  const kpis: [string, string, string, boolean?][] = [
+    ["Net paid files a month", f1(r.paidMonth), `${f1(r.enrollWeek)} gross a week × ${x.clearPct}% clear`],
+    ["Shield pays us a month", $(r.revenue), `${$(r.payPerFile)} per paid file`],
+    ["We pay Shield a month", "-" + $(r.shieldFee + r.services), `${x.reps} reps, fee plus documents`],
+    ["Left to cover our own costs", $(r.leftForOurCosts), "Before our rep pay and overhead", r.leftForOurCosts < 0],
+  ];
+
   const tiles: [string, string, string?][] = [
     ["Gross enrollments a week", f1(r.enrollWeek), "Files signed, before first-payment failures"],
     ["First-payment success rate", x.clearPct + "%", "Applied once, after the gross number"],
@@ -79,31 +87,91 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
   ];
 
   return (
-    <main style={{ fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif", color: INK, maxWidth: 1000, margin: "0 auto", padding: "28px 20px 60px" }}>
-      <style>{`@media print { .noprint { display: none !important; } main { padding: 0 !important; } .pb { page-break-before: always; } } table { border-collapse: collapse; width: 100%; }`}</style>
-      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.4, color: TEAL }}>FUNDING TIER · SHIELD SERVICES</div>
-      <h1 style={{ fontSize: 26, margin: "4px 0 6px" }}>In-House Reps: Scenario Simulator</h1>
-      <p style={{ fontSize: 13.5, color: BODY, lineHeight: 1.6, maxWidth: 760, margin: 0 }}>
-        Change any number below and press Update. The page rebuilds itself and the address bar holds your scenario, so you can send the link or save the page as a PDF.
-        Please check every payment, rate, fee and the buyout rule against what Shield actually pays. These are estimates, not Shield&rsquo;s written schedule.
-      </p>
+    <div className="ft">
+      <style>{`
+:root{--navy:#050d1a;--navy2:#0a1b30;--teal:#0f9d8a;--mint:#2de2c3;--sky:#38bdf8;--ink:#0f172a;--line:#e2e8f0}
+html,body{margin:0;background:#eef3f7}
+.ft{font-family:Inter,system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;color:var(--ink);min-height:100vh}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+.hero{position:relative;color:#e6f1f5;padding:34px 20px 0;background:radial-gradient(1100px 420px at 85% -10%,rgba(45,226,195,.22),transparent 60%),radial-gradient(800px 380px at 5% 0%,rgba(56,189,248,.16),transparent 60%),linear-gradient(180deg,#050d1a 0%,#0a1b30 100%)}
+.hero:before{content:"";position:absolute;left:0;right:0;top:0;bottom:44px;background-image:linear-gradient(rgba(148,200,220,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,200,220,.07) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(180deg,#000 30%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent 100%)}
+.wrap{position:relative;max-width:1040px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.brandname{font-weight:800;letter-spacing:.2em;font-size:12px;color:#cfe9ee}
+.brandsub{font-size:10.5px;letter-spacing:.18em;color:#6fb7c4;margin-top:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid rgba(120,220,210,.28);background:rgba(15,157,138,.12);color:#9ff0e0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(45,226,195,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(45,226,195,.55)}70%{box-shadow:0 0 0 8px rgba(45,226,195,0)}100%{box-shadow:0 0 0 0 rgba(45,226,195,0)}}
+.hero h1{font-size:36px;line-height:1.1;margin:26px 0 10px;letter-spacing:-.02em;font-weight:800;color:#fff}
+.hero h1 span{background:linear-gradient(90deg,var(--mint),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:14px;line-height:1.65;color:#a9c4cd;max-width:740px;margin:0}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px}
+.pill{padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:600;text-decoration:none;color:#d7eef2;border:1px solid rgba(150,210,225,.22);background:rgba(255,255,255,.04);transition:all .15s}
+.pill:hover{border-color:var(--mint);background:rgba(45,226,195,.1);color:#fff}
+.pill.on{background:linear-gradient(135deg,rgba(45,226,195,.25),rgba(56,189,248,.2));border-color:var(--mint);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:22px 0 -44px;position:relative}
+.kpi{border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.96);color:var(--ink);box-shadow:0 12px 34px rgba(3,10,22,.35);border:1px solid rgba(255,255,255,.6);position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--mint),var(--teal))}
+.kpi.warn:before{background:linear-gradient(180deg,#fbbf24,#d97706)}
+.kpi .l{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#64748b}
+.kpi .v{font-size:28px;font-weight:800;margin-top:6px;letter-spacing:-.02em}
+.kpi .h{font-size:11px;color:#64748b;margin-top:3px;line-height:1.4}
+.body{max-width:1040px;margin:0 auto;padding:70px 20px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:0 0 18px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 26px rgba(15,23,42,.05)}
+.card h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:0 0 6px;letter-spacing:-.01em}
+.card h2:before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(180deg,var(--mint),var(--teal))}
+.sec{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.terms{font-size:12px;line-height:1.6;color:#475569;background:linear-gradient(135deg,#f0fdfa,#f0f9ff);border:1px solid #cdeee8;border-radius:10px;padding:10px 12px;margin-bottom:6px}
+table{border-collapse:separate;border-spacing:0;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+tbody tr:nth-child(even) td{background:#fafcfd}
+tbody tr:hover td{background:#f0fdfa}
+input:focus{outline:none;border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(15,157,138,.18)}
+input[type=number]{-moz-appearance:number-input;appearance:auto}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:inner-spin-button;opacity:1}
+.btn{border:0;border-radius:10px;padding:10px 20px;font-weight:700;font-size:13.5px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#12b39e,#0f8f7e);box-shadow:0 6px 16px rgba(15,157,138,.3)}
+.btn.ghost{background:#fff;color:#0f172a;border:1px solid var(--line);box-shadow:none;font-weight:600}
+.foot{text-align:center;font-size:11px;color:#64748b;margin-top:26px;letter-spacing:.04em}
+@media (max-width:640px){.hero h1{font-size:27px}.chips{margin-left:0}}
+@media print{html,body{background:#fff!important}.hero{background:#fff!important;color:#0f172a!important;padding-top:10px}.hero:before{display:none}.hero h1,.hero h1 span{color:#0f172a!important;-webkit-text-fill-color:#0f172a;background:none!important}.hero p.lead,.brandname,.brandsub{color:#334155!important}.chips,.pills,.noprint{display:none!important}.kpis{margin-bottom:0}.kpi{box-shadow:none;border:1px solid #cbd5e1}.body{padding-top:16px}.card{box-shadow:none;break-inside:avoid}.pb{page-break-before:always}}
+`}</style>
+      <header className="hero">
+        <div className="wrap">
+          <div className="brand">
+            <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2de2c3"/><stop offset="1" stopColor="#0f9d8a"/></linearGradient></defs><path d="M20 2l15 8.5v19L20 38 5 29.5v-19z" fill="rgba(45,226,195,.12)" stroke="url(#g)" strokeWidth="1.6"/><path d="M11 25l6-6 4 4 8-9" fill="none" stroke="url(#g)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/><circle cx="29" cy="14" r="2.2" fill="#2de2c3"/></svg>
+            <div><div className="brandname">FUNDING TIER</div><div className="brandsub">AI PROFIT ENGINE</div></div>
+            <div className="chips"><span className="chip"><i className="dot" />Live model</span><span className="chip">Shield Services</span><span className="chip">Shareable link</span></div>
+          </div>
+          <h1>In-House Reps <span>Scenario Simulator</span></h1>
+          <p className="lead">
+            Change any number below and press Update. The model rebuilds and the address bar holds your scenario, so you can send the link or save the page as a PDF.
+            Please check every payment, rate, fee and the buyout rule against what Shield actually pays. These are estimates, not Shield&rsquo;s written schedule.
+          </p>
+          <div className="pills noprint">
+            {PRESETS.map((p) => <a key={p.key} href={`?s=${p.key}`} title={p.blurb} className={"pill" + (activeKey === p.key ? " on" : "")}>{p.name}</a>)}
+            <a href="?" className="pill">Reset</a>
+          </div>
+          <div className="kpis">
+            {kpis.map(([l, v, h, w]) => (
+              <div key={l} className={"kpi" + (w ? " warn" : "")}><div className="l">{l}</div><div className="v mono">{v}</div><div className="h">{h}</div></div>
+            ))}
+          </div>
+        </div>
+      </header>
+      <main className="body">
 
-      <div className="noprint" style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "14px 0" }}>
-        {PRESETS.map((s) => <a key={s.key} href={`?s=${s.key}`} title={s.blurb} style={{ padding: "7px 12px", border: `1px solid ${LINE}`, borderRadius: 8, fontSize: 12.5, color: INK, textDecoration: "none", fontWeight: 600 }}>{s.name}</a>)}
-        <a href="?" style={{ padding: "7px 12px", border: `1px solid ${LINE}`, borderRadius: 8, fontSize: 12.5, color: MUTED, textDecoration: "none" }}>Reset</a>
-      </div>
-
-      <form method="get" className="noprint" style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 16, background: "#fff" }}>
-        <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 10, lineHeight: 1.5 }}>
+      <form method="get" className="noprint card">
+        <div className="terms">
           Terms used: the buyout is (client payment − {$(x.deduction)} servicing) × {x.monthsMultiple} months × {x.stdRatePct}% under {$(x.cliff)} of enrolled debt and {x.highRatePct}% at {$(x.cliff)} and up, paid once, after the first payment clears. Debt settlement is compared at {x.settlementPct}% of enrolled debt, from {$(x.settleMin)}. These are fixed on this page. Please tell us if any of them is wrong.
         </div>
-        <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>Volume</div>
+        <div className="sec">Volume</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12 }}>
           <Field label="Reps inside Shield" name="reps" value={x.reps} />
           <Field label="Gross enrollments per rep per week" name="wk" value={x.perRepWeek} hint="Signed files, before first-payment failures" />
           <Field label="First-payment success rate (%)" name="clear" value={x.clearPct} hint="Share of gross enrollments whose first payment clears" />
         </div>
-        <div style={{ fontSize: 13, fontWeight: 800, margin: "16px 0 8px" }}>Fees and buyout rule</div>
+        <div className="sec">Fees and buyout rule</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
           <Field label="Shield fee per rep per completed 40-hour week ($)" name="fee" value={x.feePerRepWeek} hint={`That is ${$(x.feePerRepWeek / 40)} per rep hour`} />
           <Field label="Weeks billed per year" name="wkb" value={x.weeksBilled} hint="52 less holidays, outages and training weeks credited" />
@@ -113,7 +181,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
           <Field label="Revenue share: payments paid at 100%" name="pn" value={x.perpN} hint="Used only for the buyout versus revenue share table" />
           <Field label="Revenue share: % of payment after that" name="pp" value={x.perpPct} />
         </div>
-        <div style={{ fontSize: 13, fontWeight: 800, margin: "16px 0 4px" }}>Programs and mix of files</div>
+        <div className="sec">Programs and mix of files</div>
         <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 6 }}>The mix is the share of net paid files in each program. The shares can total at most 100%. <b id="mixtotal">Now: {mixSum}%, {Math.max(0, 100 - mixSum)}% left.</b></div>
         <div style={{ overflowX: "auto" }}>
           <table>
@@ -131,26 +199,28 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
           </table>
         </div>
         <div style={{ display: "flex", gap: 10, marginTop: 14, alignItems: "center", flexWrap: "wrap" }}>
-          <button type="submit" style={{ background: TEAL, color: "#fff", border: 0, borderRadius: 8, padding: "9px 18px", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>Update</button>
-          <button type="button" id="pdf" style={{ background: "#fff", border: `1px solid ${LINE}`, borderRadius: 8, padding: "9px 14px", fontSize: 13, cursor: "pointer" }}>Save as PDF</button>
-          <button type="button" id="copy" style={{ background: "#fff", border: `1px solid ${LINE}`, borderRadius: 8, padding: "9px 14px", fontSize: 13, cursor: "pointer" }}>Copy link to this scenario</button>
+          <button type="submit" className="btn">Update</button>
+          <button type="button" id="pdf" className="btn ghost">Save as PDF</button>
+          <button type="button" id="copy" className="btn ghost">Copy link to this scenario</button>
           <a href={link} style={{ fontSize: 12, color: MUTED }}>Permanent link to these numbers</a>
         </div>
       </form>
       <script dangerouslySetInnerHTML={{ __html: `(function(){var ins=[].slice.call(document.querySelectorAll('.mixin')),t=document.getElementById('mixtotal');function tot(){return ins.reduce(function(a,e){return a+(+e.value||0)},0)}function show(){var s=tot();t.textContent='Now: '+Math.round(s*100)/100+'%, '+Math.max(0,Math.round((100-s)*100)/100)+'% left.';t.style.color=s>=99.995?'#0f766e':'#b45309'}ins.forEach(function(e){e.addEventListener('input',function(){var o=tot()-(+e.value||0),v=+e.value||0;if(v<0)v=0;if(v>100-o)v=Math.max(0,100-o);if(String(v)!==e.value&&e.value!=='')e.value=v;show()})});show()})();document.getElementById('pdf').onclick=function(){window.print()};document.getElementById('copy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(function(){b.textContent='Link copied'},function(){b.textContent='Copy it from the address bar'})};` }} />
 
-      <h2 style={{ fontSize: 17, margin: "26px 0 8px" }}>Results</h2>
+      <section className="card"><h2>Results</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(215px,1fr))", gap: 10 }}>
         {tiles.map(([l, v, h]) => (
-          <div key={l} style={{ border: `1px solid ${LINE}`, borderRadius: 10, padding: "10px 12px", background: "#fff" }}>
+          <div key={l} style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: "12px 14px", background: "linear-gradient(180deg,#fff,#f8fbfc)" }}>
             <div style={{ fontSize: 11, color: MUTED, fontWeight: 600 }}>{l}</div>
-            <div style={{ fontSize: 20, fontWeight: 800, marginTop: 3 }}>{v}</div>
+            <div className="mono" style={{ fontSize: 20, fontWeight: 800, marginTop: 3 }}>{v}</div>
             {h && <div style={{ fontSize: 10.5, color: MUTED, marginTop: 2, lineHeight: 1.4 }}>{h}</div>}
           </div>
         ))}
       </div>
 
-      <h2 className="pb" style={{ fontSize: 17, margin: "28px 0 6px" }}>Payout Schedule: What We Are Paid, As A Share Of Enrolled Debt</h2>
+      </section>
+      <section className="card pb">
+      <h2>Payout Schedule: What We Are Paid, As A Share Of Enrolled Debt</h2>
       <p style={{ fontSize: 12, color: MUTED, margin: "0 0 8px", lineHeight: 1.5 }}>What Shield pays us, as a share of enrolled debt. Each range runs from the smallest debt in the program (the highest share) to the largest (the lowest share). Program I has no upper limit in the schedule we have, so it shows its share at $50,000 and falls as debt rises. The last column is what a debt settlement file would pay on the same debt at {x.settlementPct}%. Debt settlement needs a minimum of {$(x.settleMin)} enrolled debt, so smaller files can only go to this program.</p>
       <div style={{ overflowX: "auto" }}>
         <table>
@@ -184,7 +254,9 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
       </p>
 
 
-      <h2 className="pb" style={{ fontSize: 17, margin: "28px 0 6px" }}>Buyout Versus Revenue Share: What The Lump Sum Pays Us Up Front</h2>
+      </section>
+      <section className="card pb">
+      <h2>Buyout Versus Revenue Share: What The Lump Sum Pays Us Up Front</h2>
       <p style={{ fontSize: 12, color: MUTED, margin: "0 0 8px", lineHeight: 1.5 }}>
         Revenue share pays 100% of (payment − {$(x.deduction)}) on the first {x.perpN} payments, then {x.perpPct}% to the end of the program, and only while the client keeps paying. The buyout pays one lump after the first cleared payment.
         &ldquo;Months paid ahead&rdquo; is how long a revenue-share file would take after the first payment to pay us the same dollars as the buyout (30.4 days a month). &ldquo;Full program&rdquo; assumes the client completes every payment and nobody cancels.
@@ -220,7 +292,9 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
         Reading it: on a $15,000 file (program E) the buyout pays about 3.9 months of full payments in one lump, which a revenue-share file would take until payment 4 to match, so the lump is paid roughly 3 months (91 days) ahead. At $20,000 and up the buyout is 6 full months of payment and a revenue-share file needs 10 payments, so the lump is paid about 9 months (274 days) ahead. The cost is the rest of the program: the revenue share keeps paying if the client does, and stops if the client cancels.
       </p>
 
-      <h2 className="pb" style={{ fontSize: 17, margin: "28px 0 6px" }}>If A Client Payment Is Adjusted Down: What It Does To The Buyout</h2>
+      </section>
+      <section className="card pb">
+      <h2>If A Client Payment Is Adjusted Down: What It Does To The Buyout</h2>
       <p style={{ fontSize: 12.5, color: BODY, lineHeight: 1.55, margin: "0 0 8px", maxWidth: 780 }}>
         Client payments of {$(CUT_MIN)} or more may be adjusted down by {$(x.cutAmt)}. This table assumes every file is bought out. The buyout is calculated on the payment, so a lower payment lowers it. Programs at {$(CUT_MIN - 50)} or less cannot be cut. Question for Shield: is the buyout calculated on the adjusted payment, and who approves the adjustment?
       </p>
@@ -248,10 +322,15 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
         </table>
       </div>
 
-      <h2 style={{ fontSize: 17, margin: "24px 0 4px" }}>One-Time Buyout As A Share Of Enrolled Debt</h2>
+      </section>
+      <section className="card pb">
+      <h2>One-Time Buyout As A Share Of Enrolled Debt</h2>
       <p style={{ fontSize: 12, color: MUTED, margin: "0 0 6px" }}>Each point is a file with that much enrolled debt. The dashed line is what debt settlement pays on the same debt. Where the green line is below it, the same file would have paid more as a settlement.</p>
       <PctChart x={x} />
       <div style={{ fontSize: 10.5, color: MUTED, marginTop: 14 }}>Estimates for discussion. Mix shown: {PROGS.map((p, i) => (x.mix[i] ? `${p.code} ${x.mix[i]}%` : null)).filter(Boolean).join(", ") || "none"} · average enrolled debt uses range midpoints ({MID.map((m) => $(m)).join(", ")}).</div>
+      </section>
+      <div className="foot">FUNDING TIER · AI PROFIT ENGINE · Estimates for discussion, not an offer or an agreement</div>
     </main>
+    </div>
   );
 }
