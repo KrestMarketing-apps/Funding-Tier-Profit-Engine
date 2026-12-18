@@ -57,7 +57,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
   const r = simulate(x);
   const qs = new URLSearchParams();
   const add = (k: string, v: number) => qs.set(k, String(+v.toFixed(4)));
-  add("reps", x.reps); add("wk", x.perRepWeek); add("clear", x.clearPct); add("fee", x.feePerRepWeek); add("svc", x.servicesPerRepMonth);
+  add("reps", x.reps); add("wk", x.perRepWeek); add("clear", x.clearPct); add("fee", x.feePerRepWeek); add("wkb", x.weeksBilled); add("svc", x.servicesPerRepMonth);
   add("ded", x.deduction); add("mult", x.monthsMultiple); add("std", x.stdRatePct); add("high", x.highRatePct); add("cliff", x.cliff); add("settle", x.settlementPct); add("smin", x.settleMin); add("pn", x.perpN); add("pp", x.perpPct);
   PROGS.forEach((_, i) => { add("p" + i, x.payments[i]); add("m" + i, x.mix[i]); });
   const link = "?" + qs.toString();
@@ -70,7 +70,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
     ["Net paid files a month", f1(r.paidMonth), "Net a week × 52 ÷ 12. These earn the buyout"],
     ["Average enrolled debt (estimate)", $(r.avgDebt), "Uses the middle of each program's range"],
     ["Shield pays us a month", $(r.revenue), "Net paid files × buyout per file"],
-    ["We pay Shield a month", "-" + $(r.shieldFee), `${x.reps} reps × ${$(x.feePerRepWeek)} a week × 52 ÷ 12`],
+    ["We pay Shield a month", "-" + $(r.shieldFee), `${x.reps} reps × ${$(x.feePerRepWeek)} a week × ${x.weeksBilled} weeks ÷ 12`],
     ["Credit reports and documents", "-" + $(r.services), `${x.reps} reps × ${$(x.servicesPerRepMonth)} a month`],
     ["Left to cover our own costs", $(r.leftForOurCosts), "Before our rep pay and overhead, which are not shown here"],
     ["Our buyout as % of enrolled debt", pc(r.payPctOfDebt, 2), "Blended across the mix"],
@@ -102,7 +102,8 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
         </div>
         <div style={{ fontSize: 13, fontWeight: 800, margin: "16px 0 8px" }}>Fees and buyout rule</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
-          <Field label="Shield fee per rep per week ($)" name="fee" value={x.feePerRepWeek} />
+          <Field label="Shield fee per rep per completed 40-hour week ($)" name="fee" value={x.feePerRepWeek} hint={`That is ${$(x.feePerRepWeek / 40)} per rep hour`} />
+          <Field label="Weeks billed per year" name="wkb" value={x.weeksBilled} hint="52 less holidays, outages and training weeks credited" />
           <Field label="Credit reports and documents per rep per month ($)" name="svc" value={x.servicesPerRepMonth} />
           <Field label="Servicing deduction per payment ($)" name="ded" value={x.deduction} />
           <Field label="Months of payment paid in the buyout" name="mult" value={x.monthsMultiple} />

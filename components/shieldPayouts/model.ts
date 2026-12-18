@@ -13,7 +13,8 @@ const I10 = PROGS.findIndex((pr) => pr.min === 10000);
 
 /** Costs that move with the number of Shield-deployed reps, and the one that does not. */
 export const COSTS = {
-  feePerRepWeek: 1000,      // Shield fee, calls and CRM included
+  feePerRepWeek: 1000,      // Shield fee per completed 40-hour week, calls and CRM included
+  billedWeeksPerYear: 52,   // weeks actually billed; holidays, outages and training weeks we negotiate credited come off this
   servicesPerRepMonth: 375, // $1,500 a month for credit reports and documents at 4 reps
   otherFixedMonth: 1040,    // E&O ($40) and the Array minimum ($1,000 at steady state); the KM App CRM is not charged to this option
 };
@@ -96,7 +97,7 @@ export type Result = {
 export function compute(opts: {
   reps: number; enrollPerRepWeek: number; clearRate: number; mix: Mix; productivity?: number;
   payRates?: number[];
-  feePerRepWeek?: number; servicesPerRepMonth?: number; otherFixedMonth?: number;
+  feePerRepWeek?: number; servicesPerRepMonth?: number; otherFixedMonth?: number; billedWeeksPerYear?: number;
 }): Result {
   const reps = Math.max(0, opts.reps);
   const prod = opts.productivity ?? 1;
@@ -110,7 +111,7 @@ export function compute(opts: {
   const ms = mixStats(opts.mix);
   const revenue = paidMonth * ms.payout;
   const repPay = reps > 0 ? reps * repPayFor(paidMonth / reps, opts.payRates) : 0;
-  const shieldFee = reps * fee * 52 / 12;
+  const shieldFee = reps * fee * (opts.billedWeeksPerYear ?? COSTS.billedWeeksPerYear) / 12;
   const services = reps * svc;
   const fixed = shieldFee + services + other;
   return {

@@ -74,13 +74,14 @@ export default function MixProfit() {
   const [productivity, setProductivity] = useState(100);
   const [rates, setRates] = useState<number[]>(PAY_BANDS.map((b) => b.rate));
   const [feeWeek, setFeeWeek] = useState(COSTS.feePerRepWeek);
+  const [weeksBilled, setWeeksBilled] = useState(COSTS.billedWeeksPerYear);
   const [svc, setSvc] = useState(COSTS.servicesPerRepMonth);
   const [other, setOther] = useState(COSTS.otherFixedMonth);
 
   const base = useMemo(() => ({
     reps, enrollPerRepWeek: perRepWeek, clearRate: clear / 100, productivity: productivity / 100,
-    payRates: rates, feePerRepWeek: feeWeek, servicesPerRepMonth: svc, otherFixedMonth: other,
-  }), [reps, perRepWeek, clear, productivity, rates, feeWeek, svc, other]);
+    payRates: rates, feePerRepWeek: feeWeek, billedWeeksPerYear: weeksBilled, servicesPerRepMonth: svc, otherFixedMonth: other,
+  }), [reps, perRepWeek, clear, productivity, rates, feeWeek, weeksBilled, svc, other]);
 
   const r = useMemo(() => compute({ ...base, mix: w }), [base, w]);
   const ms = useMemo(() => mixStats(w), [w]);
@@ -101,7 +102,7 @@ export default function MixProfit() {
   const rowOfScenarios = SCENARIOS.map((s) => ({
     s, vals: [40, 50, 60, 70, 80].map((c) => compute({
       reps, enrollPerRepWeek: s.enrollPerRepWeek, clearRate: c / 100, mix: s.mix, productivity: productivity / 100,
-      payRates: rates, feePerRepWeek: feeWeek, servicesPerRepMonth: svc, otherFixedMonth: other,
+      payRates: rates, feePerRepWeek: feeWeek, billedWeeksPerYear: weeksBilled, servicesPerRepMonth: svc, otherFixedMonth: other,
     }).profit),
   }));
 
@@ -129,7 +130,8 @@ export default function MixProfit() {
         <Field label="Output per rep, against the above"><NumberInput value={productivity} min={0} max={200} step={5} suffix="%" onChange={setProductivity} /></Field>
       </Row>
       <Row cols={4} style={{ marginTop: 8 }}>
-        <Field label="Shield fee per rep per week"><NumberInput value={feeWeek} min={0} step={50} prefix="$" onChange={setFeeWeek} /></Field>
+        <Field label="Shield fee per rep per completed 40-hour week"><NumberInput value={feeWeek} min={0} step={50} prefix="$" onChange={setFeeWeek} /></Field>
+        <Field label="Weeks billed per year" hint="52 less holidays, outages and training weeks Shield credits"><NumberInput value={weeksBilled} min={0} max={52} step={1} onChange={setWeeksBilled} /></Field>
         <Field label="Credit reports and documents per rep per month"><NumberInput value={svc} min={0} step={25} prefix="$" onChange={setSvc} /></Field>
         <Field label="Other fixed costs a month"><NumberInput value={other} min={0} step={100} prefix="$" onChange={setOther} /></Field>
         <Field label="Rep pay per paid file: 1–20 / 21–35 / 36+">

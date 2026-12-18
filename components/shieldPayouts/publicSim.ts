@@ -5,7 +5,7 @@ import { PROGS, MID, CS } from './model';
 
 export type PubInputs = {
   reps: number; perRepWeek: number; clearPct: number;
-  feePerRepWeek: number; servicesPerRepMonth: number;
+  feePerRepWeek: number; weeksBilled: number; servicesPerRepMonth: number;
   deduction: number; monthsMultiple: number; stdRatePct: number; highRatePct: number; cliff: number;
   settlementPct: number; settleMin: number; perpN: number; perpPct: number;
   payments: number[];   // client monthly payment per program
@@ -14,7 +14,7 @@ export type PubInputs = {
 
 export const PUB_DEFAULTS: PubInputs = {
   reps: 4, perRepWeek: 5.875, clearPct: 55,
-  feePerRepWeek: 1000, servicesPerRepMonth: 375,
+  feePerRepWeek: 1000, weeksBilled: 52, servicesPerRepMonth: 375,
   deduction: CS.servicingDeductionPerPayment, monthsMultiple: 6,
   stdRatePct: 65, highRatePct: 100, cliff: CS.buyout.highDebtMinDebt,
   settlementPct: 8, settleMin: 7000, perpN: 4, perpPct: 35,
@@ -67,7 +67,7 @@ export function simulate(x: PubInputs) {
   const avgDebt = w.reduce((a, s, i) => a + s * MID[i], 0);
   const payPerFile = w.reduce((a, s, i) => a + s * payoutFor(i, x), 0);
   const revenue = paidMonth * payPerFile;
-  const shieldFee = x.reps * x.feePerRepWeek * 52 / 12;
+  const shieldFee = x.reps * x.feePerRepWeek * x.weeksBilled / 12;
   const services = x.reps * x.servicesPerRepMonth;
   const settlementPerFile = avgDebt >= x.settleMin ? (x.settlementPct / 100) * avgDebt : 0;
   const settleEligible = avgDebt >= x.settleMin;
@@ -95,6 +95,7 @@ export function parseInputs(q: Record<string, string | string[] | undefined>): P
     perRepWeek: num(g('wk'), base.perRepWeek, 0, 100),
     clearPct: num(g('clear'), base.clearPct, 0, 100),
     feePerRepWeek: num(g('fee'), base.feePerRepWeek, 0, 100000),
+    weeksBilled: num(g('wkb'), base.weeksBilled, 0, 52),
     servicesPerRepMonth: num(g('svc'), base.servicesPerRepMonth, 0, 100000),
     deduction: num(g('ded'), base.deduction, 0, 10000),
     monthsMultiple: num(g('mult'), base.monthsMultiple, 0, 60),
