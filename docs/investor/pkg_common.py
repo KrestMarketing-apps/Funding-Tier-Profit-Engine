@@ -19,7 +19,7 @@ logo_full = open(HERE + '/assets/logo-full.txt').read()  # official Funding Tier
 DATA = json.load(open(HERE + '/launch-scenarios.json'))
 CURVES = json.load(open(HERE + '/election-curves.json'))
 SC = DATA['scenarios']; SLIDE = DATA['slide']; ASSUME = DATA['assumptions']
-DATE = 'November 21, 2026'
+DATE = 'December 18, 2026'
 
 def sc(id_, case, buyout=None):
     return next(o for o in SC if o['id'] == id_ and o['caseKey'] == case and o.get('buyout') == buyout)

@@ -1,13 +1,13 @@
 import json
 from pkg_common import *
 S1S = sc('S1', 'SAFE'); S1T = sc('S1', 'TARGET')
-doc = 'Term Sheet · Exhibit A'; T = 6; Q = []
+doc = 'Term Sheet · Exhibit A'; T = 7; Q = []
 
 def tsrow(k, v): return f'<tr><th>{k}</th><td>{v}</td></tr>'
 def ts(rows): return '<table class="ts">' + ''.join(tsrow(k, v) for k, v in rows) + '</table>'
 
 Q.append(cover('Term Sheet', 'Exhibit A — Summary of proposed terms for a 30% membership interest in Funding Tier LLC. Non-binding except Confidentiality, Intellectual Property and Expenses.',
- [('Issuer', 'Funding Tier LLC, a California limited liability company'), ('Investor', 'Paul Dillenback, or an entity he wholly owns'), ('Date', DATE), ('Version', '2.0 — tranches optional; investor operating role; continuity and family-proceeds clause; high-yield reserve account'), ('Attached to', 'Investment Proposal v2.0'), ('Exhibits', 'B Business Plan · C Compensation Schedule · D Operating Playbook')],
+ [('Issuer', 'Funding Tier LLC, a California limited liability company'), ('Investor', 'Paul Dillenback, or an entity he wholly owns'), ('Date', DATE), ('Version', '3.0 — $100,000 runway; Paul\'s sixteen points (page 4); IP licence narrowed; optional minimum draw'), ('Attached to', 'Investment Proposal v3.0'), ('Exhibits', 'B Business Plan · C Compensation Schedule · D Operating Playbook')],
  'This Term Sheet summarises the principal terms of a proposed investment. Except for the sections marked binding, it is a non-binding expression of intent and creates no obligation to complete the transaction. Definitive agreements prepared by counsel will govern.'))
 
 Q.append(page('Exhibit A · 1', 'The Securities, The Price And The Money',
@@ -16,16 +16,16 @@ Q.append(page('Exhibit A · 1', 'The Securities, The Price And The Money',
   ('Issuer', 'Funding Tier LLC. The Company\'s software, program-partner agreements, domains, telephone numbers and accounts remain in the Company; no new entity is formed.'),
   ('Investor', 'Paul Dillenback, directly or through an investment entity wholly owned by him.'),
   ('Securities', 'Membership interests representing thirty percent (30%) of all membership interests on a fully issued basis; the founder, Nathan Pottish, holds seventy percent (70%).'),
-  ('Purchase price', 'Ninety thousand dollars ($90,000). <b>At the Investor\'s election</b>, payable either' + ul([
+  ('Purchase price', 'One hundred thousand dollars ($100,000). <b>At the Investor\'s election</b>, payable either' + ul([
     '<b>in full at closing</b>, with the full 30% issued at closing — which allows a $40,000–$50,000 operating reserve from day one; or',
-    '<b>in three equal tranches of $30,000</b> — at closing, on the first day of the second month after closing, and on the first day of the third month — with ten percent (10%) issued on receipt of each tranche.'], 'b sm') + 'Capital not yet deployed is held in the Company\'s high-yield interest-bearing account.'),
+    '<b>in three tranches</b> of $40,000 at closing and $30,000 on the first day of each of the second and third months after closing, with the interest issued pro rata to each tranche (12% / 9% / 9%).'], 'b sm') + 'Capital not yet deployed is held in the Company\'s high-yield interest-bearing account.'),
   ('Use of proceeds', 'Launch roster (three offshore closers at $12 / hour, or the Plan B / Plan C alternatives in the Business Plan), purchased live transfers at $14 per call, software and telephony, legal and accounting costs of the transaction, insurance, and the first direct-mail test once the operating reserve is met.'),
   ('Distributions (waterfall)', 'Available cash is applied each month in this order:' + ol([
     'Operating costs, including US-based closer commissions, offshore performance bonuses and clawbacks, and marketing within budget;',
     'An operating reserve equal to six months of operating overhead plus a chargeback buffer sized on trailing-twelve-month commission paid, held in the high-yield account;',
     'Quarterly tax distributions to each member equal to the member\'s allocated taxable income multiplied by an assumed combined rate set by the Company\'s accountant;',
     'The Manager\'s draw (below);',
-    'One hundred percent (100%) of remaining member distributions (after the Manager\'s draw in step 4) to the Investor until the Investor has received $90,000;',
+    'One hundred percent (100%) of remaining member distributions (after the Manager\'s draw in step 4) to the Investor until the Investor has received $100,000;',
     'Any accrued and unpaid Manager draw;',
     'Thereafter seventy percent (70%) to the founder and thirty percent (30%) to the Investor, with the Manager\'s performance bonus paid quarterly from distributable profit above $20,000 per month.'])),
   ('Accounts', 'Operating reserve and undistributed proceeds are held in a high-yield, interest-bearing business account; the operating account holds about one month of spend. Interest earned belongs to the Company.'),
@@ -35,15 +35,15 @@ Q.append(page('Exhibit A · 2', 'Compensation, Buyback And Continuity',
  'How the Manager is paid, the founder\'s options to buy back part of the Investor\'s interest, and what happens to each member\'s interest on death, disability or a decision to sell.',
  ts([
   ('Manager compensation', ul([
-    'A monthly draw of $10,000, payable only in a month in which net profit after the draw is positive; increased to $12,500 per month after three consecutive profitable months.',
-    'A performance bonus of ten percent (10%) of distributable profit in excess of $20,000 per month, paid quarterly, commencing after the Investor has received $90,000.',
-    'Unpaid draw accrues without interest and is paid under step 6 of the waterfall.',
+    'A monthly draw of $10,000, payable only in a month in which (a) net profit after the draw is at least $5,000 and (b) month-end cash, excluding capital contributions and receivables, is higher than at the prior month-end; no other hold trigger applies. Increased to $12,500 per month after three consecutive profitable months. <b>Option at signing:</b> a guaranteed minimum draw of $5,000 per month for the first six months, paid from the committed runway whether or not tests (a) and (b) are met; the unpaid balance of the full draw accrues as below.',
+    'A performance bonus of ten percent (10%) of distributable profit in excess of $20,000 per month, paid quarterly, commencing after the Investor has received $100,000. Distributable profit is measured after operating costs, the reserve, tax distributions and the Manager\'s draw and before member distributions; the bonus is paid only if quarter-end cash is at or above the reserve target.',
+    'Unpaid draw accrues without interest, up to a cap of $60,000, and is paid under step 6 of the waterfall, behind the Investor\'s payback; any accrual older than twenty-four months expires.',
     'The Manager earns <b>no commission, SPIFF or bonus on files he closes</b>; those files keep the whole payout for the Company. Full schedule in Exhibit C.'], 'b sm')),
   ('Founder repurchase options', ul([
     'Option 1: during a twelve-month window beginning on the fifth anniversary of closing, the founder may repurchase ten percent (10%) of the Company\'s membership interests from the Investor for cash at closing of the repurchase.',
     'Option 2: a further ten percent (10%) during a twelve-month window beginning on the tenth anniversary.',
-    'Option 1 opens on the third anniversary if the Investor has by then received $180,000 in cumulative distributions.',
-    'Price for each ten percent slice = ten percent of Company value less a twenty percent (20%) discount. Company value = three (3.0) times trailing-twelve-month net profit after Manager compensation and before distributions, per the Company\'s books. No window opens until twelve profitable months exist.',
+    'Option 1 opens on the third anniversary if the Investor has by then received $200,000 in cumulative distributions (this amount includes the return of the $100,000).',
+    'Price for each ten percent slice = ten percent of Company value less a twenty percent (20%) discount. Company value = three (3.0) times trailing-twelve-month net profit after Manager compensation and before distributions, per the Company\'s books. No window opens until twelve profitable months exist. <b>Floor:</b> the price of a ten percent slice is never less than the Investor\'s cost for that slice (one-tenth of the amount he has paid in).',
     'The Investor retains the final ten percent (10%) unless he elects to sell; the options are rights of the founder, never obligations of the Investor.'], 'b sm')),
   ('Death, disability and election to sell — Investor', 'On the death or permanent disability of the Investor, the founder or the Company may purchase the Investor\'s interest at the repurchase formula above, payable over no more than twenty-four months with interest at the applicable federal rate.'),
   ('Death, disability and election to sell — Founder', ul([
@@ -56,7 +56,7 @@ Q.append(page('Exhibit A · 2', 'Compensation, Buyback And Continuity',
 Q.append(page('Exhibit A · 3', 'Management, Approvals And Controls',
  'The Manager runs the business day to day. Both members decide the large matters. The Investor may take on operating duties by mutual written agreement.',
  ts([
-  ('Management', 'The Company is manager-managed. Nathan Pottish is the Manager with authority over sales operations, program partners, product and software, compliance, closer hiring and compensation within the approved roster plan, marketing within the approved budget (with a twenty-five percent (25%) flex above the marketing line without a second approval), and vendor selection.'),
+  ('Management', 'The Company is manager-managed. Nathan Pottish is the Manager with authority over sales operations, program partners, product and software, compliance, closer hiring and compensation within the approved roster plan, marketing within the approved budget (with a flex above the marketing line, without a second approval, of the lesser of twenty-five percent (25%) and $3,000 per month, once the reserve is met and with notice to the Investor within two business days), and vendor selection.'),
   ('Investor participation in operations', 'The Investor is a member and is not required to perform operating duties. <b>The Investor may assume operating responsibilities</b> — including vendor sourcing, hiring, finance, partner relationships or any other area — in a role, scope and compensation (if any) that both members agree to in writing. Neither member may unilaterally restrict the other from the business; changes to an agreed role require both members.'),
   ('Actions requiring both members', ul([
     'Incurring debt over $25,000 in aggregate, or any personal guarantee by either member;',
@@ -76,19 +76,40 @@ Q.append(page('Exhibit A · 3', 'Management, Approvals And Controls',
     'An AI-powered dashboard reports what to continue, cut or improve; both members have the same access.'], 'b sm')),
  ]), doc, 4, T))
 
-Q.append(page('Exhibit A · 4', 'Rights, Services, Confidentiality And Closing',
+Q.append(page('Exhibit A · 4', 'Revised Terms — Version 3.0',
+ 'What changed in response to Paul\'s sixteen points of December 14, 2026. The $100,000 is committed runway for the plan; none of these terms depends on the models in Exhibits B and D, which are illustrations. Subject to counsel\'s drafting.',
+ table([('#', ''), ('Point', ''), ('Term in this version', '')], [
+  ['1', 'Accounting and HR cost', 'Investor\'s expense until the reserve is met or month 6, whichever is later; then a Company expense at standard rates, capped at $2,000 per month combined. The Company\'s software stays the computation of record.'],
+  ['2', 'Draw gate', 'Objective test: net profit after the draw of at least $5,000 and month-end cash (excluding capital and receivables) up on the prior month. Optional guaranteed $5,000 minimum for six months.'],
+  ['3', 'Buyback', '20% discount and 3.0× formula unchanged; the price of a slice never falls below the Investor\'s cost for it; early window at $200,000 cumulative distributions, inclusive of the $100,000.'],
+  ['4', 'Unpaid draw', 'Interest-free catch-up capped at $60,000, paid behind the Investor\'s payback; accruals expire after twenty-four months.'],
+  ['5', 'Performance bonus', '10% above $20,000 per month of profit measured before member distributions; quarterly; only if quarter-end cash meets the reserve target.'],
+  ['6', 'Marketing authority', 'The lesser of 25% and $3,000 per month over the line, once the reserve is met, with notice within two business days.'],
+  ['7', 'Tax strategy', 'Accepted. The accountant\'s first review is completed before closing and is a condition to close.'],
+  ['8', 'Program entities', 'Principle accepted; entities are added in phases as programs are added (Exhibit G), with a spin-out right. The founder may hold his interest through a holding company he wholly owns; the Investor\'s rights are unchanged.'],
+  ['9', 'Legal ownership', 'Interests are issued pro rata to each tranche (12% / 9% / 9%); the Investor\'s voice is through the both-member actions on page 3.'],
+  ['10', 'Death, disability, succession', 'Option and right of first refusal for the surviving member at the formula price, payable over up to twenty-four months; each member names a successor signatory.'],
+  ['11', 'State of formation', 'California LLC unless the joint structure session with counsel (points 8, 11, 12, 13) decides otherwise before closing.'],
+  ['12', 'Litigation and insurance', 'The Company carries errors-and-omissions, general liability, cyber and key-person cover; a litigation line is set in the reserve discussion; defending Company claims is a Company expense.'],
+  ['13', 'Master Umbrella Agreement', 'The definitive documents are bound together in one Master Umbrella Agreement; projections are illustrations and are not relied on; each party has separate counsel.'],
+  ['14', 'Contributions and valuation', 'The founder provides a schedule of contributions as disclosure. The 30% for $100,000 is not reopened by it.'],
+  ['15', 'Array integration', 'Targeted for [DATE] as a milestone, not a condition to close. It is not represented as built.'],
+  ['16', 'IP and software', 'Perpetual, irrevocable, royalty-free, non-exclusive licence of the platform to the Company, assignable only with the business (page 5).'],
+ ], 'sm', ['0.3in', '1.7in', '7.7in']), doc, 5, T))
+
+Q.append(page('Exhibit A · 5', 'Rights, Services, Confidentiality And Closing',
  'Information and transfer rights, the back-office arrangement, the binding sections, and the conditions to close.',
  ts([
   ('Information rights', 'Continuous access for the Investor to the Company\'s operating model, dashboards, reconciliation and commission software, and bank accounts (view); monthly profit and loss by the fifteenth of the following month; quarterly review meeting; annual Schedule K-1 and tax return.'),
   ('Transfer restrictions', 'No transfer of membership interests without a right of first refusal in favor of the other member. Tag-along rights for the Investor on any sale by the founder. Pre-emptive (pro rata) rights for both members on any new issuance; the Investor has the first right to fund future capital needs on the same terms as offered to third parties. The transfer-on-death provision for the founder\'s interest (page 3) is an exception to the ROFR as to the named beneficiaries\' right to receive proceeds, not to the purchaser of the units.'),
-  ('Back-office services', 'The Investor will cause his accounting provider to serve the Company at the Investor\'s expense from closing, and his human-resources provider from the first hire of a US-based W-2 closer. The Company\'s reconciliation and commission software is the computation of record for revenue recognition, commission payable, bonuses, clawbacks and distribution allocation; the accountant posts from its monthly run. Providers sign the Company\'s confidentiality agreement before access.'),
+  ('Back-office services', 'The Investor will cause his accounting provider to serve the Company from closing, and his human-resources provider from the first hire of a US-based W-2 closer, at the Investor\'s expense until the reserve is met or the sixth month after closing, whichever is later, and thereafter as a Company expense at standard small-company rates, capped at a combined $2,000 per month unless both members agree otherwise. The Company\'s reconciliation and commission software is the computation of record for revenue recognition, commission payable, bonuses, clawbacks and distribution allocation; the accountant posts from its monthly run. Providers sign the Company\'s confidentiality agreement before access.'),
   ('Expansion events and future capital', 'Expansion events require both members, a separate budget, and new capital contributed pro rata or raised from third parties subject to the pre-emptive and ROFR rights above. A move into back-end servicing is treated as a separate financing.'),
   ('Non-solicitation', 'During membership and for twelve months after, neither member will solicit the Company\'s closers, vendors or program partners for a competing enterprise.'),
-  ('Confidentiality and intellectual property (binding)', 'Each party keeps the other\'s confidential information, including this Term Sheet and the Investment Proposal, confidential, and uses it only to evaluate and complete the transaction. All software, scripts, standard operating procedures, the pay engine, data, lists and creative used in the business are and remain the Company\'s property; neither member may use or disclose them outside the Company; these obligations survive withdrawal, repurchase or dissolution. The Company holds a written licence to its platform and hosting arrangements.'),
+  ('Confidentiality and intellectual property (binding)', 'Each party keeps the other\'s confidential information, including this Term Sheet and the Investment Proposal, confidential, and uses it only to evaluate and complete the transaction. All standard operating procedures, data, lists, domains, telephone numbers and creative used in the business are and remain the Company\'s property. The platform software and pay engine are owned by the Manager and licensed to the Company under a <b>perpetual, irrevocable, royalty-free, non-exclusive licence</b>, for the Company\'s business, assignable only together with a sale of the business. Neither member may disclose the Company\'s confidential material outside the Company; these obligations survive withdrawal, repurchase or dissolution.'),
   ('Tax matters', 'Admission of the Investor converts the Company to partnership tax classification (Form 1065 and Schedules K-1). The Company\'s accountant will confirm the employer identification number, update state filings to list both members, and set the assumed rate for tax distributions.'),
-  ('Conditions to closing', 'Execution of a Membership Interest Purchase Agreement and an Amended and Restated Operating Agreement reflecting these terms, with the Business Plan, Compensation Schedule, Accounts Schedule and Confidentiality / IP exhibits attached; completion of the accountant\'s tax review; opening of the operating and high-yield reserve accounts with dual control; execution of the platform and hosting licence; confidentiality agreements signed by the accounting (and, when engaged, HR) providers.'),
-  ('Expenses (binding) · Governing law · Expiration', 'Each party bears its own expenses; the Company\'s legal costs for the definitive documents are a Company expense and may be paid from the first tranche. California law. Except for the binding sections, this Term Sheet creates no obligation to complete the transaction and expires if definitive agreements are not executed within sixty (60) days of the date above, unless extended in writing.'),
- ]) + '<div class="sig"><div>Funding Tier LLC · by Nathan Pottish, Manager · Date</div><div>Paul Dillenback · Date</div></div>', doc, 5, T))
+  ('Conditions to closing', 'Execution of a Membership Interest Purchase Agreement and an Amended and Restated Operating Agreement reflecting these terms, with the Business Plan, Compensation Schedule, Accounts Schedule and Confidentiality / IP exhibits attached; completion of the accountant\'s tax review and tax-strategy session; opening of the operating and high-yield reserve accounts with dual control; execution of the platform and hosting licence; confidentiality agreements signed by the accounting (and, when engaged, HR) providers.'),
+  ('Expenses (binding) · Governing law · Expiration', 'Each party bears its own expenses; the Company\'s legal costs for the definitive documents are a Company expense and may be paid from the first tranche. California law. Except for the binding sections, this Term Sheet creates no obligation to complete the transaction and expires if definitive agreements are not executed on or before February 28, 2027, unless extended in writing.'),
+ ]) + '<div class="sig"><div>Funding Tier LLC · by Nathan Pottish, Manager · Date</div><div>Paul Dillenback · Date</div></div>', doc, 6, T))
 
 # Exhibit C — compensation schedule
 Q.append(page('Exhibit C', 'Compensation Schedule',
@@ -104,7 +125,7 @@ Q.append(page('Exhibit C', 'Compensation Schedule',
    '<b>Offshore bonus goal in plain terms:</b> a closer earning $2,080 / month can earn $62–$125 extra for a month of clean, well-qualified files and full attendance. It costs the Company about 2% of the payout on the files it rewards.',
    '<b>Why US closers get commission and offshore closers do not:</b> the US closer\'s draw is the legal minimum, so commission is the real pay; the offshore rate is a full market wage for the role.'], 'b sm') +
  ul(['<b>Ramp:</b> a new US closer\'s commission is earned at deal-month 3 for the first three months (one cycle later), never clawed back after the fact.',
-   '<b>All variable pay is computed by the reconciliation engine</b> from partner remittances; the accountant posts from its monthly run.'], 'b sm') + '</div>', doc, 6, T,
+   '<b>All variable pay is computed by the reconciliation engine</b> from partner remittances; the accountant posts from its monthly run.'], 'b sm') + '</div>', doc, 7, T,
  where='Business Plan §8 · Playbook §4'))
 
 write('term-sheet.html', 'Funding Tier — Term Sheet (Exhibit A)', Q)

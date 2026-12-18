@@ -11,13 +11,13 @@ doc = 'Business Plan · Exhibit B'; T = 21; P = []
 seat1, seat2 = S1S['seatCost'], S2S['seatCost']; res = S1S['months'][5]['res']
 
 P.append(cover('Business Plan', 'Exhibit B — How Funding Tier works, what the market looks like, who does what, how every file is paid, and what the numbers say on safe assumptions.',
- [('Prepared for', 'Paul Dillenback'), ('Prepared by', 'Nathan Pottish, Manager'), ('Date', DATE), ('Version', '2.0 — market assessment, SWOT, state hiring data, four launch scenarios'), ('Model of record', 'ai.fundingtier.com → Operating Model → Growth Plan'), ('Companion documents', 'Investment Proposal · Term Sheet (A) · Compensation Schedule (C) · Playbook (D)')]))
+ [('Prepared for', 'Paul Dillenback'), ('Prepared by', 'Nathan Pottish, Manager'), ('Date', DATE), ('Version', '3.0 — market assessment, SWOT, state hiring data, four launch scenarios'), ('Model of record', 'ai.fundingtier.com → Operating Model → Growth Plan'), ('Companion documents', 'Investment Proposal · Term Sheet (A) · Compensation Schedule (C) · Playbook (D)')]))
 
 # 1 Exec summary
 P.append(page('Business Plan · 1', 'Executive Summary And Mission',
  'Funding Tier is a front-end enrollment company for consumer debt relief. It finds people who need help, qualifies them for ability to pay, enrolls them in the right program, and is paid by the servicing partner as the client pays.',
  '<div class="callout" style="font-size:9pt"><b>Mission — a win for everybody.</b> The client gets a program they can afford and understand. The closer is paid fairly and on time. The servicing partner receives a qualified file that stays. The owners build a company that grows into a full front and back end with proper marketing and proper capital — on a system that already runs the business today.</div>' +
- kv([('Mature month, safe case', M(S1S['net']), 'owner + 3 Egypt closers, after every cost', 'g'), ('Year-1 net, safe case', M(S1S['y1']), f'cash-positive month {S1S["cashPos"]}; reserve met month {S1S["reserveMet"]}', 'g'), ('Mature month, target case', M(S1T['net']), '16% close · 70% first pay · 10% cancel', 'g'), ('Capital at risk', M(90000 - S1S['low']), f'deepest draw on $90,000 (lowest bank {M(S1S["low"])})')]) +
+ kv([('Mature month, safe case', M(S1S['net']), 'owner + 3 Egypt closers, after every cost', 'g'), ('Year-1 net, safe case', M(S1S['y1']), f'cash-positive month {S1S["cashPos"]}; reserve met month {S1S["reserveMet"]}', 'g'), ('Mature month, target case', M(S1T['net']), '16% close · 70% first pay · 10% cancel', 'g'), ('Capital at risk', M(100000 - S1S['low']), f'deepest draw on $100,000 (lowest bank {M(S1S["low"])})')]) +
  '<div class="cols c3">' +
  '<div>' + st('Business Model') + ul(['Four programs from one call: settlement, validation, resolution, tax', 'Partner-paid; Funding Tier never holds client funds', 'Revenue arrives 1–2 months after enrollment and compounds as monthly cohorts stack', 'Fixed cost stays low: virtual, offshore closers, software already built'], 'b sm') + '</div>' +
  '<div>' + st('Launch Plan') + ul(['Owner + 3 Egypt closers at $12 / hour (CallBlade, referred by Shield Services)', 'Live transfers at $14 per call, 2-minute buffer, fill every seat', 'At least 85% Shield Services for the first 90 days, 80% of them as buyouts — cash from month 2, then the standing mix', 'Mail and social added after the reserve is met, capped at 50% of volume'], 'b sm') + '</div>' +
@@ -318,7 +318,7 @@ def srow(o, label):
     return [f'<b>{label}</b>', N(o['deals']), M(o['rev']), M(o['labor']), M(o['mkt']), M(o['comm']), M(o['other']), (M(o['net']), 'n g'), M(o['y1']), M(o['y2']), M(o['low']), str(o['cashPos'] or '—'), str(o['reserveMet'] or '—')]
 hdr = [('Scenario', ''), ('Deals / mo', 'n'), ('Revenue', 'n'), ('Labor', 'n'), ('Transfers', 'n'), ('US comm.', 'n'), ('Other', 'n'), ('Net / mo', 'n'), ('Year-1 net', 'n'), ('Year-2 net', 'n'), ('Lowest bank', 'n'), ('Cash+', 'n'), ('Reserve met', 'n')]
 P.append(page('Business Plan · 13', 'Financial Plan — Four Scenarios',
- 'Two teams (owner + 3 Egypt closers; owner + 3 US W-2 closers) at three assumption sets, plus two references. Virtual office, $90,000 in the bank on day one, a 60% / 85% / 100% productivity ramp over months 1–3 for the new team, 85% Shield for 90 days with 80% buyouts, settlement NSF 15%, 48-month horizon. "Possible" is the positive feedback loop: closers improve 5% a month from month 4 (capped at +40% — a 45-minute enrollment) and tax resolution is sold from month 6; it is a projection, not the plan.',
+ 'Two teams (owner + 3 Egypt closers; owner + 3 US W-2 closers) at three assumption sets, plus two references. Virtual office, $100,000 in the bank on day one, a 60% / 85% / 100% productivity ramp over months 1–3 for the new team, 85% Shield for 90 days with 80% buyouts, settlement NSF 15%, 48-month horizon. "Possible" is the positive feedback loop: closers improve 5% a month from month 4 (capped at +40% — a 45-minute enrollment) and tax resolution is sold from month 6; it is a projection, not the plan.',
  table(hdr, [srow(S1S, 'S1 · Owner + 3 Egypt closers — Safe'), srow(S1T, 'S1 · Owner + 3 Egypt closers — Target'), srow(S1P, 'S1 · Owner + 3 Egypt closers — Possible'), srow(S2S, 'S2 · Owner + 3 US W-2 closers — Safe'), srow(S2T, 'S2 · Owner + 3 US W-2 closers — Target'), srow(S2P, 'S2 · Owner + 3 US W-2 closers — Possible'), srow(R0S, 'Reference · Owner only — Safe'), srow(R1S, 'Reference · Owner + 1 US closer — Safe')], 'xs',
   ['2.3in', '0.55in', '0.75in', '0.65in', '0.7in', '0.7in', '0.65in', '0.8in', '0.8in', '0.8in', '0.75in', '0.5in', '0.6in']) +
  '<div class="cols c3">' +
@@ -372,10 +372,10 @@ P.append(page('Business Plan · 15', 'KPIs, Controls And Roadmap',
  '<div>' + st('Roadmap') +
  table([('When', ''), ('Milestone', '')], [
   ['Month 0', 'Close; accounts opened with dual control; CallBlade trial starts; transfers on; Shield-first (≥85%, 80% buyouts)'],
-  [f'Month {S1S["cashPos"]}', 'Bank back above $90,000; program mix opens to all four'],
-  [f'Month {S1S["reserveMet"]}', f'Reserve target {M(res)} met; member distributions begin (100% to Paul after the Manager\'s draw until $90,000 is back); Tier 1 mail test approved'],
+  [f'Month {S1S["cashPos"]}', 'Bank back above $100,000; program mix opens to all four'],
+  [f'Month {S1S["reserveMet"]}', f'Reserve target {M(res)} met; member distributions begin (100% to Paul after the Manager\'s draw until $100,000 is back); Tier 1 mail test approved'],
   ['Month 6–8', '4th closer and team lead by the dollar rule; second transfer vendor; measured cancellation replaces the placeholder'],
-  ['Month 9–12', f'Mail and social at 25% of volume; Paul\'s $90,000 returned around month {S1S["reserveMet"] + 4} on the safe case'],
+  ['Month 9–12', f'Mail and social at 25% of volume; Paul\'s $100,000 returned around month {S1S["reserveMet"] + 4} on the safe case'],
   ['Month 12–18', '6 closers + lead; tax resolution attach measured; election rule tuned to data'],
   ['Month 18–24', 'Second team and lead; US closers where they out-earn offshore; back-end servicing evaluated as a separate financing'],
  ], 'xs', ['0.9in', '4in']) +
@@ -399,14 +399,14 @@ P.append(page('Business Plan · 16', 'Glossary And FAQ',
   ['<b>Buffer</b>', 'The minutes a transferred caller must stay before we are billed'],
   ['<b>Occupancy</b>', 'Share of staffed closer hours spent on qualified calls'],
   ['<b>Operating reserve</b>', 'Six months of fixed overhead plus a chargeback buffer, held before distributions'],
-  ['<b>Waterfall</b>', 'The order cash is applied: costs, reserve, tax, Manager draw, Paul until $90,000 is back, accrued draw, 70 / 30'],
+  ['<b>Waterfall</b>', 'The order cash is applied: costs, reserve, tax, Manager draw, Paul until $100,000 is back, accrued draw, 70 / 30'],
   ['<b>Dual control</b>', 'Both members approve any single transaction over $10,000 at the bank'],
   ['<b>Both-member action</b>', 'A decision neither member can take alone (debt over $25k, equity, partners, hiring above rep)'],
   ['<b>A/R</b>', 'Accounts receivable — payouts partners owe on files that have already paid'],
   ['<b>KPI</b>', 'Key performance indicator — a number watched daily, weekly or monthly'],
  ], 'xs', ['1.1in', '2.6in']) + '</div>' + '<div>' + st('FAQ') + ul([
-   '<b>Is the $90,000 spent on software?</b> No — it funds closers and calls; the system is built.',
-   '<b>When does Paul get paid?</b> Once the reserve is met and the Manager\'s draw is paid, 100% of member distributions go to Paul until $90,000 is back — about month ' + str(S1S['reserveMet'] + 4) + ' on the safe case — then 30% of profit.',
+   '<b>Is the $100,000 spent on software?</b> No — it funds closers and calls; the system is built.',
+   '<b>When does Paul get paid?</b> Once the reserve is met and the Manager\'s draw is paid, 100% of member distributions go to Paul until $100,000 is back — about month ' + str(S1S['reserveMet'] + 4) + ' on the safe case — then 30% of profit.',
    '<b>What if the Egypt closers fail the trial?</b> Plan B (another BPO) or Plan C (a US closer on a draw); the system and the numbers are the same.',
    '<b>What if cancellations are worse than 15%?</b> The buyout election caps the loss on validation files; the hold rule pauses hiring; the model is re-run with real rates.',
    '<b>Can Paul work in the business?</b> Yes, in any role both members agree to in writing.',

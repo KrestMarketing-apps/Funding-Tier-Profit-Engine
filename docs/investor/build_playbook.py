@@ -7,7 +7,7 @@ seat1, seat2 = S1S['seatCost'], S2S['seatCost']; res = S1S['months'][5]['res']
 doc = 'Operating Playbook · Exhibit D'; T = 10; P = []
 
 P.append(cover('Operating Playbook', 'Exhibit D — Internal. Who does what, every day, week and month; how the launch runs; how closers are tried, trained and paid; how marketing is tested; how money is counted and distributed; and the rules that trigger every hire, invest or hold decision.',
- [('For', 'Nathan Pottish and Paul Dillenback'), ('Prepared by', 'Nathan Pottish, Manager'), ('Date', DATE), ('Version', '2.0 — Shield-first launch, $12 / hr closers, KPI bonus, dollar thresholds, TCPA operations'), ('System', 'ai.fundingtier.com · app.krestmarketing.com'), ('Companion documents', 'Investment Proposal · Term Sheet (A) · Business Plan (B) · Compensation Schedule (C)')],
+ [('For', 'Nathan Pottish and Paul Dillenback'), ('Prepared by', 'Nathan Pottish, Manager'), ('Date', DATE), ('Version', '3.0 — Shield-first launch, $12 / hr closers, KPI bonus, dollar thresholds, TCPA operations'), ('System', 'ai.fundingtier.com · app.krestmarketing.com'), ('Companion documents', 'Investment Proposal · Term Sheet (A) · Business Plan (B) · Compensation Schedule (C)')],
  'Internal operating document for the members of Funding Tier LLC. Not for distribution outside the Company. Figures are outputs of the operating model on stated assumptions and are re-run monthly with actuals.'))
 
 # 1 Roles
@@ -41,7 +41,7 @@ P.append(page('Playbook · 3', 'The 90-Day Launch',
  '<div class="cols c3">' +
  '<div class="card" style="--c:var(--teal)"><h3>Week 0 — Close and set up</h3>' + ul(['Accounts opened: operating + high-yield reserve, both members as signers, dual control above $10,000', 'Investor access live: dashboards, model, bank view', 'CallBlade trial agreement: 3 closers, $12 / hr, 1–2 week paid trial', 'Transfer vendor order placed for staffed hours; 2-minute buffer, $14', 'Shield script, SOP and certification assigned to each closer'], 'ck') + '</div>' +
  '<div class="card" style="--c:var(--blue)"><h3>Weeks 1–2 — Trial</h3>' + ul(['Plan for a ramp: month 1 at 60% of full productivity, month 2 at 85% — adjustments, refinement and extra training are expected, not a failure', 'Day 1–2: certification on the Shield script, router and income verification', 'Day 3+: live calls; operator listens to every closer\'s first 10 calls', 'QC on 100% of enrollment calls; coaching daily', 'Pass: ≥ 1 deal per 8 hours by day 10 and QC score ≥ 80', 'Fail: replaced from the same source (CallBlade); Plan B / C only if 3 seats cannot be staffed'], 'ck') + '</div>' +
- '<div class="card" style="--c:var(--purple)"><h3>Weeks 3–13 — Run and measure</h3>' + ul(['Transfers tuned weekly to close rate; disputes filed Friday', '80% buyout / 20% perpetual on validation files (cash first; the perpetual fifth is the measured sample)', f'Month 2: first payouts; month {S1S["cashPos"]}: bank back above $90,000', 'Measured first-pay and month-2 data replace placeholders', f'Day 90: open the mix to all three programs; reserve target {M(res)} expected by month {S1S["reserveMet"]}'], 'ck') + '</div></div>' +
+ '<div class="card" style="--c:var(--purple)"><h3>Weeks 3–13 — Run and measure</h3>' + ul(['Transfers tuned weekly to close rate; disputes filed Friday', '80% buyout / 20% perpetual on validation files (cash first; the perpetual fifth is the measured sample)', f'Month 2: first payouts; month {S1S["cashPos"]}: bank back above $100,000', 'Measured first-pay and month-2 data replace placeholders', f'Day 90: open the mix to all three programs; reserve target {M(res)} expected by month {S1S["reserveMet"]}'], 'ck') + '</div></div>' +
  '<div class="cols c2">' +
  '<div>' + st('Training Closers To Qualify Fast') + ul([
    '<b>Income verification is the payment-propensity test.</b> Employer, pay frequency, next pay date; payment set after the pay date',
@@ -106,7 +106,7 @@ P.append(page('Playbook · 6', 'Money — Monthly Close, Waterfall And Decision 
    f'Operating reserve — 6 months of overhead + chargeback buffer ({M(res)} at launch), held in the high-yield account',
    'Tax distributions — each member\'s share of taxable income × the CPA\'s assumed rate, quarterly',
    'Manager draw — $10,000 in a profitable month; $12,500 after 3 consecutive profitable months',
-   'Capital returned — after the draw, 100% of member distributions to Paul until $90,000 is returned',
+   'Capital returned — after the draw, 100% of member distributions to Paul until $100,000 is returned',
    'Accrued draw — any draw skipped in loss months',
    '70 / 30 — remaining profit; Manager bonus 10% of profit above $20,000 / month, quarterly, after payback']) +
  st('Accounts') + ul(['<b>Operating account</b>: about one month of spend', '<b>High-yield interest-bearing account</b>: reserve and undistributed proceeds; interest belongs to the Company', 'Both members signers on both; dual control above $10,000 — per transaction, including one-time purchases; split payments to one payee within 7 days count as one', 'A/R (payouts owed on files that have paid) is shown beside the bank but never distributed'], 'b sm') + '</div>' +

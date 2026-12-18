@@ -22,6 +22,8 @@ import type { BackendKey } from '../../components/operatingModel/types';
 
 const base: any = JSON.parse(JSON.stringify(DEFAULT_INPUTS));
 base.ramp.horizonMonths = 48;
+// v3.0 (Dec 2026): the ask is a flat $100,000 of committed runway; the package runs on it.
+base.startingCash = Number(process.env.FT_RAISE ?? 100000);
 const OFFSHORE_RATE = 12;
 const US_RATE = base.roster.find((e: any) => e.type === 'inhouse')?.hourlyRate ?? 18;
 const NSF_2ND_PAYMENT_PCT = 15;

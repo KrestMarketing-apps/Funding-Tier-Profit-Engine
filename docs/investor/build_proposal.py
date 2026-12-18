@@ -5,22 +5,23 @@ S1S, S1T, S2S, S2T = sc('S1', 'SAFE'), sc('S1', 'TARGET'), sc('S2', 'SAFE'), sc(
 S1P, S2P = sc('S1', 'POSSIBLE'), sc('S2', 'POSSIBLE')
 R0S, R1S = sc('R0', 'SAFE'), sc('R1', 'SAFE')
 SH15, SH25 = DE['shield']['15000'], DE['shield']['25000']
-doc = 'Investment Proposal'; T = 16; P = []
+doc = 'Investment Proposal'; T = 18; P = []
+SHO = json.load(open(HERE + '/shield-option.json'))
 
 P.append(cover('Investment Proposal',
- 'A 30% membership interest in Funding Tier LLC for $90,000 — the investor\'s $90,000 returned ahead of any 70 / 30 split, formula buyback options, shared controls, and a plan that is profitable on safe assumptions.',
+ 'A 30% membership interest in Funding Tier LLC for $100,000 — the investor\'s $100,000 returned ahead of any 70 / 30 split, formula buyback options, shared controls, and a plan that is profitable on safe assumptions.',
  [('Prepared for', 'Paul Dillenback'), ('Prepared by', 'Nathan Pottish, Manager · Funding Tier LLC'), ('Date', DATE),
-  ('Version', '2.0 — revised layout, four launch scenarios, state hiring data'), ('Exhibits', 'A Term Sheet · B Business Plan · C Compensation Schedule · D Operating Playbook'), ('Live model', 'ai.fundingtier.com → Admin → Operating Model → Growth Plan')]))
+  ('Version', '3.0 — $100,000 runway; revised for Paul\'s sixteen points (page 16); optional Shield scenario (page 17)'), ('Exhibits', 'A Term Sheet · B Business Plan · C Compensation Schedule · D Operating Playbook'), ('Live model', 'ai.fundingtier.com → Admin → Operating Model → Growth Plan')]))
 
 # 1 Mission + executive summary
 P.append(page('Investment Proposal · 1', 'Mission And Executive Summary',
- 'Funding Tier enrolls people who need help with their debt, matches each one to the right program, and is paid by the servicing partner as the client pays. This proposal asks for $90,000 for 30% of the company.',
+ 'Funding Tier enrolls people who need help with their debt, matches each one to the right program, and is paid by the servicing partner as the client pays. This proposal asks for $100,000 of committed runway for 30% of the company. It is a non-binding expression of intent, except for the confidentiality, intellectual-property and expense terms in Exhibit A.',
  st('Our Mission', 'a win for everybody') +
  '<div class="callout" style="font-size:9pt"><b>Every file is a win for the client, the closer, the servicing partner and the owners.</b> The client gets a program they can afford and understand. The closer is paid fairly and quickly. The partner receives a qualified file that stays. The owners build a company that scales into a full front and back end — with proper marketing, proper capital and a system that already runs the business today.</div>' +
- kv([('The ask', '$90,000', '30% of Funding Tier LLC · tranches optional (page 9)'),
-     ('Capital returned', 'Ahead of 70 / 30', 'after costs, reserve, tax and the Manager\'s draw, 100% of member distributions go to Paul until $90,000 is back'),
+ kv([('The ask', '$100,000', '30% of Funding Tier LLC · tranches optional (page 9)'),
+     ('Capital returned', 'Ahead of 70 / 30', 'after costs, reserve, tax and the Manager\'s draw, 100% of member distributions go to Paul until $100,000 is back'),
      ('Mature month, safe case', M(S1S['net']), 'owner + 3 Egypt closers · net after every cost', 'g'),
-     ('Lowest the bank gets', M(S1S['low']), f'of $90,000 · cash-positive from month {S1S["cashPos"]}', 'g')]) +
+     ('Lowest the bank gets', M(S1S['low']), f'of $100,000 · cash-positive from month {S1S["cashPos"]}', 'g')]) +
  '<div class="cols c2">' +
  '<div>' + st('What You Are Buying Into') + ul([
    '<b>A working system, not an idea.</b> ai.fundingtier.com is the company\'s custom operating system: deal router, scripts, training, hiring, pay engine and this model, all tied to the app.krestmarketing.com sub-account that runs marketing, communications and the data pushed to backends.',
@@ -31,7 +32,7 @@ P.append(page('Investment Proposal · 1', 'Mission And Executive Summary',
    'Hire three Egypt-based closers at $12/hour (CallBlade, referred by Shield Services) on a 1–2 week trial; Nathan closes alongside them.',
    f'Buy live transfers at $14 per call (2-minute buffer) to keep every seat busy; first 90 days at least 85% of files go to Shield Services, 80% of them as buyouts and 20% perpetual, so cash comes in from month 2 and Paul\'s capital is not at risk for long.',
    f'Reach the operating reserve ({M(S1S["months"][5]["res"])}) by about month {S1S["reserveMet"]}; then add mail and social to fill 25% of volume, never more than 50%.',
-   'Add closers and a team lead by the dollar rules on page 8; distributions start once the reserve is met; after the Manager\'s draw, 100% of member distributions go to Paul until his $90,000 is back, then 70 / 30.']) +
+   'Add closers and a team lead by the dollar rules on page 8; distributions start once the reserve is met; after the Manager\'s draw, 100% of member distributions go to Paul until his $100,000 is back, then 70 / 30.']) +
  where('Business Plan (Exhibit B) §1–§3 · Operating Model → Growth Plan on ai.fundingtier.com') + '</div></div>', doc, 2, T))
 
 # 2 Already built
@@ -58,7 +59,7 @@ P.append(page('Investment Proposal · 2', 'What Is Already Built',
    'E&amp;O insurance in place ($400–$500 / year)'], 'b sm') + '</div></div>' +
  st('What The Stack Means For The Investment') +
  '<div class="cols c2">' + ul([
-   '<b>No build risk.</b> The $90,000 is spent on closers and calls that produce files from month one.',
+   '<b>No build risk.</b> The $100,000 is spent on closers and calls that produce files from month one.',
    '<b>Lower cost per file.</b> Credit-parameter checks, DNC scrubbing and QC happen before money is spent on a bad call.',
    '<b>Nothing lives in a spreadsheet or in anyone\'s head.</b> Every number in this proposal is produced by the same engine the business runs on.']) +
  ul(['<b>Full visibility.</b> AI-powered dashboards tell both members what to continue, cut or improve — daily briefing, weekly recap, monthly KPI review.',
@@ -166,7 +167,7 @@ def srow(o, label):
 hdr = [('Scenario', ''), ('Deals / mo', 'n'), ('Revenue', 'n'), ('Labor', 'n'), ('Transfers', 'n'), ('US commission', 'n'), ('Other overhead', 'n'), ('Net profit / mo', 'n'), ('Year-1 net', 'n'), ('Lowest bank', 'n'), ('Cash+ month', 'n'), ('Reserve met', 'n')]
 P.append(page('Investment Proposal · 6', 'Four Launch Scenarios',
  'Two teams, two assumption sets. "Safe" is 15% close, 60% of first payments clear, 15% monthly cancel on perpetual files. "Target" is 16%, 70% and 10%. All ramp a new team at 60% / 85% / 100% of planned deals over months 1–3, carry a 15% second-payment NSF on settlement files, and send at least 85% of files to Shield Services for the first 90 days, 80% of them as buyouts. "Possible" adds the positive feedback loop: closers improve 5% a month from month 4 (capped at +40%, a 45-minute enrollment) and tax resolution is sold from month 6.',
- st('Mature Month (Average Of Months 43–48) And First-Year Results', 'owner-operator closes in every scenario · virtual office · $90,000 in the bank on day one') +
+ st('Mature Month (Average Of Months 43–48) And First-Year Results', 'owner-operator closes in every scenario · virtual office · $100,000 in the bank on day one') +
  table(hdr, [srow(S1S, 'S1 · Owner + 3 Egypt closers — Safe'), srow(S1T, 'S1 · Owner + 3 Egypt closers — Target'), srow(S1P, 'S1 · Owner + 3 Egypt closers — Possible'), srow(S2S, 'S2 · Owner + 3 US W-2 closers — Safe'), srow(S2T, 'S2 · Owner + 3 US W-2 closers — Target'), srow(S2P, 'S2 · Owner + 3 US W-2 closers — Possible'), srow(R0S, 'Reference · Owner only — Safe'), srow(R1S, 'Reference · Owner + 1 US closer (Plan C) — Safe')], 'xs',
   ['2.5in', '0.6in', '0.8in', '0.7in', '0.75in', '0.85in', '0.85in', '0.9in', '0.85in', '0.8in', '0.6in', '0.6in']) +
  '<div class="cols c3">' +
@@ -177,7 +178,7 @@ P.append(page('Investment Proposal · 6', 'Four Launch Scenarios',
  '<div>' + st('How To Read "Lowest Bank"') + ul([
    f'The bank never drops below {M(S1S["low"])} in S1 — the first month costs {M(-S1S["months"][0]["net"])} before any payout arrives, and payouts start in month 2.',
    f'S2 dips to {M(S2S["low"])} because US seats cost more and commission is paid as files pay.',
-   'No scenario runs out of cash. "Cash+" is the first month the bank is back above $90,000.'], 'b sm') + '</div>' +
+   'No scenario runs out of cash. "Cash+" is the first month the bank is back above $100,000.'], 'b sm') + '</div>' +
  '<div>' + st('Why Numbers Are Not Promises') + ul([
    'Close rate, first-pay rate and cancellations are measured monthly and the model is re-run with actuals.',
    'Partners remit in arrears; a late remittance shifts a month, not the total.',
@@ -194,7 +195,7 @@ P.append(page('Investment Proposal · 7', 'Month By Month — Recommended Launch
  '<div>' + table(mh, mrows(S1S), 'xs', ['0.7in', '0.5in', '0.75in', '0.65in', '0.7in', '0.65in', '0.75in', '0.8in', '0.8in', '0.6in']) + '</div>' +
  '<div>' + st('Signals On This Path') + ul([
    f'<b>Month 1 (ramp, 60%):</b> {N(S1S["months"][0]["deals"])} deals; {M(-S1S["months"][0]["net"])} out, nothing in yet. Bank {M(S1S["months"][0]["bank"])}.',
-   f'<b>Month 2 (ramp, 85%):</b> Shield buyout lumps arrive on 80% of month-1 files; the month is profitable. <b>Month {S1S["cashPos"]}:</b> bank back above $90,000.',
+   f'<b>Month 2 (ramp, 85%):</b> Shield buyout lumps arrive on 80% of month-1 files; the month is profitable. <b>Month {S1S["cashPos"]}:</b> bank back above $100,000.',
    f'<b>Month 3–4:</b> the mix opens to all four programs after the 90-day Shield-first period (tax resolution sold on the same calls); perpetual share rises as measured cancellation comes in.',
    f'<b>Month {S1S["reserveMet"]}:</b> operating reserve of {M(S1S["months"][S1S["reserveMet"]-1]["res"])} reached (6 months of overhead) — distributions begin and marketing tests may start.',
    f'<b>Month 12:</b> bank {M(S1S["m12bank"])}. Year-1 net {M(S1S["y1"])}.',
@@ -224,8 +225,8 @@ P.append(page('Investment Proposal · 8', 'Decision Rules With Dollar Thresholds
  where='Playbook §6 · Growth Plan → Month by Month signals'))
 
 # 9 Use of funds / capital unlocks
-P.append(page('Investment Proposal · 9', 'What The $90,000 Unlocks',
- 'In dollars: what the capital buys, when it is spent, and the two ways to fund it. A $40–50k reserve from day one is only possible if the full $90,000 arrives at closing — so the tranches are optional and the choice is Paul\'s.',
+P.append(page('Investment Proposal · 9', 'What The $100,000 Unlocks',
+ 'In dollars: what the capital buys, when it is spent, and the two ways to fund it. A $40–50k reserve from day one is only possible if the full $100,000 arrives at closing — so the tranches are optional and the choice is Paul\'s.',
  '<div class="cols c2">' +
  '<div>' + st('Use Of Funds — First 6 Months, S1 Safe Case') +
  table([('Line', ''), ('Amount', 'n')], [
@@ -235,11 +236,11 @@ P.append(page('Investment Proposal · 9', 'What The $90,000 Unlocks',
   ['Legal and accounting for the transaction', '$6,000'],
   ['First direct-mail test (month 6+)', '$12,000'],
  ], 'sm', ['6in', '1.4in'], tot=['Total cash committed in the first 6 months', (M(seat1 * 18 + S1S['mkt'] * 6 + S1S['other'] * 6 + 18000), 'n')]) +
- '<div class="callout" style="margin-top:6px"><b>Payouts cover most of it.</b> ' + f'Revenue in months 2–6 is {M(sum(m["rev"] for m in S1S["months"][:6]))}, so the deepest draw on the $90,000 is only {M(90000 - S1S["low"])} — the rest is reserve and runway.</div></div>' +
+ '<div class="callout" style="margin-top:6px"><b>Payouts cover most of it.</b> ' + f'Revenue in months 2–6 is {M(sum(m["rev"] for m in S1S["months"][:6]))}, so the deepest draw on the $100,000 is only {M(100000 - S1S["low"])} — the rest is reserve and runway.</div></div>' +
  '<div>' + st('Two Ways To Fund It — Paul\'s Choice') +
- table([('', ''), ('Three tranches of $30,000', ''), ('$90,000 at closing', '')], [
-  ['<b>Timing</b>', 'Closing, month 2, month 3; 10% of the company issued per tranche', '100% at closing; 30% issued at once'],
-  ['<b>Reserve on day one</b>', '$30,000 — covers month 1 only; reserve builds from payouts', '$90,000 — a $40–50k reserve exists from day one, as Paul asked'],
+ table([('', ''), ('Three tranches ($40,000 / $30,000 / $30,000)', ''), ('$100,000 at closing', '')], [
+  ['<b>Timing</b>', 'Closing, month 2, month 3; interest issued pro rata to each tranche (12% / 9% / 9%)', '100% at closing; 30% issued at once'],
+  ['<b>Reserve on day one</b>', '$40,000 — covers month 1 and part of month 2; reserve builds from payouts', '$100,000 — a $40–50k reserve exists from day one, as Paul asked'],
   ['<b>Team size at launch</b>', '3 offshore closers (the vendor minimum)', '3 offshore closers; a 4th seat and team lead can be added by month 4 instead of month 5–6'],
   ['<b>Marketing test</b>', 'After the reserve is met (~month 5)', 'Can start month 3 if seats have room'],
   ['<b>Operator capacity</b>', 'Nathan trains and monitors 3 closers while closing — at his limit', 'Same limit; wider scale only once a lead is added, so the extra capital accelerates by ~2 months, not more'],
@@ -280,7 +281,7 @@ P.append(page('Investment Proposal · 11', 'Distribution Waterfall And Operator 
    ('Step 2', 'Operating reserve', '6 months of overhead + chargeback buffer, held in the high-yield account', 'var(--blue)'),
    ('Step 3', 'Tax distributions', 'Each member\'s share of taxable income × the CPA\'s assumed rate, quarterly', 'var(--amber)'),
    ('Step 4', 'Manager draw', '$10,000 / month, paid only in a profitable month; $12,500 after 3 straight profitable months', 'var(--purple)'),
-   ('Step 5', 'Capital returned', 'After steps 1–4 (including the Manager\'s draw), 100% of member distributions to Paul until $90,000 is returned', 'var(--navy)'),
+   ('Step 5', 'Capital returned', 'After steps 1–4 (including the Manager\'s draw), 100% of member distributions to Paul until $100,000 is returned', 'var(--navy)'),
    ('Step 6', 'Accrued draw', 'Any Manager draw skipped in loss months, without interest', 'var(--mut)'),
    ('Step 7', '70 / 30', 'Remaining profit 70% Nathan, 30% Paul; Manager bonus 10% of profit above $20k / mo, quarterly, after payback', 'var(--green)')])) + '</div>' +
  '<div class="cols c2">' +
@@ -302,7 +303,7 @@ P.append(page('Investment Proposal · 11', 'Distribution Waterfall And Operator 
   ['→ Paul 30%', (M((S1S['net'] * 0.70 - 12500 - (S1S['net'] - 20000) * 0.10) * 0.30), 'n g')],
   ['→ Nathan 70% (plus draw and bonus above)', (M((S1S['net'] * 0.70 - 12500 - (S1S['net'] - 20000) * 0.10) * 0.70), 'n g')],
  ], 'sm', ['5.2in', '1.3in']) + '</div></div>' +
- ul([f'<b>Payback timing on this path:</b> Paul\'s $90,000 is returned in roughly {max(1, round(90000 / max(1, (S1S["months"][11]["net"] * 0.7 - 10000))))} months of mature profit after the reserve is met — about month {S1S["reserveMet"] + max(1, round(90000 / max(1, (S1S["months"][11]["net"] * 0.7 - 10000))))} on the safe case. Tax rate is illustrative; the CPA sets it.'], 'b sm'), doc, 12, T, where='Term Sheet — Distributions, Manager Compensation'))
+ ul([f'<b>Payback timing on this path:</b> Paul\'s $100,000 is returned in roughly {max(1, round(100000 / max(1, (S1S["months"][11]["net"] * 0.7 - 10000))))} months of mature profit after the reserve is met — about month {S1S["reserveMet"] + max(1, round(100000 / max(1, (S1S["months"][11]["net"] * 0.7 - 10000))))} on the safe case. Tax rate is illustrative; the CPA sets it.'], 'b sm'), doc, 12, T, where='Term Sheet — Distributions, Manager Compensation'))
 
 # 12 Buyback, liquidity, minority, FMV clause
 val = 3.0 * S1S['net'] * 12
@@ -312,7 +313,7 @@ P.append(page('Investment Proposal · 12', 'Buyback Options, Liquidity And The M
  '<div>' + st('Founder Buyback Options') + ul([
    '<b>Option 1 — year 5:</b> Nathan may buy 10% of the company (one third of Paul\'s stake) during a 12-month window starting on the 5th anniversary.',
    '<b>Option 2 — year 10:</b> a further 10% during a 12-month window starting on the 10th anniversary.',
-   '<b>Early window:</b> Option 1 opens at year 3 if Paul has already received $180,000 in cumulative distributions (2× his capital).',
+   '<b>Early window:</b> Option 1 opens at year 3 if Paul has already received $200,000 in cumulative distributions (2× his capital).',
    '<b>Price for each 10% slice</b> = 10% of company value, less a 20% discount. <b>Company value</b> = 3.0 × trailing-twelve-month net profit after Manager compensation, per the books. No window opens until 12 profitable months exist.',
    '<b>Paul keeps the last 10%</b> for as long as he likes; the options are Nathan\'s right, never Paul\'s obligation to sell more.'], 'b sm') +
  st('Two Worked Scenarios') +
@@ -324,7 +325,7 @@ P.append(page('Investment Proposal · 12', 'Buyback Options, Liquidity And The M
  ], 'sm', ['3.3in', '1.6in', '1.6in']) + '</div>' +
  '<div>' + st('Liquidity — What "Private" Means') + ul([
    'There is no market for LLC units; Paul\'s ways out are the buyback options, a sale of the company (tag-along: he sells on the same terms as Nathan), or a private sale after Nathan\'s right of first refusal.',
-   'Distributions, not resale, are the return: after the Manager\'s draw, 100% of member distributions until his $90,000 is back, then 30% of profit for as long as he holds.',
+   'Distributions, not resale, are the return: after the Manager\'s draw, 100% of member distributions until his $100,000 is back, then 30% of profit for as long as he holds.',
    'On death or permanent disability of either member, the other may buy the interest at the formula price; key-person insurance on the Manager funds it.'], 'b sm') +
  st('Minority Position — What 30% Gives And Does Not') + ul([
    '<b>Gives:</b> a vote on every both-member action, co-signature on every account, dual approval above $10,000, full information rights, pre-emptive rights on new issuance, and a seat in operations by agreement.',
@@ -391,8 +392,52 @@ P.append(page('Investment Proposal · 14', 'Market And SWOT In Brief',
  f'<div class="q" style="--c:var(--amber)"><h3>Threats</h3>{ul(["TCPA litigators and state rule changes", "Transfer vendor quality and price", "<b>Market saturation</b> — many respondents are already in a program and looking for faster settlements or lower payments; a threat to retention and an opportunity for the router, which can place them in a better-fit program"], "b sm")}</div>' +
  '</div></div>', doc, 15, T, where='Business Plan §4 (market, sources) and §5 (SWOT)'))
 
-# 15 Closing
-P.append(page('Investment Proposal · 15', 'Closing Process And Acknowledgement',
+# 16 Paul's sixteen points
+P.append(page('Investment Proposal · 16', 'Revisions In This Version — Paul\'s Sixteen Points',
+ 'Paul\'s December 14 response asked for sixteen changes. Most are accepted as asked or with a working change; a few keep the original position with a stated middle. Every term is in Exhibit A, page 4.',
+ table([('#', ''), ('Paul asked', ''), ('Our answer', ''), ('Where', '')], [
+  ['1', 'Accounting and HR as a Company expense', '<b>Accepted with changes:</b> Investor\'s expense until the reserve is met or month 6 (later of), then a Company expense at standard rates, capped at $2,000 / mo; software stays the computation of record', 'A · p.5'],
+  ['2', 'An objective draw gate', '<b>Accepted with changes:</b> net profit after draw ≥ $5,000 and month-end cash up (excluding capital and receivables); no other hold trigger', 'A · p.2'],
+  ['3', 'Buyback price protection', '<b>Held, with a floor:</b> 20% discount and 3.0× formula stay; a slice never sells below Paul\'s cost; early window at $200,000, inclusive of capital', 'A · p.2'],
+  ['4', 'No unpaid draw ahead of Paul', '<b>Middle:</b> catch-up capped at $60,000, interest-free, behind his payback, expiring after 24 months', 'A · p.2'],
+  ['5', 'Clear performance-bonus base', '<b>Accepted:</b> profit measured before member distributions; paid only if quarter-end cash meets the reserve target', 'A · p.2'],
+  ['6', 'Limit on marketing authority', '<b>Accepted with changes:</b> lesser of 25% and $3,000 / mo, once the reserve is met, notice in two business days', 'A · p.3'],
+  ['7', 'Tax strategy', '<b>Accepted:</b> first CPA review completed before closing', 'A · p.5'],
+  ['8', 'Program entities', '<b>Accepted in principle:</b> phased as programs are added (Exhibit G), with a spin-out right', 'A · p.4'],
+  ['9', 'Legal ownership', '<b>Accepted:</b> interests issued pro rata to each tranche; voice through the both-member actions', 'A · p.4'],
+  ['10', 'Death, disability, succession', '<b>Middle:</b> option and ROFR at the formula price, up to 24 months to pay, each member names a successor signatory', 'A · p.4'],
+  ['11', 'State of formation', '<b>Accepted:</b> decided in one joint structure session with counsel before closing', 'A · p.4'],
+  ['12', 'Litigation and insurance', '<b>Accepted:</b> cover and a litigation reserve line; defence of Company claims is a Company expense', 'A · p.4'],
+  ['13', 'Master Umbrella Agreement', '<b>Accepted:</b> one agreement, non-reliance on projections, separate counsel for each party', 'A · p.4'],
+  ['14', 'Contributions and valuation', '<b>Disclosed, not reopened:</b> the schedule is provided; the 30% for $100,000 stands', 'A · p.4'],
+  ['15', 'Array integration date', '<b>Milestone:</b> targeted for [DATE], not a condition to close; not represented as built', 'A · p.4'],
+  ['16', 'IP and software', '<b>Accepted, narrowed:</b> perpetual, irrevocable, royalty-free, non-exclusive licence, assignable only with the business', 'A · p.5'],
+ ], 'sm', ['0.3in', '2.4in', '6.2in', '0.8in']), doc, 16, T))
+
+# 17 Runway, draw floor, optional Shield scenario
+_sc = SHO['scenarios']
+P.append(page('Investment Proposal · 17', 'The $100,000 As Runway, And An Optional Shield Scenario',
+ 'The $100,000 is committed so the plan can run through its slow months without a second ask. Two optional items follow: a guaranteed minimum draw and a four-closer Shield Services scenario. Neither is in the base case.',
+ '<div class="cols c2">' +
+ '<div>' + st('Committed Runway, Not A Spend-Down') + ul([
+   f'<b>Deepest draw in the safe case:</b> the bank never falls below {M(S1S["low"])}, so {M(100000 - S1S["low"])} is the most the plan uses; the rest is reserve and runway.',
+   '<b>Why flat:</b> a fixed figure is simple to document and lets the reserve be funded on day one if Paul chooses the lump sum.',
+   '<b>Not a guarantee of return.</b> Paul\'s capital returns from distributions only (waterfall, page 12); this proposal and Exhibit A are non-binding except confidentiality, IP and expenses.'], 'b sm') +
+ st('Guaranteed Minimum Draw (Option)') + ul([
+   '<b>What:</b> $5,000 per month for the first six months, paid even if the draw tests are not met.',
+   '<b>Cost to the runway:</b> at most $30,000 over six months, and only in months the tests fail; the unpaid balance of the full draw accrues under the $60,000 cap.',
+   '<b>Why offered:</b> it lets the Manager run the plan full-time without the draw depending on the slowest months.'], 'b sm') +
+ st('Holding Company (If Chosen)') + ul(['The founder may hold his 70% through a holding company he wholly owns. Paul\'s rights, the waterfall and the both-member actions do not change.'], 'b sm') + '</div>' +
+ '<div>' + st('Optional: Four Reps Inside Shield Services') + ul([
+   '<b>What:</b> four reps deployed inside Shield Services selling only its Consumer Shield program; $1,000 per rep per 40-hour week ($17,333 / mo), $1,500 / mo credit reports and document fees; commission only; paid on files whose first payment cleared.',
+   '<b>Optional and standalone:</b> it is a separate scenario, may not be permanent, and is not in the Egypt base case on the other pages.'], 'b sm') +
+ table([('Month type', ''), ('Paid files', 'n'), ('Left after costs', 'n')], [[x['name'], f"{x['files']:.0f}", M(x['profit'])] for x in _sc], 'sm', ['2.2in', '0.8in', '1.2in']) +
+ ul([f'<b>Basis:</b> {SHO["reps"]} reps, {SHO["firstPay"]*100:.0f}% of first payments clear in every case; after rep pay, the Shield fee and services ({M(_sc[0]["fixed"])} fixed). Before the Manager\'s draw, taxes and growth marketing.',
+     f'<b>Cash out in month one:</b> {M(-_sc[0]["firstMonthCash"])} before the first buyout arrives.',
+     '<b>The first-pay risk stays with us:</b> a lower clear rate moves a month from profit to loss quickly (see Losing Month).'], 'b sm') + '</div></div>', doc, 17, T))
+
+# 17 Closing
+P.append(page('Investment Proposal · 18', 'Closing Process And Acknowledgement',
  'Six steps from agreement to the first closer\'s first call. Counsel for each party reviews everything; the Term Sheet (Exhibit A) carries the binding confidentiality and expense terms.',
  '<div class="cols c2">' +
  '<div>' + st('Steps To Close') + ol([
@@ -400,11 +445,11 @@ P.append(page('Investment Proposal · 15', 'Closing Process And Acknowledgement'
    '<b>Counsel drafts</b> the Membership Interest Purchase Agreement and the Amended and Restated Operating Agreement, attaching Exhibits B (Business Plan), C (Compensation Schedule), the Accounts Schedule and the Confidentiality / IP terms, including the transfer-on-death provision for Nathan\'s interest.',
    '<b>Accountant\'s tax review</b>: partnership classification, EIN and state filings, assumed tax-distribution rate.',
    '<b>Open the accounts</b>: operating account and high-yield reserve account with both members as signers and dual control above $10,000.',
-   '<b>Sign and fund</b> the first tranche (or the full $90,000); investor access to dashboards, model and bank view is live the same day.',
+   '<b>Sign and fund</b> the first tranche (or the full $100,000); investor access to dashboards, model and bank view is live the same day.',
    '<b>Launch</b>: CallBlade trial begins; transfers switched on; Shield-first for 90 days (80% buyouts); first daily briefing the next morning.']) + '</div>' +
  '<div>' + st('Open Items To Confirm With Paul') + ul([
    'Investing personally or through an entity he controls',
-   'Tranches or $90,000 at closing',
+   'Tranches or $100,000 at closing',
    'Whether he wants an operating role now, and in what area',
    'Accounting and HR providers he will bring (HR deferred until US W-2 hires)',
    'Any changes to the buyback windows or the 3.0× formula'], 'b sm') +
@@ -412,7 +457,7 @@ P.append(page('Investment Proposal · 15', 'Closing Process And Acknowledgement'
    'Exact remittance timing on Shield buyouts and ELP accelerated elections',
    'Measured monthly cancellation by program (replaces the 15% placeholder as data arrives)',
    'Milestone: TCPA liability allocation, excluded states, exit terms'], 'b sm') +
- '<div class="sig"><div>Funding Tier LLC · by Nathan Pottish, Manager · Date</div><div>Paul Dillenback · Date</div></div></div></div>', doc, 16, T))
+ '<div class="sig"><div>Funding Tier LLC · by Nathan Pottish, Manager · Date</div><div>Paul Dillenback · Date</div></div></div></div>', doc, 18, T))
 
 write('investment-proposal.html', 'Funding Tier — Investment Proposal', P)
 print('proposal pages', len(P))
