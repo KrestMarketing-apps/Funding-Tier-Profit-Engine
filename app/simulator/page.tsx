@@ -140,7 +140,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
         <div className="wrap">
           <div className="brand">
             <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2de2c3"/><stop offset="1" stopColor="#0f9d8a"/></linearGradient></defs><path d="M20 2l15 8.5v19L20 38 5 29.5v-19z" fill="rgba(45,226,195,.12)" stroke="url(#g)" strokeWidth="1.6"/><path d="M11 25l6-6 4 4 8-9" fill="none" stroke="url(#g)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/><circle cx="29" cy="14" r="2.2" fill="#2de2c3"/></svg>
-            <div><div className="brandname">FUNDING TIER</div><div className="brandsub">AI PROFIT ENGINE</div></div>
+            <div><div className="brandname">FUNDING TIER</div><div className="brandsub">SHIELD SERVICES</div></div>
             <div className="chips"><span className="chip"><i className="dot" />Live model</span><span className="chip">Shield Services</span><span className="chip">Shareable link</span></div>
           </div>
           <h1>In-House Reps <span>Scenario Simulator</span></h1>
@@ -329,7 +329,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
       <PctChart x={x} />
       <div style={{ fontSize: 10.5, color: MUTED, marginTop: 14 }}>Estimates for discussion. Mix shown: {PROGS.map((p, i) => (x.mix[i] ? `${p.code} ${x.mix[i]}%` : null)).filter(Boolean).join(", ") || "none"} · average enrolled debt uses range midpoints ({MID.map((m) => $(m)).join(", ")}).</div>
       </section>
-      <div className="foot">FUNDING TIER · AI PROFIT ENGINE · Estimates for discussion, not an offer or an agreement</div>
+      <div className="foot">FUNDING TIER · Estimates for discussion, not an offer or an agreement</div>
     </main>
     </div>
   );
