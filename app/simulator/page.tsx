@@ -149,13 +149,13 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
         ))}
       </div>
 
-      <h2 className="pb" style={{ fontSize: 17, margin: "28px 0 6px" }}>Payout Schedule: What The Client Pays, And What We Are Paid, As A Share Of Enrolled Debt</h2>
-      <p style={{ fontSize: 12, color: MUTED, margin: "0 0 8px", lineHeight: 1.5 }}>Each range runs from the smallest debt in the program (the highest share) to the largest (the lowest share). Program I is shown up to $100,000. The last column is what a debt settlement file would pay on the same debt at {x.settlementPct}%.</p>
+      <h2 className="pb" style={{ fontSize: 17, margin: "28px 0 6px" }}>Payout Schedule: What We Are Paid, As A Share Of Enrolled Debt</h2>
+      <p style={{ fontSize: 12, color: MUTED, margin: "0 0 8px", lineHeight: 1.5 }}>What Shield pays us, as a share of enrolled debt. Each range runs from the smallest debt in the program (the highest share) to the largest (the lowest share). Program I is shown up to $100,000. The last column is what a debt settlement file would pay on the same debt at {x.settlementPct}%.</p>
       <div style={{ overflowX: "auto" }}>
         <table>
           <thead>
             <tr>
-              {["Program", "Enrolled debt", "Client payment", "Number of payments", "Payment as % of debt", "Client pays in total", "Total as % of debt", "One-time buyout to us", "Buyout as % of debt", "Settlement pays us on same debt"].map((h, i) => <th key={h} style={{ ...head, ...(i < 2 ? left : {}) }}>{h}</th>)}
+              {["Program", "Enrolled debt", "Client payment", "Number of payments", "Client pays in total", "One-time buyout to us", "Buyout as % of debt", "Settlement pays us on same debt"].map((h, i) => <th key={h} style={{ ...head, ...(i < 2 ? left : {}) }}>{h}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -167,9 +167,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
                   <td style={{ ...cell, ...left }}>{$(g.lo)} to {Number.isFinite(p.max) ? $(g.hi) : "$100,000"}</td>
                   <td style={cell}>{$(x.payments[i])}</td>
                   <td style={cell}>{p.term}</td>
-                  <td style={cell}>{pc(g.payPctLow, 2)} to {pc(g.payPctHigh, 2)}</td>
                   <td style={cell}>{$(x.payments[i] * p.term)}</td>
-                  <td style={cell}>{pc(g.totalPctLow, 1)} to {pc(g.totalPctHigh, 1)}</td>
                   <td style={{ ...cell, fontWeight: 700 }}>{$(payoutFor(i, x))}</td>
                   <td style={{ ...cell, fontWeight: 700 }}>{pc(g.buyPctLow, 2)} to {pc(g.buyPctHigh, 2)}</td>
                   <td style={cell}>{$(g.settleHigh)} to {$(g.settleLow)}</td>

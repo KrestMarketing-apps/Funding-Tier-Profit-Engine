@@ -239,7 +239,6 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
                     <tr>
                       <th style={th}>Program</th><th style={th}>Enrolled Debt</th>
                       <th style={{ ...th, textAlign: 'right' }}>Client Payment</th>
-                      <th style={{ ...th, textAlign: 'right' }}>Payment As % Of Debt</th>
                       <th style={{ ...th, textAlign: 'right' }}>Number Of Payments</th>
                       <th style={{ ...th, textAlign: 'right' }}>Client Pays In Total</th>
                       <th style={{ ...th, textAlign: 'right' }}>Buyout Rate</th>
@@ -275,7 +274,6 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
                         <td style={{ ...td, fontWeight: 700 }}>{r.code}</td>
                         <td style={td}>{bandLabel(r.min, r.max)}</td>
                         <td style={tdNum}>{fmtMoney(r.payment)}</td>
-                        <td style={tdNum}>{pctSpan(r.payment, r.min, r.max)}</td>
                         <td style={tdNum}>{r.term}</td>
                         <td style={tdNum}>{fmtMoney(r.payment * r.term)}</td>
                         <td style={tdNum}>{Math.round(r.rate * 100)}%</td>
