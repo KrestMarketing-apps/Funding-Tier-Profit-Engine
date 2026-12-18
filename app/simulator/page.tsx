@@ -1,0 +1,191 @@
+import { PROGS, MID } from "../../components/shieldPayouts/model";
+import { PRESETS, PUB_DEFAULTS, parseInputs, payoutAtDebt, payoutFor, pctRange, simulate, type PubInputs } from "../../components/shieldPayouts/publicSim";
+
+// Public and server-rendered: no login, no client JavaScript. Every variable is a form
+// field and the result is a normal URL, so a scenario is a link and the browser's
+// Print command saves it as a PDF. It shows only what Shield pays Funding Tier and
+// what Funding Tier pays Shield. Funding Tier's own rep pay and other costs are not here.
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Shield Services In-House Reps: Scenario Simulator", robots: { index: false, follow: false } };
+
+const INK = "#0f172a", BODY = "#334155", MUTED = "#64748b", LINE = "#e2e8f0", TEAL = "#0f9d8a", AMBER = "#d97706";
+const $ = (n: number) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+const pc = (n: number, d = 1) => (n * 100).toFixed(d) + "%";
+const f1 = (n: number) => n.toFixed(1);
+
+const cell: React.CSSProperties = { padding: "7px 9px", borderBottom: `1px solid ${LINE}`, fontSize: 12.5, textAlign: "right", fontVariantNumeric: "tabular-nums" };
+const head: React.CSSProperties = { ...cell, fontSize: 10.5, fontWeight: 700, color: MUTED, textTransform: "uppercase", letterSpacing: 0.4, background: "#f8fafc" };
+const left: React.CSSProperties = { textAlign: "left" };
+const inp: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: "6px 8px", border: `1px solid ${LINE}`, borderRadius: 6, fontSize: 13 };
+
+function Field({ label, name, value, hint, step = "any" }: { label: string; name: string; value: number; hint?: string; step?: string }) {
+  return (
+    <label style={{ display: "block", fontSize: 11.5, color: BODY, fontWeight: 600 }}>
+      {label}
+      <input name={name} defaultValue={value} type="number" step={step} style={inp} />
+      {hint && <span style={{ display: "block", fontWeight: 400, color: MUTED, fontSize: 10.5, marginTop: 2 }}>{hint}</span>}
+    </label>
+  );
+}
+
+function PctChart({ x }: { x: PubInputs }) {
+  const W = 880, H = 300, L = 56, R = 16, T = 14, B = 50;
+  const pts: { d: number; v: number }[] = [];
+  for (let d = 4000; d <= 100000; d += 250) pts.push({ d, v: payoutAtDebt(d, x).payout / d });
+  const maxV = Math.max(...pts.map((p) => p.v), x.settlementPct / 100) * 1.12;
+  const sx = (d: number) => L + ((d - 4000) / 96000) * (W - L - R);
+  const sy = (v: number) => T + (1 - v / maxV) * (H - T - B);
+  const path = pts.map((p, i) => `${i ? "L" : "M"}${sx(p.d).toFixed(1)},${sy(p.v).toFixed(1)}`).join(" ");
+  const yt = [0, 0.02, 0.04, 0.06, 0.08, 0.10, 0.12, 0.14].filter((t) => t <= maxV);
+  const xt = [10000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000, 100000];
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto" }} role="img" aria-label="One-time buyout as a share of enrolled debt, by enrolled debt">
+      {yt.map((t) => <g key={t}><line x1={L} x2={W - R} y1={sy(t)} y2={sy(t)} stroke={LINE} /><text x={L - 6} y={sy(t) + 3.5} textAnchor="end" fontSize="10" fill={MUTED}>{(t * 100).toFixed(0)}%</text></g>)}
+      {xt.map((t) => <text key={t} x={sx(t)} y={H - 30} textAnchor="middle" fontSize="10" fill={MUTED}>{"$" + t / 1000 + "K"}</text>)}
+      <line x1={L} x2={W - R} y1={sy(x.settlementPct / 100)} y2={sy(x.settlementPct / 100)} stroke={AMBER} strokeDasharray="5 4" strokeWidth="2" />
+      <text x={W - R - 4} y={sy(x.settlementPct / 100) - 6} textAnchor="end" fontSize="10.5" fill="#b45309">Debt settlement: {x.settlementPct}% of enrolled debt</text>
+      <path d={path} fill="none" stroke={TEAL} strokeWidth="2.4" />
+      <text x={L + (W - L - R) / 2} y={H - 8} textAnchor="middle" fontSize="11" fontWeight="700" fill={BODY}>Enrolled debt on the file</text>
+      <text transform={`translate(13 ${T + (H - T - B) / 2}) rotate(-90)`} textAnchor="middle" fontSize="11" fontWeight="700" fill={BODY}>One-time buyout, as % of enrolled debt</text>
+    </svg>
+  );
+}
+
+export default function Page({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+  const x = parseInputs(searchParams);
+  const r = simulate(x);
+  const qs = new URLSearchParams();
+  const add = (k: string, v: number) => qs.set(k, String(+v.toFixed(4)));
+  add("reps", x.reps); add("wk", x.perRepWeek); add("clear", x.clearPct); add("fee", x.feePerRepWeek); add("svc", x.servicesPerRepMonth);
+  add("ded", x.deduction); add("mult", x.monthsMultiple); add("std", x.stdRatePct); add("high", x.highRatePct); add("cliff", x.cliff); add("settle", x.settlementPct);
+  PROGS.forEach((_, i) => { add("p" + i, x.payments[i]); add("m" + i, x.mix[i]); });
+  const link = "?" + qs.toString();
+  const mixSum = x.mix.reduce((a, b) => a + b, 0);
+
+  const tiles: [string, string, string?][] = [
+    ["Gross enrollments a week", f1(r.enrollWeek), "Files signed, before first-payment failures"],
+    ["First-payment success rate", x.clearPct + "%", "Applied once, after the gross number"],
+    ["Net paid files a week", f1(r.paidWeek), "Gross × success rate"],
+    ["Net paid files a month", f1(r.paidMonth), "Net a week × 52 ÷ 12. These earn the buyout"],
+    ["Average enrolled debt (estimate)", $(r.avgDebt), "Uses the middle of each program's range"],
+    ["Shield pays us a month", $(r.revenue), "Net paid files × buyout per file"],
+    ["We pay Shield a month", "-" + $(r.shieldFee), `${x.reps} reps × ${$(x.feePerRepWeek)} a week × 52 ÷ 12`],
+    ["Credit reports and documents", "-" + $(r.services), `${x.reps} reps × ${$(x.servicesPerRepMonth)} a month`],
+    ["Left to cover our own costs", $(r.leftForOurCosts), "Before our rep pay and overhead, which are not shown here"],
+    ["Our buyout as % of enrolled debt", pc(r.payPctOfDebt, 2), "Blended across the mix"],
+    ["Debt settlement would pay on the same debt", pc(x.settlementPct / 100, 1), `${$(r.settlementPerFile)} a file, against ${$(r.payPerFile)} here`],
+    ["Share of paid files at the cliff or above", pc(r.above20, 0), `${$(x.cliff)} of enrolled debt and up`],
+  ];
+
+  return (
+    <main style={{ fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif", color: INK, maxWidth: 1000, margin: "0 auto", padding: "28px 20px 60px" }}>
+      <style>{`@media print { .noprint { display: none !important; } main { padding: 0 !important; } .pb { page-break-before: always; } } table { border-collapse: collapse; width: 100%; }`}</style>
+      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.4, color: TEAL }}>FUNDING TIER · SHIELD SERVICES</div>
+      <h1 style={{ fontSize: 26, margin: "4px 0 6px" }}>In-House Reps: Scenario Simulator</h1>
+      <p style={{ fontSize: 13.5, color: BODY, lineHeight: 1.6, maxWidth: 760, margin: 0 }}>
+        Change any number below and press Update. The page rebuilds itself and the address bar holds your scenario, so you can send the link or save the page as a PDF.
+        Please check every payment, rate, fee and the buyout rule against what Shield actually pays. These are estimates, not Shield&rsquo;s written schedule.
+      </p>
+
+      <div className="noprint" style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "14px 0" }}>
+        {PRESETS.map((s) => <a key={s.key} href={`?s=${s.key}`} title={s.blurb} style={{ padding: "7px 12px", border: `1px solid ${LINE}`, borderRadius: 8, fontSize: 12.5, color: INK, textDecoration: "none", fontWeight: 600 }}>{s.name}</a>)}
+        <a href="?" style={{ padding: "7px 12px", border: `1px solid ${LINE}`, borderRadius: 8, fontSize: 12.5, color: MUTED, textDecoration: "none" }}>Reset</a>
+      </div>
+
+      <form method="get" className="noprint" style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 16, background: "#fff" }}>
+        <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>Volume</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 12 }}>
+          <Field label="Reps inside Shield" name="reps" value={x.reps} />
+          <Field label="Gross enrollments per rep per week" name="wk" value={x.perRepWeek} hint="Signed files, before first-payment failures" />
+          <Field label="First-payment success rate (%)" name="clear" value={x.clearPct} hint="Share of gross enrollments whose first payment clears" />
+        </div>
+        <div style={{ fontSize: 13, fontWeight: 800, margin: "16px 0 8px" }}>Fees and buyout rule</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
+          <Field label="Shield fee per rep per week ($)" name="fee" value={x.feePerRepWeek} />
+          <Field label="Credit reports and documents per rep per month ($)" name="svc" value={x.servicesPerRepMonth} />
+          <Field label="Servicing deduction per payment ($)" name="ded" value={x.deduction} />
+          <Field label="Months of payment paid in the buyout" name="mult" value={x.monthsMultiple} />
+          <Field label="Buyout rate under the cliff (%)" name="std" value={x.stdRatePct} />
+          <Field label="Buyout rate at the cliff and up (%)" name="high" value={x.highRatePct} />
+          <Field label="Cliff: enrolled debt where the higher rate starts ($)" name="cliff" value={x.cliff} />
+          <Field label="Debt settlement comparison (% of enrolled debt)" name="settle" value={x.settlementPct} hint="What we are paid on a settlement file" />
+        </div>
+        <div style={{ fontSize: 13, fontWeight: 800, margin: "16px 0 4px" }}>Programs: client payment and mix of files</div>
+        <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 6 }}>The mix is the share of net paid files in each program. It does not need to add to 100; it is scaled. Now: {mixSum}%.</div>
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th style={{ ...head, ...left }}>Program</th><th style={{ ...head, ...left }}>Enrolled debt</th><th style={head}>Client payment ($)</th><th style={head}>Share of paid files (%)</th></tr></thead>
+            <tbody>
+              {PROGS.map((p, i) => (
+                <tr key={p.code}>
+                  <td style={{ ...cell, ...left, fontWeight: 700 }}>{p.code}</td>
+                  <td style={{ ...cell, ...left }}>{$(p.min)}{Number.isFinite(p.max) ? ` to ${$(Math.floor(p.max))}` : " and up"}</td>
+                  <td style={cell}><input name={"p" + i} defaultValue={x.payments[i]} type="number" step="any" style={{ ...inp, width: 100, textAlign: "right" }} /></td>
+                  <td style={cell}><input name={"m" + i} defaultValue={x.mix[i]} type="number" step="any" style={{ ...inp, width: 90, textAlign: "right" }} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div style={{ display: "flex", gap: 10, marginTop: 14, alignItems: "center", flexWrap: "wrap" }}>
+          <button type="submit" style={{ background: TEAL, color: "#fff", border: 0, borderRadius: 8, padding: "9px 18px", fontWeight: 700, fontSize: 13.5, cursor: "pointer" }}>Update</button>
+          <button type="button" id="pdf" style={{ background: "#fff", border: `1px solid ${LINE}`, borderRadius: 8, padding: "9px 14px", fontSize: 13, cursor: "pointer" }}>Save as PDF</button>
+          <button type="button" id="copy" style={{ background: "#fff", border: `1px solid ${LINE}`, borderRadius: 8, padding: "9px 14px", fontSize: 13, cursor: "pointer" }}>Copy link to this scenario</button>
+          <a href={link} style={{ fontSize: 12, color: MUTED }}>Permanent link to these numbers</a>
+        </div>
+      </form>
+      <script dangerouslySetInnerHTML={{ __html: `document.getElementById('pdf').onclick=function(){window.print()};document.getElementById('copy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(function(){b.textContent='Link copied'},function(){b.textContent='Copy it from the address bar'})};` }} />
+
+      <h2 style={{ fontSize: 17, margin: "26px 0 8px" }}>Results</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(215px,1fr))", gap: 10 }}>
+        {tiles.map(([l, v, h]) => (
+          <div key={l} style={{ border: `1px solid ${LINE}`, borderRadius: 10, padding: "10px 12px", background: "#fff" }}>
+            <div style={{ fontSize: 11, color: MUTED, fontWeight: 600 }}>{l}</div>
+            <div style={{ fontSize: 20, fontWeight: 800, marginTop: 3 }}>{v}</div>
+            {h && <div style={{ fontSize: 10.5, color: MUTED, marginTop: 2, lineHeight: 1.4 }}>{h}</div>}
+          </div>
+        ))}
+      </div>
+
+      <h2 className="pb" style={{ fontSize: 17, margin: "28px 0 6px" }}>Payout Schedule: What The Client Pays, And What We Are Paid, As A Share Of Enrolled Debt</h2>
+      <p style={{ fontSize: 12, color: MUTED, margin: "0 0 8px", lineHeight: 1.5 }}>Each range runs from the smallest debt in the program (the highest share) to the largest (the lowest share). Program I is shown up to $100,000. The last column is what a debt settlement file would pay on the same debt at {x.settlementPct}%.</p>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead>
+            <tr>
+              {["Program", "Enrolled debt", "Client payment", "Number of payments", "Payment as % of debt", "Client pays in total", "Total as % of debt", "One-time buyout to us", "Buyout as % of debt", "Settlement pays us on same debt"].map((h, i) => <th key={h} style={{ ...head, ...(i < 2 ? left : {}) }}>{h}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {PROGS.map((p, i) => {
+              const g = pctRange(i, x);
+              return (
+                <tr key={p.code}>
+                  <td style={{ ...cell, ...left, fontWeight: 700 }}>{p.code}</td>
+                  <td style={{ ...cell, ...left }}>{$(g.lo)} to {Number.isFinite(p.max) ? $(g.hi) : "$100,000"}</td>
+                  <td style={cell}>{$(x.payments[i])}</td>
+                  <td style={cell}>{p.term}</td>
+                  <td style={cell}>{pc(g.payPctLow, 2)} to {pc(g.payPctHigh, 2)}</td>
+                  <td style={cell}>{$(x.payments[i] * p.term)}</td>
+                  <td style={cell}>{pc(g.totalPctLow, 1)} to {pc(g.totalPctHigh, 1)}</td>
+                  <td style={{ ...cell, fontWeight: 700 }}>{$(payoutFor(i, x))}</td>
+                  <td style={{ ...cell, fontWeight: 700 }}>{pc(g.buyPctLow, 2)} to {pc(g.buyPctHigh, 2)}</td>
+                  <td style={cell}>{$(g.settleHigh)} to {$(g.settleLow)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p style={{ fontSize: 11.5, color: MUTED, lineHeight: 1.55, marginTop: 8 }}>
+        Buyout = (client payment − {$(x.deduction)}) × {x.monthsMultiple} × the buyout rate ({x.stdRatePct}% under {$(x.cliff)}, {x.highRatePct}% at {$(x.cliff)} and up). A file one dollar either side of the cliff pays very differently, which is why the mix of file sizes matters more than the average.
+        Programs A, B and C charge the same payment over 18, 24 and 36 payments so clients can pick the pace that fits their budget; the term does not change the buyout.
+      </p>
+
+      <h2 style={{ fontSize: 17, margin: "24px 0 4px" }}>One-Time Buyout As A Share Of Enrolled Debt</h2>
+      <p style={{ fontSize: 12, color: MUTED, margin: "0 0 6px" }}>Each point is a file with that much enrolled debt. The dashed line is what debt settlement pays on the same debt. Where the green line is below it, the same file would have paid more as a settlement.</p>
+      <PctChart x={x} />
+      <div style={{ fontSize: 10.5, color: MUTED, marginTop: 14 }}>Estimates for discussion. Mix shown: {PROGS.map((p, i) => (x.mix[i] ? `${p.code} ${x.mix[i]}%` : null)).filter(Boolean).join(", ") || "none"} · average enrolled debt uses range midpoints ({MID.map((m) => $(m)).join(", ")}).</div>
+    </main>
+  );
+}

@@ -1,0 +1,104 @@
+// Shield-facing simulator math. Takes every Shield term as an input so Shield can
+// test it. It deliberately has NO Funding Tier rep pay, Manager draw or other
+// internal cost: the public page shows only what Shield pays us and what we pay Shield.
+import { PROGS, MID, CS } from './model';
+
+export type PubInputs = {
+  reps: number; perRepWeek: number; clearPct: number;
+  feePerRepWeek: number; servicesPerRepMonth: number;
+  deduction: number; monthsMultiple: number; stdRatePct: number; highRatePct: number; cliff: number;
+  settlementPct: number;
+  payments: number[];   // client monthly payment per program
+  mix: number[];        // percent of net paid files per program
+};
+
+export const PUB_DEFAULTS: PubInputs = {
+  reps: 4, perRepWeek: 5.875, clearPct: 55,
+  feePerRepWeek: 1000, servicesPerRepMonth: 375,
+  deduction: CS.servicingDeductionPerPayment, monthsMultiple: 6,
+  stdRatePct: 65, highRatePct: 100, cliff: CS.buyout.highDebtMinDebt,
+  settlementPct: 8,
+  payments: PROGS.map((p) => p.payment),
+  mix: [0, 0, 0, 0, 100, 0, 0, 0, 0],
+};
+
+export const PRESETS: { key: string; name: string; blurb: string; v: Partial<PubInputs> }[] = [
+  { key: 'low', name: 'Scenario 1: Low', blurb: '16 gross a week, 50% first payments clear, files under $10,000', v: { perRepWeek: 4, clearPct: 50, mix: [34, 33, 33, 0, 0, 0, 0, 0, 0] } },
+  { key: 'moderate', name: 'Scenario 2: Moderate', blurb: '21 gross a week, 50% clear, files under $10,000', v: { perRepWeek: 5.25, clearPct: 50, mix: [34, 33, 33, 0, 0, 0, 0, 0, 0] } },
+  { key: 'average', name: 'Scenario 3: Average', blurb: '23.5 gross a week, 55% clear, files near $17,500', v: { perRepWeek: 5.875, clearPct: 55, mix: [0, 0, 0, 0, 100, 0, 0, 0, 0] } },
+  { key: 'strong', name: 'Scenario 4: Strong', blurb: '25 gross a week, 65% clear, mostly $10,000 to $29,999', v: { perRepWeek: 6.25, clearPct: 65, mix: [0, 0, 10, 15, 45, 25, 5, 0, 0] } },
+];
+
+export function payoutFor(i: number, x: PubInputs): number {
+  const rate = (PROGS[i].min >= x.cliff ? x.highRatePct : x.stdRatePct) / 100;
+  return Math.max(0, x.payments[i] - x.deduction) * x.monthsMultiple * rate;
+}
+
+export function payoutAtDebt(debt: number, x: PubInputs): { i: number; payout: number } {
+  let i = 0;
+  PROGS.forEach((p, k) => { if (debt >= p.min) i = k; });
+  return { i, payout: payoutFor(i, x) };
+}
+
+/** Range of one program's figure as a share of the enrolled debt it covers (low end of debt = highest share). */
+export function pctRange(i: number, x: PubInputs) {
+  const p = PROGS[i];
+  const lo = p.min, hi = Number.isFinite(p.max) ? Math.floor(p.max) : 100000;
+  const pay = x.payments[i], buy = payoutFor(i, x), total = pay * p.term;
+  return {
+    lo, hi,
+    payPctHigh: pay / lo, payPctLow: pay / hi,
+    buyPctHigh: buy / lo, buyPctLow: buy / hi,
+    totalPctHigh: total / lo, totalPctLow: total / hi,
+    settleHigh: (x.settlementPct / 100) * lo, settleLow: (x.settlementPct / 100) * hi,
+  };
+}
+
+export function simulate(x: PubInputs) {
+  const sum = x.mix.reduce((a, b) => a + b, 0) || 1;
+  const w = x.mix.map((m) => m / sum);
+  const enrollWeek = x.reps * x.perRepWeek;
+  const enrollMonth = enrollWeek * 52 / 12;
+  const paidWeek = enrollWeek * x.clearPct / 100;
+  const paidMonth = enrollMonth * x.clearPct / 100;
+  const avgDebt = w.reduce((a, s, i) => a + s * MID[i], 0);
+  const payPerFile = w.reduce((a, s, i) => a + s * payoutFor(i, x), 0);
+  const revenue = paidMonth * payPerFile;
+  const shieldFee = x.reps * x.feePerRepWeek * 52 / 12;
+  const services = x.reps * x.servicesPerRepMonth;
+  const settlementPerFile = (x.settlementPct / 100) * avgDebt;
+  return {
+    enrollWeek, enrollMonth, paidWeek, paidMonth, avgDebt, payPerFile, revenue, shieldFee, services,
+    leftForOurCosts: revenue - shieldFee - services,
+    payPctOfDebt: avgDebt > 0 ? payPerFile / avgDebt : 0,
+    settlementPerFile,
+    above20: w.reduce((a, s, i) => a + (PROGS[i].min >= x.cliff ? s : 0), 0),
+  };
+}
+
+const num = (v: string | undefined, d: number, lo = 0, hi = 1e7) => {
+  const n = v === undefined || v === '' ? NaN : Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
+};
+
+/** Reads the URL query. Anything missing or out of range falls back to the default. */
+export function parseInputs(q: Record<string, string | string[] | undefined>): PubInputs {
+  const g = (k: string) => { const v = q[k]; return Array.isArray(v) ? v[0] : v; };
+  const preset = PRESETS.find((p) => p.key === g('s'));
+  const base: PubInputs = { ...PUB_DEFAULTS, ...(preset?.v ?? {}) };
+  return {
+    reps: num(g('reps'), base.reps, 0, 200),
+    perRepWeek: num(g('wk'), base.perRepWeek, 0, 100),
+    clearPct: num(g('clear'), base.clearPct, 0, 100),
+    feePerRepWeek: num(g('fee'), base.feePerRepWeek, 0, 100000),
+    servicesPerRepMonth: num(g('svc'), base.servicesPerRepMonth, 0, 100000),
+    deduction: num(g('ded'), base.deduction, 0, 10000),
+    monthsMultiple: num(g('mult'), base.monthsMultiple, 0, 60),
+    stdRatePct: num(g('std'), base.stdRatePct, 0, 100),
+    highRatePct: num(g('high'), base.highRatePct, 0, 100),
+    cliff: num(g('cliff'), base.cliff, 0, 1e7),
+    settlementPct: num(g('settle'), base.settlementPct, 0, 100),
+    payments: PROGS.map((_, i) => num(g('p' + i), base.payments[i], 0, 100000)),
+    mix: PROGS.map((_, i) => num(g('m' + i), base.mix[i], 0, 100)),
+  };
+}

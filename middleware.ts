@@ -14,7 +14,7 @@ const ALLOWED_ROLES: Role[] = ["admin"];
 // stays private.
 // /api/agent-ops/cron carries no session by definition — the scheduler calls
 // it. It is closed by CRON_SECRET inside the route instead.
-const OPEN = ["/login", "/ghl", "/api/ghl-sso", "/no-access", "/api/agent-ops/cron"];
+const OPEN = ["/simulator", "/login", "/ghl", "/api/ghl-sso", "/no-access", "/api/agent-ops/cron"];
 const OPEN_FILES = [
   "/favicon.ico",
   "/favicon-32x32.png",

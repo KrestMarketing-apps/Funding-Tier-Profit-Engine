@@ -69,6 +69,11 @@ type PayoutRow = {
   commission: number;
 };
 
+const pctSpan = (amt: number, lo: number, hi: number) => {
+  const top = Number.isFinite(hi) ? Math.floor(hi) : 100000;
+  return `${((amt / top) * 100).toFixed(2)}% to ${((amt / lo) * 100).toFixed(2)}%`;
+};
+
 function buildRows(tiers: CommissionTier[]): PayoutRow[] {
   return CS.programs.map((pr) => {
     const d = bandDebt(pr.min);
@@ -233,10 +238,13 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
                     <tr>
                       <th style={th}>Program</th><th style={th}>Enrolled Debt</th>
                       <th style={{ ...th, textAlign: 'right' }}>Client Payment</th>
+                      <th style={{ ...th, textAlign: 'right' }}>Payment As % Of Debt</th>
                       <th style={{ ...th, textAlign: 'right' }}>Number Of Payments</th>
                       <th style={{ ...th, textAlign: 'right' }}>Client Pays In Total</th>
                       <th style={{ ...th, textAlign: 'right' }}>Buyout Rate</th>
                       <th style={{ ...th, textAlign: 'right' }}>Shield Pays Us</th>
+                      <th style={{ ...th, textAlign: 'right' }}>Shield Pays Us As % Of Debt</th>
+                      <th style={{ ...th, textAlign: 'right' }}>Debt Settlement Pays On Same Debt (8%)</th>
                       <th style={{ ...th, textAlign: 'right' }}>Rep Commission</th>
                       <th style={{ ...th, textAlign: 'right' }}>We Keep</th>
                       <th style={{ ...th, textAlign: 'right' }}>Commission % of Payout</th>
@@ -266,10 +274,13 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
                         <td style={{ ...td, fontWeight: 700 }}>{r.code}</td>
                         <td style={td}>{bandLabel(r.min, r.max)}</td>
                         <td style={tdNum}>{fmtMoney(r.payment)}</td>
+                        <td style={tdNum}>{pctSpan(r.payment, r.min, r.max)}</td>
                         <td style={tdNum}>{r.term}</td>
                         <td style={tdNum}>{fmtMoney(r.payment * r.term)}</td>
                         <td style={tdNum}>{Math.round(r.rate * 100)}%</td>
                         {moneyCell(r.buyout)}
+                        <td style={tdNum}>{pctSpan(r.buyout, r.min, r.max)}</td>
+                        <td style={tdNum}>{fmtMoney(r.min * 0.08)} to {Number.isFinite(r.max) ? fmtMoney(Math.floor(r.max) * 0.08) : fmtMoney(100000 * 0.08)}</td>
                         {moneyCell(r.commission)}
                         {moneyCell(r.buyout - r.commission, r.buyout - r.commission > 0 ? 'good' : 'bad')}
                         <td style={tdNum}>{((r.commission / r.buyout) * 100).toFixed(0)}%</td>
@@ -296,7 +307,7 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
             </div>
             {oneTime ? (
               <Callout>
-                <strong>Why three programs charge $220.</strong> Programs A, B and C share the same $220 payment and differ only in how many payments the client makes: 18, 24 and 36. A smaller debt gets a shorter program, and the three-way split is Shield&rsquo;s, not ours, so ask Adam why. The number of payments does not change our buyout, which is six months of payment in every program. It changes what the client pays in total, and it matters only if a file is on the perpetual, where the term sets how long we can be paid.
+                <strong>Why three programs charge $220.</strong> Programs A, B and C share the same $220 payment and differ only in how many payments the client makes: 18, 24 and 36. Shield offers three lengths at the same payment so a client can choose the pace that fits their budget. More months means easier cash flow for the client, which is one reason the program is easier to afford than a settlement. The number of payments does not change our buyout, which is six months of payment in every program. It changes what the client pays in total, and it matters only if a file is on the perpetual, where the term sets how long we can be paid.
                 <br /><br />The buyout is collected once, after the first payment clears, and replaces every later payment on that file. Files under $10,000 (programs A–C) all pay the same {fmtMoney(rows[0].buyout)}, which is why the commission is lowest there.
               </Callout>
             ) : (
