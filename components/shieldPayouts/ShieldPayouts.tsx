@@ -12,6 +12,7 @@ import MixProfit from './MixProfit';
 import Scenarios from './Scenarios';
 import BigFiles from './BigFiles';
 import Charts from './Charts';
+import Advance from './Advance';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shield Services Payouts — what Consumer Shield pays Funding Tier on each file,
@@ -368,6 +369,8 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
           <Scenarios />
 
           <MixProfit />
+
+          <Advance />
 
           <BigFiles />
 

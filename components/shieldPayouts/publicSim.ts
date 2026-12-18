@@ -7,7 +7,7 @@ export type PubInputs = {
   reps: number; perRepWeek: number; clearPct: number;
   feePerRepWeek: number; servicesPerRepMonth: number;
   deduction: number; monthsMultiple: number; stdRatePct: number; highRatePct: number; cliff: number;
-  settlementPct: number;
+  settlementPct: number; perpN: number; perpPct: number;
   payments: number[];   // client monthly payment per program
   mix: number[];        // percent of net paid files per program
 };
@@ -17,7 +17,7 @@ export const PUB_DEFAULTS: PubInputs = {
   feePerRepWeek: 1000, servicesPerRepMonth: 375,
   deduction: CS.servicingDeductionPerPayment, monthsMultiple: 6,
   stdRatePct: 65, highRatePct: 100, cliff: CS.buyout.highDebtMinDebt,
-  settlementPct: 8,
+  settlementPct: 8, perpN: 4, perpPct: 35,
   payments: PROGS.map((p) => p.payment),
   mix: [0, 0, 0, 0, 100, 0, 0, 0, 0],
 };
@@ -98,7 +98,29 @@ export function parseInputs(q: Record<string, string | string[] | undefined>): P
     highRatePct: num(g('high'), base.highRatePct, 0, 100),
     cliff: num(g('cliff'), base.cliff, 0, 1e7),
     settlementPct: num(g('settle'), base.settlementPct, 0, 100),
+    perpN: num(g('pn'), base.perpN, 0, 60),
+    perpPct: num(g('pp'), base.perpPct, 0, 100),
     payments: PROGS.map((_, i) => num(g('p' + i), base.payments[i], 0, 100000)),
     mix: PROGS.map((_, i) => num(g('m' + i), base.mix[i], 0, 100)),
+  };
+}
+
+/** Buyout against a perpetual on the same file, from the live inputs. 30.4 days a month. */
+export function advanceFor(i: number, x: PubInputs) {
+  const p = PROGS[i];
+  const net = Math.max(0, x.payments[i] - x.deduction);
+  const buy = payoutFor(i, x);
+  const total = x.payments[i] * p.term;
+  let cum = 0, n: number | null = null;
+  for (let k = 1; k <= p.term; k++) {
+    cum += net * (k <= x.perpN ? 1 : x.perpPct / 100);
+    if (n === null && buy > 0 && cum >= buy) n = k;
+  }
+  return {
+    total, buy, perp: cum,
+    buyPctTotal: total > 0 ? buy / total : 0, perpPctTotal: total > 0 ? cum / total : 0, buyPctPerp: cum > 0 ? buy / cum : 0,
+    monthsOfFullPay: net > 0 ? buy / net : 0,
+    n, monthsAhead: n === null ? null : n - 1, daysAhead: n === null ? null : Math.round((n - 1) * 30.4),
+    termDays: Math.round((p.term - 1) * 30.4),
   };
 }

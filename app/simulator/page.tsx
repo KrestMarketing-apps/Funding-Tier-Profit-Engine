@@ -1,5 +1,5 @@
 import { PROGS, MID } from "../../components/shieldPayouts/model";
-import { PRESETS, PUB_DEFAULTS, parseInputs, payoutAtDebt, payoutFor, pctRange, simulate, type PubInputs } from "../../components/shieldPayouts/publicSim";
+import { PRESETS, PUB_DEFAULTS, advanceFor, parseInputs, payoutAtDebt, payoutFor, pctRange, simulate, type PubInputs } from "../../components/shieldPayouts/publicSim";
 
 // Public and server-rendered: no login, no client JavaScript. Every variable is a form
 // field and the result is a normal URL, so a scenario is a link and the browser's
@@ -57,7 +57,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
   const qs = new URLSearchParams();
   const add = (k: string, v: number) => qs.set(k, String(+v.toFixed(4)));
   add("reps", x.reps); add("wk", x.perRepWeek); add("clear", x.clearPct); add("fee", x.feePerRepWeek); add("svc", x.servicesPerRepMonth);
-  add("ded", x.deduction); add("mult", x.monthsMultiple); add("std", x.stdRatePct); add("high", x.highRatePct); add("cliff", x.cliff); add("settle", x.settlementPct);
+  add("ded", x.deduction); add("mult", x.monthsMultiple); add("std", x.stdRatePct); add("high", x.highRatePct); add("cliff", x.cliff); add("settle", x.settlementPct); add("pn", x.perpN); add("pp", x.perpPct);
   PROGS.forEach((_, i) => { add("p" + i, x.payments[i]); add("m" + i, x.mix[i]); });
   const link = "?" + qs.toString();
   const mixSum = x.mix.reduce((a, b) => a + b, 0);
@@ -109,6 +109,8 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
           <Field label="Buyout rate at the cliff and up (%)" name="high" value={x.highRatePct} />
           <Field label="Cliff: enrolled debt where the higher rate starts ($)" name="cliff" value={x.cliff} />
           <Field label="Debt settlement comparison (% of enrolled debt)" name="settle" value={x.settlementPct} hint="What we are paid on a settlement file" />
+          <Field label="Revenue share: payments paid at 100%" name="pn" value={x.perpN} hint="Used only for the buyout versus revenue share table" />
+          <Field label="Revenue share: % of payment after that" name="pp" value={x.perpPct} />
         </div>
         <div style={{ fontSize: 13, fontWeight: 800, margin: "16px 0 4px" }}>Programs: client payment and mix of files</div>
         <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 6 }}>The mix is the share of net paid files in each program. It does not need to add to 100; it is scaled. Now: {mixSum}%.</div>
@@ -180,6 +182,42 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
       <p style={{ fontSize: 11.5, color: MUTED, lineHeight: 1.55, marginTop: 8 }}>
         Buyout = (client payment − {$(x.deduction)}) × {x.monthsMultiple} × the buyout rate ({x.stdRatePct}% under {$(x.cliff)}, {x.highRatePct}% at {$(x.cliff)} and up). A file one dollar either side of the cliff pays very differently, which is why the mix of file sizes matters more than the average.
         Programs A, B and C charge the same payment over 18, 24 and 36 payments so clients can pick the pace that fits their budget; the term does not change the buyout.
+      </p>
+
+
+      <h2 className="pb" style={{ fontSize: 17, margin: "28px 0 6px" }}>Buyout Versus Revenue Share: What The Lump Sum Pays Us Up Front</h2>
+      <p style={{ fontSize: 12, color: MUTED, margin: "0 0 8px", lineHeight: 1.5 }}>
+        Revenue share pays 100% of (payment − {$(x.deduction)}) on the first {x.perpN} payments, then {x.perpPct}% to the end of the program, and only while the client keeps paying. The buyout pays one lump after the first cleared payment.
+        &ldquo;Months paid ahead&rdquo; is how long a revenue-share file would take after the first payment to pay us the same dollars as the buyout (30.4 days a month). &ldquo;Full program&rdquo; assumes the client completes every payment and nobody cancels.
+      </p>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead><tr>{["Program", "Client pays in total", "Buyout to us", "Buyout as % of total", "Buyout in months of full pay", "Revenue share, full program", "Revenue share as % of total", "Buyout as % of revenue share", "Revenue share reaches the buyout at payment", "Months paid ahead", "Days paid ahead", "Program length (days)"].map((h, i) => <th key={h} style={{ ...head, ...(i === 0 ? left : {}) }}>{h}</th>)}</tr></thead>
+          <tbody>
+            {PROGS.map((p, i) => {
+              const a = advanceFor(i, x);
+              return (
+                <tr key={p.code}>
+                  <td style={{ ...cell, ...left, fontWeight: 700 }}>{p.code}</td>
+                  <td style={cell}>{$(a.total)}</td>
+                  <td style={{ ...cell, fontWeight: 700 }}>{$(a.buy)}</td>
+                  <td style={cell}>{pc(a.buyPctTotal, 1)}</td>
+                  <td style={cell}>{a.monthsOfFullPay.toFixed(1)}</td>
+                  <td style={cell}>{$(a.perp)}</td>
+                  <td style={cell}>{pc(a.perpPctTotal, 1)}</td>
+                  <td style={cell}>{pc(a.buyPctPerp, 0)}</td>
+                  <td style={cell}>{a.n ?? "never"}</td>
+                  <td style={{ ...cell, fontWeight: 700 }}>{a.monthsAhead ?? "n/a"}</td>
+                  <td style={{ ...cell, fontWeight: 700 }}>{a.daysAhead ?? "n/a"}</td>
+                  <td style={cell}>{a.termDays}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p style={{ fontSize: 11.5, color: MUTED, lineHeight: 1.55, marginTop: 8 }}>
+        Reading it: on a $15,000 file (program E) the buyout pays about 3.9 months of full payments in one lump, which a revenue-share file would take until payment 4 to match, so the lump is paid roughly 3 months (91 days) ahead. At $20,000 and up the buyout is 6 full months of payment and a revenue-share file needs 10 payments, so the lump is paid about 9 months (274 days) ahead. The cost is the rest of the program: the revenue share keeps paying if the client does, and stops if the client cancels.
       </p>
 
       <h2 style={{ fontSize: 17, margin: "24px 0 4px" }}>One-Time Buyout As A Share Of Enrolled Debt</h2>

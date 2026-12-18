@@ -155,3 +155,20 @@ export function breakEvenCancel(debt: number): number {
   }
   return lo;
 }
+
+/** Buyout against the same file on the perpetual, per program (admin and PDF). Day counts use 30.4 days a month. */
+export function advanceRow(i: number) {
+  const p = PROGS[i];
+  const total = p.payment * p.term;
+  const buy = PAYOUT[i];
+  const perp = shield.perpetualFullTerm(p.min, CS);
+  const n = shield.breakEvenPayments(p.min, CS); // payment number at which the perpetual has paid the buyout amount
+  const net = p.payment - CS.servicingDeductionPerPayment;
+  return {
+    total, buy, perp,
+    buyPctTotal: buy / total, perpPctTotal: perp / total, buyPctPerp: buy / perp,
+    monthsOfFullPay: net > 0 ? buy / net : 0,           // buyout expressed in months of full (payment - deduction)
+    n, monthsAhead: n == null ? null : n - 1, daysAhead: n == null ? null : Math.round((n - 1) * 30.4),
+    termMonths: p.term, termDays: Math.round((p.term - 1) * 30.4),
+  };
+}
