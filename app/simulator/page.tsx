@@ -153,7 +153,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
       </div>
 
       <h2 className="pb" style={{ fontSize: 17, margin: "28px 0 6px" }}>Payout Schedule: What We Are Paid, As A Share Of Enrolled Debt</h2>
-      <p style={{ fontSize: 12, color: MUTED, margin: "0 0 8px", lineHeight: 1.5 }}>What Shield pays us, as a share of enrolled debt. Each range runs from the smallest debt in the program (the highest share) to the largest (the lowest share). Program I is shown up to $100,000. The last column is what a debt settlement file would pay on the same debt at {x.settlementPct}%. Debt settlement needs a minimum of {$(x.settleMin)} enrolled debt, so smaller files can only go to this program.</p>
+      <p style={{ fontSize: 12, color: MUTED, margin: "0 0 8px", lineHeight: 1.5 }}>What Shield pays us, as a share of enrolled debt. Each range runs from the smallest debt in the program (the highest share) to the largest (the lowest share). Program I has no upper limit in the schedule we have, so it shows its share at $50,000 and falls as debt rises. The last column is what a debt settlement file would pay on the same debt at {x.settlementPct}%. Debt settlement needs a minimum of {$(x.settleMin)} enrolled debt, so smaller files can only go to this program.</p>
       <div style={{ overflowX: "auto" }}>
         <table>
           <thead>
@@ -167,13 +167,13 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
               return (
                 <tr key={p.code}>
                   <td style={{ ...cell, ...left, fontWeight: 700 }}>{p.code}</td>
-                  <td style={{ ...cell, ...left }}>{$(g.lo)} to {Number.isFinite(p.max) ? $(g.hi) : "$100,000"}</td>
+                  <td style={{ ...cell, ...left }}>{Number.isFinite(p.max) ? `${$(g.lo)} to ${$(g.hi)}` : `${$(g.lo)} and up`}</td>
                   <td style={cell}>{$(x.payments[i])}</td>
                   <td style={cell}>{p.term}</td>
                   <td style={cell}>{$(x.payments[i] * p.term)}</td>
                   <td style={{ ...cell, fontWeight: 700 }}>{$(payoutFor(i, x))}</td>
-                  <td style={{ ...cell, fontWeight: 700 }}>{pc(g.buyPctLow, 2)} to {pc(g.buyPctHigh, 2)}</td>
-                  <td style={cell}>{g.settleEligible ? `${$(g.settleHigh)} to ${$(g.settleLow)}${g.settlePartial ? " (from " + $(x.settleMin) + ")" : ""}` : `Not eligible (under ${$(x.settleMin)})`}</td>
+                  <td style={{ ...cell, fontWeight: 700 }}>{Number.isFinite(p.max) ? `${pc(g.buyPctLow, 2)} to ${pc(g.buyPctHigh, 2)}` : `${pc(g.buyPctHigh, 2)} at ${$(g.lo)}, lower above`}</td>
+                  <td style={cell}>{g.settleEligible ? `${Number.isFinite(p.max) ? $(g.settleHigh) + " to " + $(g.settleLow) : $(g.settleHigh) + " at " + $(g.lo) + ", more above"}${g.settlePartial ? " (from " + $(x.settleMin) + ")" : ""}` : `Not eligible (under ${$(x.settleMin)})`}</td>
                 </tr>
               );
             })}

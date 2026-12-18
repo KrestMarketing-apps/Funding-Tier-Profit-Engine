@@ -71,12 +71,14 @@ type PayoutRow = {
 };
 
 const pctSpan = (amt: number, lo: number, hi: number) => {
+  if (!Number.isFinite(hi)) return `${((amt / lo) * 100).toFixed(2)}% at ${fmtMoney(lo)}, lower above`;
   const top = Number.isFinite(hi) ? Math.floor(hi) : 100000;
   return `${((amt / top) * 100).toFixed(2)}% to ${((amt / lo) * 100).toFixed(2)}%`;
 };
 
 const SETTLE_MIN = 7000;
 const settleCell = (lo: number, hi: number) => {
+  if (!Number.isFinite(hi)) return `${fmtMoney(lo * 0.08)} at ${fmtMoney(lo)}, more above`;
   const top = Number.isFinite(hi) ? Math.floor(hi) : 100000;
   if (top < SETTLE_MIN) return 'Not eligible';
   return `${fmtMoney(Math.max(lo, SETTLE_MIN) * 0.08)} to ${fmtMoney(top * 0.08)}${lo < SETTLE_MIN ? ' (from $7,000)' : ''}`;
