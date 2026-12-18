@@ -122,7 +122,7 @@ export default function MixProfit() {
 
       <Row cols={4} style={{ marginTop: 12 }}>
         <Field label="Reps inside Shield"><NumberInput value={reps} min={1} step={1} onChange={setReps} /></Field>
-        <Field label="Enrollments per rep per week"><NumberInput value={perRepWeek} min={0} step={0.25} onChange={setPerRepWeek} /></Field>
+        <Field label="Gross enrollments per rep per week (before first-payment failures)"><NumberInput value={perRepWeek} min={0} step={0.25} onChange={setPerRepWeek} /></Field>
         <Field label="First payments that clear" hint="One cleared payment triggers the buyout.">
           <NumberInput value={clear} min={0} max={100} step={5} suffix="%" onChange={setClear} />
         </Field>
@@ -185,8 +185,10 @@ export default function MixProfit() {
 
       <Row cols={4} style={{ marginTop: 14 }}>
         {[
-          { l: 'Enrollments a week', v: fmtNum(r.enrollWeek, 1) },
-          { l: 'Paid files a month', v: fmtNum(r.paidMonth, 1) },
+          { l: 'Gross enrollments a week (before first-payment failures)', v: fmtNum(r.enrollWeek, 1) },
+          { l: 'Net paid files a week (after first-payment failures)', v: fmtNum(r.paidWeek, 1) },
+          { l: 'Gross enrollments a month', v: fmtNum(r.enrollMonth, 1) },
+          { l: 'Net paid files a month (earn the buyout)', v: fmtNum(r.paidMonth, 1) },
           { l: 'Average enrolled debt (est.)', v: fmtMoney(ms.avgDebt) },
           { l: 'Share at $20,000 or more', v: pctOf(ms.above20) },
           { l: 'Shield pays us a month', v: fmtMoney(r.revenue) },
@@ -205,7 +207,7 @@ export default function MixProfit() {
         ))}
       </Row>
 
-      <div style={{ marginTop: 20, fontSize: 12.5, fontWeight: 700, color: T.ink }}>Profit a month: first-payment rate against enrollments a week</div>
+      <div style={{ marginTop: 20, fontSize: 12.5, fontWeight: 700, color: T.ink }}>Profit a month: first-payment rate against gross enrollments a week (net paid files a week = gross × rate)</div>
       <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>At {reps} reps, the file mix above, and the costs and rep pay above.</div>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -254,7 +256,7 @@ export default function MixProfit() {
 
       <div style={{ marginTop: 16, fontSize: 12.5, fontWeight: 700, color: T.ink }}>KPIs to run the floor on</div>
       <ul style={{ margin: '6px 0 0 18px', padding: 0, fontSize: 12, lineHeight: 1.7, color: T.body }}>
-        <li><strong>Enrollments per rep per week.</strong> The volume that feeds everything else.</li>
+        <li><strong>Gross enrollments per rep per week.</strong> Files signed, counted before any first-payment failure. The first-payment rate is applied after this number, never inside it.</li>
         <li><strong>First-payment clear rate.</strong> At this mix it must stay above {bevenClear == null ? 'a level we cannot reach' : pctOf(bevenClear)} to break even. Track it weekly, overall and by band.</li>
         <li><strong>Share at $20,000 or more.</strong> Each point moves profit more than any other mix number.</li>
         <li><strong>Share under $10,000.</strong> These files pay $702 each. Watch for it growing.</li>

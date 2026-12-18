@@ -59,9 +59,11 @@ export default function Scenarios() {
           </thead>
           <tbody>
             {[
-              { l: 'Enrollments a week', f: (r: ReturnType<typeof scenarioResult>) => fmtNum(r.enrollWeek, 1) },
-              { l: 'First payments that clear', f: (_: any, s: typeof SCENARIOS[number]) => pctOf(s.clearRate) },
-              { l: 'Paid files a month', f: (r: ReturnType<typeof scenarioResult>) => fmtNum(r.paidMonth, 1) },
+              { l: 'Gross enrollments a week (signed, before first-payment failures)', f: (r: ReturnType<typeof scenarioResult>) => fmtNum(r.enrollWeek, 1) },
+              { l: 'First-payment success rate', f: (_: any, s: typeof SCENARIOS[number]) => pctOf(s.clearRate) },
+              { l: 'Net paid files a week (after first-payment failures)', f: (r: ReturnType<typeof scenarioResult>) => fmtNum(r.paidWeek, 1) },
+              { l: 'Gross enrollments a month (weekly × 52 ÷ 12)', f: (r: ReturnType<typeof scenarioResult>) => fmtNum(r.enrollMonth, 1) },
+              { l: 'Net paid files a month (these earn the buyout)', f: (r: ReturnType<typeof scenarioResult>) => fmtNum(r.paidMonth, 1) },
               { l: 'Average enrolled debt (est.)', f: (r: ReturnType<typeof scenarioResult>) => fmtMoney(r.avgDebt) },
               { l: 'Share at $20,000 or more', f: (r: ReturnType<typeof scenarioResult>) => pctOf(r.above20) },
               { l: 'Shield pays us a month', f: (r: ReturnType<typeof scenarioResult>) => fmtMoney(r.revenue) },

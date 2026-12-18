@@ -15,7 +15,7 @@ const I10 = PROGS.findIndex((pr) => pr.min === 10000);
 export const COSTS = {
   feePerRepWeek: 1000,      // Shield fee, calls and CRM included
   servicesPerRepMonth: 375, // $1,500 a month for credit reports and documents at 4 reps
-  otherFixedMonth: 1567,    // CRM, E&O and Array lines, not tied to rep count
+  otherFixedMonth: 1040,    // E&O ($40) and the Array minimum ($1,000 at steady state); the KM App CRM is not charged to this option
 };
 
 /** Rep pay plan: marginal per-file rate by paid files in the month, per rep. */
@@ -87,7 +87,7 @@ export function mixStats(w: Mix) {
 }
 
 export type Result = {
-  reps: number; enrollWeek: number; enrollMonth: number; paidMonth: number;
+  reps: number; enrollWeek: number; enrollMonth: number; paidWeek: number; paidMonth: number;
   revenue: number; repPay: number; shieldFee: number; services: number; other: number;
   fixed: number; profit: number; avgDebt: number; payoutPerFile: number; above20: number; under10: number;
   firstMonthCash: number;
@@ -105,6 +105,7 @@ export function compute(opts: {
   const other = opts.otherFixedMonth ?? COSTS.otherFixedMonth;
   const enrollWeek = reps * opts.enrollPerRepWeek * prod;
   const enrollMonth = enrollWeek * 52 / 12;
+  const paidWeek = enrollWeek * opts.clearRate; // net of first-payment failures
   const paidMonth = enrollMonth * opts.clearRate;
   const ms = mixStats(opts.mix);
   const revenue = paidMonth * ms.payout;
@@ -113,7 +114,7 @@ export function compute(opts: {
   const services = reps * svc;
   const fixed = shieldFee + services + other;
   return {
-    reps, enrollWeek, enrollMonth, paidMonth, revenue, repPay, shieldFee, services, other, fixed,
+    reps, enrollWeek, enrollMonth, paidWeek, paidMonth, revenue, repPay, shieldFee, services, other, fixed,
     profit: revenue - repPay - fixed,
     avgDebt: ms.avgDebt, payoutPerFile: ms.payout, above20: ms.above20, under10: ms.under10,
     // Revenue lags signup by 30 to 45 days, so the first month is the fixed cost and the rep pay is not yet owed.
@@ -133,4 +134,24 @@ export function breakEvenClearRate(opts: Omit<Parameters<typeof compute>[0], 'cl
     if (compute({ ...opts, clearRate: mid }).profit >= 0) hi = mid; else lo = mid;
   }
   return hi;
+}
+
+/** Expected perpetual income per paid file if a constant share of clients cancels each month after the first payment. */
+export function expectedPerpetual(debt: number, monthlyCancel: number): number {
+  const p = shield.getProgram(debt, CS);
+  if (!p) return 0;
+  let t = 0;
+  for (let m = 1; m <= p.term; m++) t += Math.pow(1 - monthlyCancel, m - 1) * shield.perpetualRevenueForDealMonth(debt, m, CS);
+  return t;
+}
+
+/** Monthly cancellation rate at which the perpetual and the one-time buyout are worth the same. */
+export function breakEvenCancel(debt: number): number {
+  const buy = shield.buyoutPayout(debt, CS);
+  let lo = 0, hi = 0.6;
+  for (let i = 0; i < 50; i++) {
+    const mid = (lo + hi) / 2;
+    if (expectedPerpetual(debt, mid) > buy) lo = mid; else hi = mid;
+  }
+  return lo;
 }
