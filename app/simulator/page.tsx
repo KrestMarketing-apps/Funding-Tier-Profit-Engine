@@ -193,13 +193,14 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
       </p>
       <div style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr>{["Program", "Client pays in total", "Buyout to us", "Buyout as % of total", "Buyout in months of full pay", "Revenue share, full program", "Revenue share as % of total", "Buyout as % of revenue share", "Revenue share reaches the buyout at payment", "Months paid ahead", "Days paid ahead", "Program length (days)"].map((h, i) => <th key={h} style={{ ...head, ...(i === 0 ? left : {}) }}>{h}</th>)}</tr></thead>
+          <thead><tr>{["Program", "Enrolled debt", "Client pays in total", "Buyout to us", "Buyout as % of total", "Buyout in months of full pay", "Revenue share, full program", "Revenue share as % of total", "Buyout as % of revenue share", "Revenue share reaches the buyout at payment", "Months paid ahead", "Days paid ahead", "Program length (days)"].map((h, i) => <th key={h} style={{ ...head, ...(i <= 1 ? left : {}) }}>{h}</th>)}</tr></thead>
           <tbody>
             {PROGS.map((p, i) => {
               const a = advanceFor(i, x);
               return (
                 <tr key={p.code}>
                   <td style={{ ...cell, ...left, fontWeight: 700 }}>{p.code}</td>
+                  <td style={{ ...cell, ...left }}>{Number.isFinite(p.max) ? `${$(p.min)} to ${$(Math.floor(p.max))}` : `${$(p.min)} and up`}</td>
                   <td style={cell}>{$(a.total)}</td>
                   <td style={{ ...cell, fontWeight: 700 }}>{$(a.buy)}</td>
                   <td style={cell}>{pc(a.buyPctTotal, 1)}</td>

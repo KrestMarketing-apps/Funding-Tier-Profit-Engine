@@ -16,8 +16,8 @@ export default function Advance() {
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
-              {['Program', 'Client pays in total', 'Buyout to us', 'Buyout as % of total', 'Buyout in months of full pay', 'Revenue share, full program', 'Revenue share as % of total', 'Buyout as % of revenue share', 'Revenue share reaches buyout at payment', 'Months paid ahead', 'Days paid ahead', 'Program length (days)'].map((h, i) => (
-                <th key={h} style={{ ...th, textAlign: i === 0 ? 'left' : 'right' }}>{h}</th>
+              {['Program', 'Enrolled debt', 'Client pays in total', 'Buyout to us', 'Buyout as % of total', 'Buyout in months of full pay', 'Revenue share, full program', 'Revenue share as % of total', 'Buyout as % of revenue share', 'Revenue share reaches buyout at payment', 'Months paid ahead', 'Days paid ahead', 'Program length (days)'].map((h, i) => (
+                <th key={h} style={{ ...th, textAlign: i <= 1 ? 'left' : 'right' }}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -27,6 +27,7 @@ export default function Advance() {
               return (
                 <tr key={p.code}>
                   <td style={{ ...td, fontWeight: 700 }}>{p.code}</td>
+                  <td style={td}>{fmtMoney(p.min)}{Number.isFinite(p.max) ? ` to ${fmtMoney(Math.floor(p.max))}` : ' and up'}</td>
                   <td style={tdNum}>{fmtMoney(a.total)}</td>
                   <td style={{ ...tdNum, fontWeight: 700 }}>{fmtMoney(a.buy)}</td>
                   <td style={tdNum}>{pc(a.buyPctTotal)}</td>
