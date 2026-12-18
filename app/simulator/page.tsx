@@ -114,7 +114,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
           <Field label="Revenue share: % of payment after that" name="pp" value={x.perpPct} />
         </div>
         <div style={{ fontSize: 13, fontWeight: 800, margin: "16px 0 4px" }}>Programs and mix of files</div>
-        <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 6 }}>The mix is the share of net paid files in each program. It does not need to add to 100; it is scaled. Now: {mixSum}%.</div>
+        <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 6 }}>The mix is the share of net paid files in each program. The shares can total at most 100%. <b id="mixtotal">Now: {mixSum}%, {Math.max(0, 100 - mixSum)}% left.</b></div>
         <div style={{ overflowX: "auto" }}>
           <table>
             <thead><tr><th style={{ ...head, ...left }}>Program</th><th style={{ ...head, ...left }}>Enrolled debt</th><th style={head}>Client payment</th><th style={head}>Share of paid files (%)</th></tr></thead>
@@ -124,7 +124,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
                   <td style={{ ...cell, ...left, fontWeight: 700 }}>{p.code}</td>
                   <td style={{ ...cell, ...left }}>{$(p.min)}{Number.isFinite(p.max) ? ` to ${$(Math.floor(p.max))}` : " and up"}</td>
                   <td style={cell}>{$(x.payments[i])}</td>
-                  <td style={cell}><input name={"m" + i} defaultValue={x.mix[i]} type="number" step="any" style={{ ...inp, width: 90, textAlign: "right" }} /></td>
+                  <td style={cell}><input name={"m" + i} className="mixin" defaultValue={x.mix[i]} type="number" step="any" min={0} max={100} style={{ ...inp, width: 90, textAlign: "right" }} /></td>
                 </tr>
               ))}
             </tbody>
@@ -137,7 +137,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
           <a href={link} style={{ fontSize: 12, color: MUTED }}>Permanent link to these numbers</a>
         </div>
       </form>
-      <script dangerouslySetInnerHTML={{ __html: `document.getElementById('pdf').onclick=function(){window.print()};document.getElementById('copy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(function(){b.textContent='Link copied'},function(){b.textContent='Copy it from the address bar'})};` }} />
+      <script dangerouslySetInnerHTML={{ __html: `(function(){var ins=[].slice.call(document.querySelectorAll('.mixin')),t=document.getElementById('mixtotal');function tot(){return ins.reduce(function(a,e){return a+(+e.value||0)},0)}function show(){var s=tot();t.textContent='Now: '+Math.round(s*100)/100+'%, '+Math.max(0,Math.round((100-s)*100)/100)+'% left.';t.style.color=s>=99.995?'#0f766e':'#b45309'}ins.forEach(function(e){e.addEventListener('input',function(){var o=tot()-(+e.value||0),v=+e.value||0;if(v<0)v=0;if(v>100-o)v=Math.max(0,100-o);if(String(v)!==e.value&&e.value!=='')e.value=v;show()})});show()})();document.getElementById('pdf').onclick=function(){window.print()};document.getElementById('copy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(function(){b.textContent='Link copied'},function(){b.textContent='Copy it from the address bar'})};` }} />
 
       <h2 style={{ fontSize: 17, margin: "26px 0 8px" }}>Results</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(215px,1fr))", gap: 10 }}>

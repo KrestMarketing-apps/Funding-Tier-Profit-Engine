@@ -98,6 +98,12 @@ const num = (v: string | undefined, d: number, lo = 0, hi = 1e7) => {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d;
 };
 
+/** The mix can total at most 100%. Later programs are trimmed if a link adds to more. */
+function capTo100(m: number[]): number[] {
+  let left = 100;
+  return m.map((v) => { const k = Math.max(0, Math.min(v, left)); left -= k; return k; });
+}
+
 /** Reads the URL query. Anything missing or out of range falls back to the default. */
 export function parseInputs(q: Record<string, string | string[] | undefined>): PubInputs {
   const g = (k: string) => { const v = q[k]; return Array.isArray(v) ? v[0] : v; };
@@ -122,7 +128,7 @@ export function parseInputs(q: Record<string, string | string[] | undefined>): P
     cutPct: num(g('cut'), base.cutPct, 0, 100),
     cutAmt: num(g('cuta'), base.cutAmt, 0, 270),
     payments: PUB_DEFAULTS.payments,
-    mix: PROGS.map((_, i) => num(g('m' + i), base.mix[i], 0, 100)),
+    mix: capTo100(PROGS.map((_, i) => num(g('m' + i), base.mix[i], 0, 100))),
   };
 }
 

@@ -78,11 +78,11 @@ export default function Scenarios() {
       )}
       {mixMode === 'alloc' && (
         <div style={{ margin: '10px 0' }}>
-          <div style={{ fontSize: 11, color: T.muted, marginBottom: 4 }}>Share of net paid files in each program (scaled to 100%). Total now {Math.round(allocSum)}%. Average enrolled debt: {fmtMoney(mixStats(alloc).avgDebt)}.</div>
+          <div style={{ fontSize: 11, color: T.muted, marginBottom: 4 }}>Share of net paid files in each program. The shares can total at most 100%. Total now {Math.round(allocSum)}%, {Math.max(0, 100 - Math.round(allocSum))}% left to place. Average enrolled debt: {fmtMoney(mixStats(alloc).avgDebt)}.</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
             {PROGS.map((p, k) => (
               <Field key={p.code} label={`${p.code}: ${fmtMoney(p.min)}${Number.isFinite(p.max) ? ' to ' + fmtMoney(Math.floor(p.max)) : '+'}`}>
-                <NumberInput value={alloc[k]} min={0} max={100} step={5} suffix="%" onChange={(v) => setAlloc(alloc.map((a, q) => (q === k ? v : a)))} />
+                <NumberInput value={alloc[k]} min={0} max={Math.max(0, 100 - (allocSum - alloc[k]))} step={5} suffix="%" onChange={(v) => setAlloc(alloc.map((a, q) => (q === k ? Math.max(0, Math.min(v, 100 - (allocSum - a))) : a)))} />
               </Field>
             ))}
           </div>

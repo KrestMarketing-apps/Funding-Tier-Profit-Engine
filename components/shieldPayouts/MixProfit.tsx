@@ -179,7 +179,7 @@ export default function MixProfit() {
               <td style={td}>Percent of files</td>
               {w.map((v, i) => (
                 <td key={i} style={{ ...td, minWidth: 64 }}>
-                  <NumberInput value={v} min={0} max={100} step={5} suffix="%" onChange={(n) => setW((cur) => cur.map((c, j) => (j === i ? n : c)))} />
+                  <NumberInput value={v} min={0} max={Math.max(0, 100 - (sum - v))} step={5} suffix="%" onChange={(n) => setW((cur) => { const others = cur.reduce((a, b, j) => a + (j === i ? 0 : b), 0); return cur.map((c, j) => (j === i ? Math.max(0, Math.min(n, 100 - others)) : c)); })} />
                 </td>
               ))}
               <td style={{ ...tdNum, fontWeight: 700, color: sum === 100 ? T.good : T.warn }}>{sum}%</td>
@@ -187,7 +187,7 @@ export default function MixProfit() {
           </tbody>
         </table>
       </div>
-      {sum !== 100 && <Callout tone="warn">The shares add to {sum}%. Results scale them to 100%.</Callout>}
+      {sum !== 100 && <Callout tone="warn">The shares can total at most 100% and now add to {sum}%. {100 - sum}% of files are not placed in a program yet. Until the total is 100%, the results scale what is entered up to 100%.</Callout>}
 
       <Row cols={4} style={{ marginTop: 14 }}>
         {[
