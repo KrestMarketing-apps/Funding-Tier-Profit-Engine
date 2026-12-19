@@ -117,10 +117,11 @@ P.append(page('Investment Proposal · 4', 'The Team: Plans A, B, C And D',
    'Best sourced from debt-relief hubs: Arizona, Texas, Florida, New York, California — National Debt Relief and Americor already hire this role remotely',
    'HR provider engaged only when this plan is used'], 'b sm') + '</div></div>' +
  '<div class="card" style="--c:var(--navy);margin-bottom:6px"><h3>Plan D — Reps supplied by Shield Services</h3><div class="sub">Four reps inside Shield, selling the Consumer Shield program · Shield supplies the calls · details on page 17</div>' + ul([
+   '<b>Estimate as of December 18, 2026</b>, from verbal terms from Adam Robles (Shield Services); no final priced contract or agreement has been received',
    '<b>$1,000 per rep per 40-hour week</b> ($17,333 a month for four). Shield hires, trains, manages and replaces the reps; no Company payroll, HR provider or per-call transfer fee',
    '<b>Shield absorbs the reps\' phone minutes.</b> The Company pays credit pulls and documents ($1,500 a month) and pays the direct cost of its own Funding Tier system usage: SMS, email, phone and AI (about $550 a month)',
    'Commission only, paid on files whose first payment cleared; staffing and payout kept in separate agreements through Entity B (Exhibit G), Shield as employer of record',
-   '<b>An operating option from day one or added later.</b> Choosing it changes the staffing plan, so it is a both-member action; the Egypt plan stays the base case until Shield\'s terms are in writing'], 'b sm') + '</div>' +
+   '<b>An operating option from day one or added later</b> (a both-member action); the Egypt plan stays the base case until terms are in writing'], 'b sm') + '</div>' +
  '<div class="cols c2">' +
  '<div>' + st('Hours Of Operation') + ul([
    '<b>To start: Monday–Friday 9:00 AM – 6:00 PM Pacific; Saturday 10:00 AM – 3:00 PM</b> (the clock-in window enforced in the system)',
@@ -436,7 +437,7 @@ P.append(page('Investment Proposal · 17', 'The $100,000 As Runway, And Plan D (
  st('Holding Company (If Chosen)') + ul(['The founder may hold his 70% through a holding company he wholly owns. Paul\'s rights, the waterfall and the both-member actions do not change.'], 'b sm') + '</div>' +
  '<div>' + st('Plan D: Four Reps Supplied By Shield Services') + ul([
    '<b>What:</b> four reps deployed inside Shield Services selling only its Consumer Shield program; Shield supplies the calls and absorbs the reps\' phone minutes. $1,000 per rep per 40-hour week ($17,333 / mo); the Company pays credit pulls and documents ($1,500 / mo) and the direct cost of its own Funding Tier system usage, SMS, email, phone and AI (about $550 / mo); commission only, paid on files whose first payment cleared.',
-   '<b>An operating option beside Plans A to C</b> (page 4). It may not be permanent, and the Egypt base case on the other pages is unchanged until Shield\'s terms are in writing.'], 'b sm') +
+   '<b>An estimate as of December 18, 2026.</b> It rests on verbal terms from Adam Robles of Shield Services; no final priced contract or agreement has been received. It is an operating option beside Plans A to C (page 5), it may not be permanent, and the Egypt base case on the other pages is unchanged until Shield\'s terms are in writing.'], 'b sm') +
  table([('Month type', ''), ('Paid files', 'n'), ('Left after costs', 'n')], [[x['name'], f"{x['files']:.0f}", M(x['profit'] - PHONE)] for x in _sc], 'sm', ['2.2in', '0.8in', '1.2in']) +
  ul([f'<b>Basis:</b> {SHO["reps"]} reps, {SHO["firstPay"]*100:.0f}% of first payments clear in every case; after rep pay, the Shield fee and services ({M(_sc[0]["fixed"] + PHONE)} fixed). Before the Manager\'s draw, taxes and growth marketing.',
      f'<b>Cash out in month one:</b> {M(-_sc[0]["firstMonthCash"] + PHONE)} before the first buyout arrives.',
