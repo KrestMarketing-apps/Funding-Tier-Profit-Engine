@@ -7,6 +7,7 @@ R0S, R1S = sc('R0', 'SAFE'), sc('R1', 'SAFE')
 SH15, SH25 = DE['shield']['15000'], DE['shield']['25000']
 doc = 'Investment Proposal'; T = 18; P = []
 SHO = json.load(open(HERE + '/shield-option.json'))
+PHONE = 2700  # est. monthly phone minutes, Company cost under Plan D (Dec 8 model: routing, DID, usage for 4 reps); confirm in writing
 
 P.append(cover('Investment Proposal',
  'A 30% membership interest in Funding Tier LLC for $100,000 — the investor\'s $100,000 returned ahead of any 70 / 30 split, formula buyback options, shared controls, and a plan that is profitable on safe assumptions.',
@@ -94,7 +95,7 @@ P.append(page('Investment Proposal · 3', 'How Funding Tier Is Paid',
  where('Business Plan §6–§7 for every program at $15k and $25k · Election Planner on ai.fundingtier.com') + '</div></div>', doc, 4, T))
 
 # 4 Team plan
-P.append(page('Investment Proposal · 4', 'The Team: Plan A, Plan B, Plan C',
+P.append(page('Investment Proposal · 4', 'The Team: Plans A, B, C And D',
  'Paul asked for the fallback. Here is how closers are sourced, what each costs, and when a lead is added. HR services are not needed until in-house US closers are hired; until then the company runs virtual with the owner and a BPO.',
  '<div class="cols c3">' +
  '<div class="card" style="--c:var(--teal)"><h3>Plan A — Egypt closers via CallBlade</h3><div class="sub">Referred by Shield Services · experienced in Shield enrollments</div>' + ul([
@@ -115,6 +116,11 @@ P.append(page('Investment Proposal · 4', 'The Team: Plan A, Plan B, Plan C',
    'Commission: 0.75–1.25% of enrolled debt (settlement) or $275–$400 per file (validation / resolution), paid when the file pays',
    'Best sourced from debt-relief hubs: Arizona, Texas, Florida, New York, California — National Debt Relief and Americor already hire this role remotely',
    'HR provider engaged only when this plan is used'], 'b sm') + '</div></div>' +
+ '<div class="card" style="--c:var(--navy);margin-bottom:6px"><h3>Plan D — Reps supplied by Shield Services</h3><div class="sub">Four reps inside Shield, selling the Consumer Shield program · Shield supplies the calls · details on page 17</div>' + ul([
+   '<b>$1,000 per rep per 40-hour week</b> ($17,333 a month for four). Shield hires, trains, manages and replaces the reps; no Company payroll, HR provider or per-call transfer fee',
+   '<b>The Company pays</b> its own phone minutes (about $2,700 a month, estimate), credit pulls and documents ($1,500 a month)',
+   'Commission only, paid on files whose first payment cleared; staffing and payout kept in separate agreements through Entity B (Exhibit G), Shield as employer of record',
+   '<b>An operating option from day one or added later.</b> Choosing it changes the staffing plan, so it is a both-member action; the Egypt plan stays the base case until Shield\'s terms are in writing'], 'b sm') + '</div>' +
  '<div class="cols c2">' +
  '<div>' + st('Hours Of Operation') + ul([
    '<b>To start: Monday–Friday 9:00 AM – 6:00 PM Pacific; Saturday 10:00 AM – 3:00 PM</b> (the clock-in window enforced in the system)',
@@ -416,7 +422,7 @@ P.append(page('Investment Proposal · 16', 'Revisions In This Version — Paul\'
 
 # 17 Runway, draw floor, optional Shield scenario
 _sc = SHO['scenarios']
-P.append(page('Investment Proposal · 17', 'The $100,000 As Runway, And An Optional Shield Scenario',
+P.append(page('Investment Proposal · 17', 'The $100,000 As Runway, And Plan D (Shield-Supplied Reps)',
  'The $100,000 is committed so the plan can run through its slow months without a second ask. Two optional items follow: a guaranteed minimum draw and a four-closer Shield Services scenario. Neither is in the base case.',
  '<div class="cols c2">' +
  '<div>' + st('Committed Runway, Not A Spend-Down') + ul([
@@ -428,12 +434,12 @@ P.append(page('Investment Proposal · 17', 'The $100,000 As Runway, And An Optio
    '<b>Cost to the runway:</b> at most $30,000 over six months, and only in months the tests fail; the unpaid balance of the full draw accrues under the $60,000 cap.',
    '<b>Why offered:</b> it lets the Manager run the plan full-time without the draw depending on the slowest months.'], 'b sm') +
  st('Holding Company (If Chosen)') + ul(['The founder may hold his 70% through a holding company he wholly owns. Paul\'s rights, the waterfall and the both-member actions do not change.'], 'b sm') + '</div>' +
- '<div>' + st('Optional: Four Reps Inside Shield Services') + ul([
-   '<b>What:</b> four reps deployed inside Shield Services selling only its Consumer Shield program; $1,000 per rep per 40-hour week ($17,333 / mo), $1,500 / mo credit reports and document fees; commission only; paid on files whose first payment cleared.',
-   '<b>Optional and standalone:</b> it is a separate scenario, may not be permanent, and is not in the Egypt base case on the other pages.'], 'b sm') +
- table([('Month type', ''), ('Paid files', 'n'), ('Left after costs', 'n')], [[x['name'], f"{x['files']:.0f}", M(x['profit'])] for x in _sc], 'sm', ['2.2in', '0.8in', '1.2in']) +
- ul([f'<b>Basis:</b> {SHO["reps"]} reps, {SHO["firstPay"]*100:.0f}% of first payments clear in every case; after rep pay, the Shield fee and services ({M(_sc[0]["fixed"])} fixed). Before the Manager\'s draw, taxes and growth marketing.',
-     f'<b>Cash out in month one:</b> {M(-_sc[0]["firstMonthCash"])} before the first buyout arrives.',
+ '<div>' + st('Plan D: Four Reps Supplied By Shield Services') + ul([
+   '<b>What:</b> four reps deployed inside Shield Services selling only its Consumer Shield program; Shield supplies the calls. $1,000 per rep per 40-hour week ($17,333 / mo); the Company pays phone minutes (about $2,700 / mo, estimate), credit pulls and documents ($1,500 / mo); commission only, paid on files whose first payment cleared.',
+   '<b>An operating option beside Plans A to C</b> (page 4). It may not be permanent, and the Egypt base case on the other pages is unchanged until Shield\'s terms are in writing.'], 'b sm') +
+ table([('Month type', ''), ('Paid files', 'n'), ('Left after costs', 'n')], [[x['name'], f"{x['files']:.0f}", M(x['profit'] - PHONE)] for x in _sc], 'sm', ['2.2in', '0.8in', '1.2in']) +
+ ul([f'<b>Basis:</b> {SHO["reps"]} reps, {SHO["firstPay"]*100:.0f}% of first payments clear in every case; after rep pay, the Shield fee and services ({M(_sc[0]["fixed"] + PHONE)} fixed, including phone minutes). Before the Manager\'s draw, taxes and growth marketing.',
+     f'<b>Cash out in month one:</b> {M(-_sc[0]["firstMonthCash"] + PHONE)} before the first buyout arrives.',
      '<b>The first-pay risk stays with us:</b> a lower clear rate moves a month from profit to loss quickly (see Losing Month).'], 'b sm') + '</div></div>', doc, 17, T))
 
 # 17 Closing
