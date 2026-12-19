@@ -311,16 +311,16 @@ P.append(page('Investment Proposal · 12', 'Buyback Options, Liquidity And The M
  'What Paul can sell, when, and for how much — and what owning 30% of a private LLC does and does not give him.',
  '<div class="cols c2">' +
  '<div>' + st('Founder Buyback Options') + ul([
-   '<b>Option 1 — year 5:</b> Nathan may buy 10% of the company (one third of Paul\'s stake) during a 12-month window starting on the 5th anniversary.',
-   '<b>Option 2 — year 10:</b> a further 10% during a 12-month window starting on the 10th anniversary.',
+   '<b>Option 1 — year 5:</b> Nathan may buy 5% of the company (one sixth of Paul\'s stake) during a 12-month window starting on the 5th anniversary.',
+   '<b>Option 2 — year 10:</b> a further 5% during a 12-month window starting on the 10th anniversary.',
    '<b>Early window:</b> Option 1 opens at year 3 if Paul has already received $200,000 in cumulative distributions (2× his capital).',
-   '<b>Price for each 10% slice</b> = 10% of company value, less a 20% discount. <b>Company value</b> = 3.0 × trailing-twelve-month net profit after Manager compensation, per the books. No window opens until 12 profitable months exist.',
-   '<b>Paul keeps the last 10%</b> for as long as he likes; the options are Nathan\'s right, never Paul\'s obligation to sell more.'], 'b sm') +
+   '<b>Price for each 5% slice</b> = 5% of company value, less a 10% discount (never less than Paul\'s cost for the slice, $16,667). <b>Company value</b> = 3.0 × trailing-twelve-month net profit after Manager compensation, per the books. No window opens until 12 profitable months exist.',
+   '<b>Paul keeps at least 20%</b> for as long as he likes; the options are Nathan\'s right, never Paul\'s obligation to sell more.'], 'b sm') +
  st('Two Worked Scenarios') +
  table([('', ''), ('Scenario 1 — safe case holds', 'n'), ('Scenario 2 — target case holds', 'n')], [
   ['Trailing-12-month net profit after Manager comp' + math('mature month × 12 − draw − bonus'), M(S1S['net'] * 12 - 12500 * 12 - (S1S['net'] - 20000) * 0.1 * 12), M(S1T['net'] * 12 - 12500 * 12 - (S1T['net'] - 20000) * 0.1 * 12)],
   ['Company value at 3.0×', M(3 * (S1S['net'] * 12 - 12500 * 12 - (S1S['net'] - 20000) * 0.1 * 12)), M(3 * (S1T['net'] * 12 - 12500 * 12 - (S1T['net'] - 20000) * 0.1 * 12))],
-  ['Price of one 10% slice' + math('10% × value × 80%'), M(0.1 * 0.8 * 3 * (S1S['net'] * 12 - 12500 * 12 - (S1S['net'] - 20000) * 0.1 * 12)), M(0.1 * 0.8 * 3 * (S1T['net'] * 12 - 12500 * 12 - (S1T['net'] - 20000) * 0.1 * 12))],
+  ['Price of one 5% slice' + math('5% × value × 90%'), M(0.05 * 0.9 * 3 * (S1S['net'] * 12 - 12500 * 12 - (S1S['net'] - 20000) * 0.1 * 12)), M(0.05 * 0.9 * 3 * (S1T['net'] * 12 - 12500 * 12 - (S1T['net'] - 20000) * 0.1 * 12))],
   ['Paul\'s distributions by year 5, after payback (30% share, illustrative)', M(0.3 * (S1S['net'] * 0.7 - 12500 - (S1S['net'] - 20000) * 0.1) * 12 * 4.5), M(0.3 * (S1T['net'] * 0.7 - 12500 - (S1T['net'] - 20000) * 0.1) * 12 * 4.5)],
  ], 'sm', ['3.3in', '1.6in', '1.6in']) + '</div>' +
  '<div>' + st('Liquidity — What "Private" Means') + ul([
@@ -398,7 +398,7 @@ P.append(page('Investment Proposal · 16', 'Revisions In This Version — Paul\'
  table([('#', ''), ('Paul asked', ''), ('Our answer', ''), ('Where', '')], [
   ['1', 'Accounting and HR as a Company expense', '<b>Accepted with changes:</b> Investor\'s expense until the reserve is met or month 6 (later of), then a Company expense at standard rates, capped at $2,000 / mo; software stays the computation of record', 'A · p.5'],
   ['2', 'An objective draw gate', '<b>Accepted with changes:</b> net profit after draw ≥ $5,000 and month-end cash up (excluding capital and receivables); no other hold trigger', 'A · p.2'],
-  ['3', 'Buyback price protection', '<b>Held, with a floor:</b> 20% discount and 3.0× formula stay; a slice never sells below Paul\'s cost; early window at $200,000, inclusive of capital', 'A · p.2'],
+  ['3', 'Buyback price protection', '<b>Changed:</b> two 5% slices (year 5 and year 10), so Paul keeps at least 20%; discount reduced from 20% to 10%; 3.0× formula stays; a slice never sells below Paul\'s cost; early window at $200,000, inclusive of capital', 'A · p.2'],
   ['4', 'No unpaid draw ahead of Paul', '<b>Middle:</b> catch-up capped at $60,000, interest-free, behind his payback, expiring after 24 months', 'A · p.2'],
   ['5', 'Clear performance-bonus base', '<b>Accepted:</b> profit measured before member distributions; paid only if quarter-end cash meets the reserve target', 'A · p.2'],
   ['6', 'Limit on marketing authority', '<b>Accepted with changes:</b> lesser of 25% and $3,000 / mo, once the reserve is met, notice in two business days', 'A · p.3'],
