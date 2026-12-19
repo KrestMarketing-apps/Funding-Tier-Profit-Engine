@@ -255,6 +255,9 @@ export const DEFAULT_INPUTS: ModelInputs = {
     const c = sharedCosts();
     // E&O policy purchased Nov 2026 (~$400–$500 / year).
     c.fixedCosts = [...c.fixedCosts, { id: 'fixed-eo', label: 'E&O Insurance', amount: 40 }];
+    // Funding Tier system: the KM App CRM ($497) and per-transfer SMS, email, phone and DID usage are already counted above.
+    // Added Dec 18, 2026: the AI Employee plan ($97) and AI call review, assistant and hosting on ai.fundingtier.com (about $330, a budget to calibrate from invoices).
+    c.fixedCosts = [...c.fixedCosts, { id: 'fixed-ai', label: 'AI plan, call review and hosting', amount: 427, note: 'AI Employee plan $97 + about $330 AI call review, assistant and hosting; calibrate from invoices' }];
     // Array service order (signed 9/22/2026, 12-month term from 11/01/2026): the greater of the
     // monthly usage minimum or usage. Until the integration is built, usage is zero and the
     // minimum is a straight cost. Modelled from a December 2026 launch: $0 through Feb 2027,
