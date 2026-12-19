@@ -118,7 +118,7 @@ P.append(page('Investment Proposal · 4', 'The Team: Plans A, B, C And D',
    'HR provider engaged only when this plan is used'], 'b sm') + '</div></div>' +
  '<div class="card" style="--c:var(--navy);margin-bottom:6px"><h3>Plan D — Reps supplied by Shield Services</h3><div class="sub">Four reps inside Shield, selling the Consumer Shield program · Shield supplies the calls · details on page 17</div>' + ul([
    '<b>$1,000 per rep per 40-hour week</b> ($17,333 a month for four). Shield hires, trains, manages and replaces the reps; no Company payroll, HR provider or per-call transfer fee',
-   '<b>Shield absorbs the reps\' phone minutes.</b> The Company pays credit pulls and documents ($1,500 a month) and runs its own Funding Tier system: sub-account, SMS, email, phone and AI (about $1,050 a month)',
+   '<b>Shield absorbs the reps\' phone minutes.</b> The Company pays credit pulls and documents ($1,500 a month) and pays the direct cost of its own Funding Tier system usage: SMS, email, phone and AI (about $550 a month)',
    'Commission only, paid on files whose first payment cleared; staffing and payout kept in separate agreements through Entity B (Exhibit G), Shield as employer of record',
    '<b>An operating option from day one or added later.</b> Choosing it changes the staffing plan, so it is a both-member action; the Egypt plan stays the base case until Shield\'s terms are in writing'], 'b sm') + '</div>' +
  '<div class="cols c2">' +
@@ -435,7 +435,7 @@ P.append(page('Investment Proposal · 17', 'The $100,000 As Runway, And Plan D (
    '<b>Why offered:</b> it lets the Manager run the plan full-time without the draw depending on the slowest months.'], 'b sm') +
  st('Holding Company (If Chosen)') + ul(['The founder may hold his 70% through a holding company he wholly owns. Paul\'s rights, the waterfall and the both-member actions do not change.'], 'b sm') + '</div>' +
  '<div>' + st('Plan D: Four Reps Supplied By Shield Services') + ul([
-   '<b>What:</b> four reps deployed inside Shield Services selling only its Consumer Shield program; Shield supplies the calls and absorbs the reps\' phone minutes. $1,000 per rep per 40-hour week ($17,333 / mo); the Company pays credit pulls and documents ($1,500 / mo) and its own Funding Tier system, sub-account, SMS, email, phone and AI (about $1,050 / mo); commission only, paid on files whose first payment cleared.',
+   '<b>What:</b> four reps deployed inside Shield Services selling only its Consumer Shield program; Shield supplies the calls and absorbs the reps\' phone minutes. $1,000 per rep per 40-hour week ($17,333 / mo); the Company pays credit pulls and documents ($1,500 / mo) and the direct cost of its own Funding Tier system usage, SMS, email, phone and AI (about $550 / mo); commission only, paid on files whose first payment cleared.',
    '<b>An operating option beside Plans A to C</b> (page 4). It may not be permanent, and the Egypt base case on the other pages is unchanged until Shield\'s terms are in writing.'], 'b sm') +
  table([('Month type', ''), ('Paid files', 'n'), ('Left after costs', 'n')], [[x['name'], f"{x['files']:.0f}", M(x['profit'] - PHONE)] for x in _sc], 'sm', ['2.2in', '0.8in', '1.2in']) +
  ul([f'<b>Basis:</b> {SHO["reps"]} reps, {SHO["firstPay"]*100:.0f}% of first payments clear in every case; after rep pay, the Shield fee and services ({M(_sc[0]["fixed"] + PHONE)} fixed). Before the Manager\'s draw, taxes and growth marketing.',

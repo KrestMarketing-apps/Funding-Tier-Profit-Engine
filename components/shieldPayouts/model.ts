@@ -26,10 +26,10 @@ export const COSTS = {
   feePerRepWeek: 1000,      // Shield fee per completed 40-hour week, calls and CRM included
   billedWeeksPerYear: 52,   // weeks actually billed; holidays, outages and training weeks we negotiate credited come off this
   servicesPerRepMonth: 375, // $1,500 a month for credit reports and documents at 4 reps
-  // E&O ($40), the Array minimum ($1,000 at steady state) and the Funding Tier system ($1,050): the app.krestmarketing.com sub-account ($497),
-  // SMS, email and phone usage on our own numbers (about $125), the AI Employee plan ($97), and AI call review, assistant and hosting on
-  // ai.fundingtier.com (about $330, a budget to calibrate from actual invoices). Shield absorbs the reps' phone minutes.
-  otherFixedMonth: 2090,
+  // E&O ($40), the Array minimum ($1,000 at steady state) and the Funding Tier system at direct cost ($550): SMS, email and phone usage on our
+  // own numbers (about $125), the AI Employee plan ($97), and AI call review, assistant and hosting on ai.fundingtier.com (about $330, a budget
+  // to calibrate from actual invoices). The $497 retail sub-account price is not charged to the company. Shield absorbs the reps' phone minutes.
+  otherFixedMonth: 1590,
 };
 
 /** Rep pay plan: marginal per-file rate by paid files in the month, per rep. */
