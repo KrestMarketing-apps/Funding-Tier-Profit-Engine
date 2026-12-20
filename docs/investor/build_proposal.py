@@ -10,31 +10,32 @@ SHO = json.load(open(HERE + '/shield-option.json'))
 PHONE = 0  # Plan D: Shield absorbs phone minutes (Nathan, Dec 18; Adam, Dec 17 call), so no phone cost is added
 
 P.append(cover('Investment Proposal',
- 'A 30% membership interest in Funding Tier LLC for $100,000 — the investor\'s $100,000 returned ahead of any 70 / 30 split, formula buyback options, shared controls, and a plan that is profitable on safe assumptions.',
+ 'Proposed $100,000 capital contribution for a 30% membership interest in Funding Tier LLC: return of capital ahead of the 70 / 30 profit split, formula-based buyback options, shared governance controls, and a base-case operating plan that is profitable on conservative assumptions.',
  [('Prepared for', 'Paul Dillenback'), ('Prepared by', 'Nathan Pottish, Manager · Funding Tier LLC'), ('Date', DATE),
-  ('Version', '3.0 — $100,000 runway; revised for Paul\'s sixteen points (page 16); optional Shield scenario (page 17)'), ('Exhibits', 'A Term Sheet · B Business Plan · C Compensation Schedule · D Operating Playbook'), ('Live model', 'ai.fundingtier.com → Admin → Operating Model → Growth Plan')]))
+  ('Version', '3.0 — $100,000 runway; revised for Paul\'s sixteen points (page 16); Plan D, Shield-supplied representatives (page 17)'), ('Exhibits', 'A Term Sheet · B Business Plan · C Compensation Schedule · D Operating Playbook'), ('Live model', 'ai.fundingtier.com → Admin → Operating Model → Growth Plan')]))
 
 # 1 Mission + executive summary
 P.append(page('Investment Proposal · 1', 'Mission And Executive Summary',
- 'Funding Tier enrolls people who need help with their debt, matches each one to the right program, and is paid by the servicing partner as the client pays. This proposal asks for $100,000 of committed runway for 30% of the company. It is a non-binding expression of intent, except for the confidentiality, intellectual-property and expense terms in Exhibit A.',
- st('Our Mission', 'a win for everybody') +
- '<div class="callout" style="font-size:9pt"><b>Every file is a win for the client, the closer, the servicing partner and the owners.</b> The client gets a program they can afford and understand. The closer is paid fairly and quickly. The partner receives a qualified file that stays. The owners build a company that scales into a full front and back end — with proper marketing, proper capital and a system that already runs the business today.</div>' +
+ 'Funding Tier LLC (the "Company") enrolls consumers in debt-relief programs offered by servicing partners and earns compensation as client payments clear. This proposal invites a $100,000 committed capital contribution for a 30% membership interest and is a non-binding expression of intent, except for the confidentiality, intellectual-property and expense provisions in Exhibit A.',
+ st('Our Mission', 'aligned stakeholder interests') +
+ '<div class="callout" style="font-size:9pt"><b>Stakeholder alignment.</b> Each enrolled file is structured to benefit the client (an affordable, clearly explained program), the closer (fair, timely compensation), the servicing partner (a qualified file that persists) and the members (recurring, partner-paid revenue). The objective is a scalable operation supported by disciplined marketing investment, adequate capital and a platform already in production.</div>' +
  kv([('The ask', '$100,000', '30% of Funding Tier LLC · tranches optional (page 9)'),
-     ('Capital returned', 'Ahead of 70 / 30', 'after costs, reserve, tax and the Manager\'s draw, 100% of member distributions go to Paul until $100,000 is back'),
+     ('Capital returned', 'Ahead of 70 / 30', 'after costs, reserve, tax and the Manager\'s draw, 100% of member distributions go to the Investor until $100,000 is returned'),
      ('Mature month, safe case', M(S1S['net']), 'owner + 3 Egypt closers · net after every cost', 'g'),
      ('Lowest the bank gets', M(S1S['low']), f'of $100,000 · cash-positive from month {S1S["cashPos"]}', 'g')]) +
  '<div class="cols c2">' +
- '<div>' + st('What You Are Buying Into') + ul([
-   '<b>A working system, not an idea.</b> ai.fundingtier.com is the company\'s custom operating system: deal router, scripts, training, hiring, pay engine and this model, all tied to the app.krestmarketing.com sub-account that runs marketing, communications and the data pushed to backends.',
-   '<b>Four programs from one call.</b> Debt settlement, debt validation, debt resolution and tax resolution — each with a known payout schedule.',
-   '<b>Credit data.</b> A TransUnion credit-data purchase gateway (for mail campaigns) is built. An Array integration is available to us — a tool that pings a credit report for a pass / fail on a range or specific credit parameters, which can cut the credit-pull costs charged by the backend providers; it is not built yet. Two uses: cheaper credit checks on non-Shield enrollments, and soft-pull landing pages for high-intent leads (page 16). Target: February 1, 2027. The service order (12 months from November 1, 2026) carries a usage minimum of $0 through February 2027, then $500, $750 and $1,000 a month — budgeted as overhead in every scenario until usage exceeds it.',
-   '<b>Transparent to the partner.</b> You see the same dashboards, bank view and model the operator sees, every day.']) + '</div>' +
- '<div>' + st('The Plan In One Breath') + ol([
-   'Hire three Egypt-based closers at $12/hour (CallBlade, referred by Shield Services) on a 1–2 week trial; Nathan closes alongside them.',
-   f'Buy live transfers at $14 per call (2-minute buffer) to keep every seat busy; first 90 days at least 85% of files go to Shield Services, 80% of them as buyouts and 20% perpetual, so cash comes in from month 2 and Paul\'s capital is not at risk for long.',
-   f'Reach the operating reserve ({M(S1S["months"][5]["res"])}) by about month {S1S["reserveMet"]}; then add mail and social to fill 25% of volume, never more than 50%.',
-   'Add closers and a team lead by the dollar rules on page 8; distributions start once the reserve is met; after the Manager\'s draw, 100% of member distributions go to Paul until his $100,000 is back, then 70 / 30.']) +
- where('Business Plan (Exhibit B) §1–§3 · Operating Model → Growth Plan on ai.fundingtier.com') + '</div></div>', doc, 2, T))
+ '<div>' + st('Investment Highlights') + ul([
+   '<b>Operating infrastructure in production.</b> ai.fundingtier.com is the Company\'s proprietary platform for deal routing, scripting, training, recruiting, payout reconciliation and financial modeling, integrated with app.krestmarketing.com.',
+   '<b>Diversified program offering.</b> Settlement, validation, resolution and tax resolution, each on a partner schedule.',
+   '<b>Strategic partnership with Shield Services.</b> Shield Services (Consumer Shield) is the Company\'s principal servicing partner for debt validation and a strategic relationship in onboarding, training and operational structuring; it introduced the offshore staffing vendor. Expanded collaboration, including Shield-supplied representatives (Plan D, page 17), is under discussion; no definitive agreement exists and related figures are estimates.',
+   '<b>Credit-data capability.</b> A TransUnion credit-data gateway for mail prescreening is built. An Array integration (target February 1, 2027) is intended to lower credit-pull costs and support soft-pull qualification (page 16); Array minimums ($0 through February 2027, then $500, $750 and $1,000 a month) are budgeted as overhead.',
+   '<b>Investor transparency.</b> The Investor sees the same dashboards and bank view.']) + '</div>' +
+ '<div>' + st('Base-Case Operating Strategy') + '<div style="font-size:8.4pt;font-style:italic;margin:0 0 5px;line-height:1.35">The base case, not a fixed commitment: the Manager adjusts marketing, staffing and program mix against measured results (close rate, first-payment rate, cancellation, cost per paid file) to maximize profitability, within Exhibit A limits.</div>' + ol([
+   '<b>Staffing.</b> Engage three Egypt-based closers at $12 per hour through CallBlade (introduced by Shield Services) on trial; the Manager closes alongside. Plans B, C and D (page 5) may be substituted.',
+   '<b>Lead acquisition and program mix.</b> Purchase live transfers at $14 per call to maintain seat utilization. In the first 90 days the base case directs at least 85% of enrollments to Shield Services, 80% as buyouts and 20% as perpetual revenue share, accelerating cash from month 2.',
+   f'<b>Reserve and marketing.</b> Build the operating reserve ({M(S1S["months"][5]["res"])}) by about month {S1S["reserveMet"]}; mail and paid social then supply up to 25% of volume (never above 50%).',
+   '<b>Scaling and distributions.</b> Add closers and a team lead per page 8 thresholds. Once the reserve is met and after the Manager\'s draw, 100% of member distributions go to the Investor until $100,000 is returned, then 70 / 30.']) +
+ where('Business Plan (Exhibit B) §1–§3 · Growth Plan on ai.fundingtier.com') + '</div></div>', doc, 2, T))
 
 # 2 Already built
 P.append(page('Investment Proposal · 2', 'What Is Already Built',
