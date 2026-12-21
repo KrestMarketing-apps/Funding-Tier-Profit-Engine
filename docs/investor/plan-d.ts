@@ -61,8 +61,17 @@ function run(p: Plan, horizon = 24) {
   };
 }
 const results = plans.map((p) => run(p));
+// Sensitivity (all else equal, Average profile): first-payment clear rate 50-70%, and average debt per file at a 55% clear rate.
+const avgS = sc('average');
+const sens = [0.5, 0.55, 0.6, 0.65, 0.7].map((c) => run({ key: 's' + c, name: Math.round(c * 100) + '%', blurb: '', per: avgS.enrollPerRepWeek, clear: c, mix: avgS.mix, vol: ramp }));
+const mixAt = (i: number) => { const w = new Array(9).fill(0); w[i] = 100; return w; };
+const debtCases = [[2, '$8,800 – $9,999'], [3, '$10,000 – $14,999'], [4, '$15,000 – $19,999'], [5, '$20,000 – $24,999'], [6, '$25,000 – $29,999']].map(([i, label]) =>
+  ({ label, ...run({ key: 'd' + i, name: String(label), blurb: '', per: avgS.enrollPerRepWeek, clear: 0.55, mix: mixAt(i as number), vol: ramp }) }));
+
 const costs = { feeMonthly: FEE, services: SERVICES, system: SYSTEM, eo: EO, bookkeeping: BOOKKEEPING, setupOnce: SETUP_ONCE, backOffice: BACKOFFICE, arraySchedule: [0, 500, 750, 1000],
   steadyFixed: FEE + SERVICES + SYSTEM + EO + 1000 + BOOKKEEPING, steadyFixedWithBackOffice: FEE + SERVICES + SYSTEM + EO + 1000 + BOOKKEEPING + BACKOFFICE };
-require('fs').writeFileSync(__dirname + '/plan-d.json', JSON.stringify({ reps: REPS, capital: CAPITAL, ramp: RAMP, costs, results }));
+require('fs').writeFileSync(__dirname + '/plan-d.json', JSON.stringify({ reps: REPS, capital: CAPITAL, ramp: RAMP, costs, results, sens, debtCases }));
 for (const r of results) console.log(r.name.padEnd(48), 'low', Math.round(r.low), 'mo', r.lowMo, 'y1', Math.round(r.y1), 'm12', Math.round(r.m12bank), 'steady', Math.round(r.steadyNet), 'resMet', r.reserveMet, 'payout/file', Math.round(r.payout), 'paid/mo', r.steadyPaid.toFixed(1));
 console.log(costs);
+for (const r of sens) console.log('sens', r.name, Math.round(r.steadyPaid), Math.round(r.steadyRev), Math.round(r.steadyNet), Math.round(r.y1), Math.round(r.months[5].bank), Math.round(r.m12bank), r.reserveMet);
+for (const r of debtCases) console.log('debt', r.label, Math.round(r.payout), Math.round(r.steadyNet), Math.round(r.y1), Math.round(r.m12bank));

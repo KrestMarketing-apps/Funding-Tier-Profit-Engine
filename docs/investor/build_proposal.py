@@ -223,22 +223,38 @@ P.append(page('Investment Proposal · 6', 'Plan D Scenarios And Downside Cases',
    'Not included: the Manager\'s draw (paid only from profit), tax, growth marketing, the optional guaranteed draw, any legal or filing cost above the placeholder, and tax resolution (upside only).'], 'b sm') +
  where('Business Plan §11 · Growth Plan → Bottom Line') + '</div></div>', doc, 7, T))
 
-# 7 Month by month, Plan D
-def pdrows(r, n=12):
-    return [[f'Month {m["mo"]}', f"{m['enrolled']:.0f}", M(m['rev']), M(m['rep'] + m['fixed']), (M(m['net']), 'n g' if m['net'] >= 0 else 'n r'), (M(m['bank']), 'n r' if m['bank'] < 0 else 'n')] for m in r['months'][:n]]
-pdh = [('', ''), ('Enrolled', 'n'), ('Revenue in', 'n'), ('Costs out', 'n'), ('Net', 'n'), ('Bank', 'n')]
+# 7 KPIs, sensitivity and month by month, Plan D
+def pdrows(r, ms=(1, 2, 12)):
+    return [[f'Month {m["mo"]}', f"{m['enrolled']:.0f}", f"{m['paid']:.0f}", M(m['rev']), (M(m['net']), 'n g' if m['net'] >= 0 else 'n r'), (M(m['bank']), 'n r' if m['bank'] < 0 else 'n')] for m in r['months'] if m['mo'] in ms]
+pdh = [('', ''), ('Gross enrolled', 'n'), ('Paid (net)', 'n'), ('Revenue in', 'n'), ('Net', 'n'), ('Bank', 'n')]
 _m1 = AVG['months'][0]
-P.append(page('Investment Proposal · 8', 'Month By Month — Plan D, Average Case And A Slow Start',
- 'Four Shield-supplied representatives, an estimate. A new team is not perfect on day one: month 1 runs at 60% of the case volume and month 2 at 85%. Revenue lags a month because Shield pays after the first client payment clears. The left table is the Average Profitable Month case; the right table is the same case after two months with no enrollments. Both are estimates, not forecasts.',
+SENS, DEBT = PD['sens'], PD['debtCases']
+def _sr(r, label):
+    rm = r['reserveMet']
+    return [label, f"{r['clear']*100:.0f}%", f"{r['months'][-1]['enrolled']:.0f}", f"{r['steadyPaid']:.0f}", M(r['steadyNet']), M(r['y1']), M(r['m12bank']), f'Month {rm}' if rm else 'Not met']
+sh = [('Scenario', ''), ('First-pay rate', 'n'), ('Gross / mo', 'n'), ('Paid / mo', 'n'), ('Net / mo (steady)', 'n'), ('Year-1 net', 'n'), ('Bank, month 12', 'n'), ('Reserve met', 'n')]
+dh2 = [('Average debt per file', ''), ('Buyout / paid file', 'n'), ('Net / mo (steady)', 'n'), ('Year-1 net', 'n'), ('Bank, month 12', 'n')]
+P.append(page('Investment Proposal · 8', 'Plan D — The KPIs That Matter, Sensitivity And Month By Month',
+ 'Four Shield-supplied representatives; an estimate, not a forecast. Each scenario changes one KPI and holds the rest at the Average profile. Months 1 and 2 ramp at 60% and 85%; revenue lags a month.',
+ kv([('First-payment pay rate', '55% Average', 'share of signed files whose first payment clears'),
+     ('Gross enrollments / rep / week', f'{AVG["perRepWeek"]:.2f}', f'Shield\'s estimate 5.25 to 6.25 · {AVG["months"][-1]["enrolled"]:.0f} a month'),
+     ('Paid files (net) / month', f'{AVG["steadyPaid"]:.0f}', 'gross × first-pay rate; only paid files earn a buyout'),
+     ('Average debt per file', '$17,500 → $20,000+', f'{M(AVG["payout"])} a paid file under $20,000; {M(DEBT[3]["payout"])} at $20,000 to $24,999')]) +
+ '<div class="callout" style="font-size:8.4pt"><b>Gross versus net.</b> Weekly enrollments are <b>gross</b> (signed files, before first-payment failures and cancellations); paid files are <b>net</b> (gross × first-pay rate). Only paid files earn a buyout.</div>' +
  '<div class="cols c2">' +
- '<div>' + st('Average Profitable Month') + table(pdh, pdrows(AVG), 'xs', ['0.7in', '0.6in', '0.8in', '0.8in', '0.75in', '0.85in']) + '</div>' +
- '<div>' + st('Two Months Of Zero Enrollments, Then Average') + table(pdh, pdrows(Z2), 'xs', ['0.7in', '0.6in', '0.8in', '0.8in', '0.75in', '0.85in']) + '</div></div>' +
+ '<div>' + st('First-Pay Rate, All Else Equal', 'Average profile') +
+ table(sh, [_sr(r, f'Scenario {n + 1}') for n, r in enumerate(SENS)], 'xs', ['0.72in', '0.55in', '0.5in', '0.45in', '0.65in', '0.68in', '0.7in', '0.6in']) + '</div>' +
+ '<div>' + st('Debt Per File, All Else Equal', '55% first-pay, all files in band') +
+ table(dh2, [[r['label'], M(r['payout']), (M(r['steadyNet']), 'n g' if r['steadyNet'] >= 0 else 'n r'), M(r['y1']), M(r['m12bank'])] for r in DEBT], 'xs', ['1.2in', '0.75in', '0.8in', '0.75in', '0.75in']) + '</div></div>' +
+ '<div class="cols c2">' +
+ '<div>' + st('Average Profitable Month', 'gross enrolled · paid (net)') + table(pdh, pdrows(AVG), 'xs', ['0.62in', '0.62in', '0.55in', '0.75in', '0.7in', '0.8in']) + '</div>' +
+ '<div>' + st('Two Months Of Zero Enrollments, Then Average') + table(pdh, pdrows(Z2), 'xs', ['0.62in', '0.62in', '0.55in', '0.75in', '0.7in', '0.8in']) + '</div></div>' +
  ul([
-   f'<b>Month 1 costs {M(_m1["fixed"])}</b> before any enrollment pays, including a {M(PC["setupOnce"])} placeholder for legal and set-up (not quoted); revenue starts in month 2 at the earliest.',
-   f'<b>In the slow start the bank falls to {M(low12(Z2)[0])} in month {low12(Z2)[1]}</b> and recovers only if the later months reach the Average profile. If they do not, the capital is used up (page 6).',
-   f'<b>Reserve target {M(RES)}</b> (six months of fixed overhead) is met in month {AVG["reserveMet"]} in the Average case and month {Z2["reserveMet"]} in the slow start; it is not met in the lower cases. Distributions wait until it is met.',
-   f'<b>Month 12 bank:</b> {M(AVG["m12bank"])} (Average) and {M(Z2["m12bank"])} (slow start), before distributions. Month 24: {M(AVG["m24bank"])} and {M(Z2["m24bank"])}.'], 'b sm') +
- where('Business Plan §11 shows every case for 24 months · Growth Plan → Month by Month'), doc, 8, T))
+   '<b>Why first-pay rate matters:</b> each five points moves the steady month by about ' + M((SENS[1]['steadyNet'] - SENS[0]['steadyNet'])) + '. <b>Why debt size matters more:</b> from $20,000 of debt the buyout uses 100% of the payment less $40, not 65%, so a file steps up from ' + M(DEBT[2]['payout']) + ' to ' + M(DEBT[3]['payout']) + '.',
+   '<b>Test any KPI in the simulator.</b> The Shield Payouts simulator on ai.fundingtier.com changes first-pay rate, gross enrollments, debt per file and rep pay one at a time. It is a test tool, not a forecast.',
+   '<b>Marketing decision.</b> If Shield transfers miss the benchmarks (first-pay rate near 55%, enough files at $20,000+ of debt), the Manager decides how much marketing to add, within the budget and bank rules on page 9.',
+   f'<b>Month 1 costs {M(_m1["fixed"])}</b> before any enrollment pays, including a {M(PC["setupOnce"])} placeholder for legal and set-up (not quoted). Slow-start low: {M(low12(Z2)[0])}, month {low12(Z2)[1]}. No scenario is a floor or guarantee.'], 'b sm') +
+ where('Shield Payouts simulator on ai.fundingtier.com · Business Plan §11 shows every case for 24 months'), doc, 8, T))
 
 seat1, seat2 = SHIELD_SEAT, S2S['seatCost']
 res = RES
