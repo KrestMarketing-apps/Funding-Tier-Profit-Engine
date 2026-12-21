@@ -151,10 +151,10 @@ P.append(page('Investment Proposal · 4', 'The Team: Plans A, B, C And D',
    '<b>The initial set-up on which every projection in this proposal is based.</b> If Shield\'s terms are not agreed in writing, the Company moves to Plan A, B or C, and the figures change'], 'b sm') + '</div>' +
  '<div class="cols c2">' +
  '<div>' + st('Hours Of Operation') + ul([
-   '<b>To start: Monday–Friday 9:00 AM – 6:00 PM Pacific; Saturday 10:00 AM – 3:00 PM</b> (the clock-in window enforced in the system)',
-   '<b>Later: Monday–Friday 6:00 AM – 6:00 PM</b> once there are enough closers to cover the early East-Coast hours',
-   'Closers work 8-hour shifts inside the window',
-   'Plan D representatives work the hours Shield sets (to be confirmed in writing); Plan A would be on the US day shift'], 'b sm') + '</div>' +
+   '<b>Shield Services unit (Plan D): 6:00 AM – 3:00 PM Eastern (3:00 AM – 12:00 PM Pacific)</b>, to be confirmed in writing',
+   '<b>West Coast sales unit, to start: Monday–Friday 9:00 AM – 6:00 PM Pacific; Saturday 9:00 AM – 3:00 PM Pacific</b> (clock-in window enforced in the system)',
+   '<b>Later: Monday–Friday 6:00 AM – 6:00 PM Pacific</b> as the unit expands; Saturday stays 9:00 AM – 3:00 PM',
+   'Closers work 8-hour shifts inside their window; Plan A would be on the US day shift'], 'b sm') + '</div>' +
  '<div>' + st('When A Lead Or Manager Is Added') + ul([
    '<b>One operator can train and monitor up to 3 closers</b> while closing — the launch roster is sized to that limit',
    '<b>At the 4th closer, promote or hire a team lead</b> (US W-2, $22–$26 / hour + a 0.1–0.25% override on team volume); one lead per 5–6 closers',
