@@ -26,10 +26,12 @@ export const COSTS = {
   feePerRepWeek: 1000,      // Shield fee per completed 40-hour week, calls and CRM included
   billedWeeksPerYear: 52,   // weeks actually billed; holidays, outages and training weeks we negotiate credited come off this
   servicesPerRepMonth: 375, // $1,500 a month for credit reports and documents at 4 reps
-  // E&O ($40), the Array minimum ($1,000 at steady state) and the Funding Tier system at direct cost ($550): SMS, email and phone usage on our
+  // Steady-state month, Dec 20 2026: E&O $40, the Array minimum $1,000, the Funding Tier system at direct cost $552 (usage $125 + AI plan $97 + AI review and hosting $330),
+  // bookkeeping and accounting $500 (placeholder, not quoted) and the back office $2,000 (Company expense from month 7, capped in Exhibit A) = $4,092.
+  // Earlier note: SMS, email and phone usage on our
   // own numbers (about $125), the AI Employee plan ($97), and AI call review, assistant and hosting on ai.fundingtier.com (about $330, a budget
   // to calibrate from actual invoices). The $497 retail sub-account price is not charged to the company. Shield absorbs the reps' phone minutes.
-  otherFixedMonth: 1590,
+  otherFixedMonth: 4092,
 };
 
 /** Rep pay plan: marginal per-file rate by paid files in the month, per rep. */
@@ -87,8 +89,8 @@ export const SCENARIOS: Scenario[] = [
     enrollPerRepWeek: 4, clearRate: 0.5, mix: MIXES.underTen.w, mixLabel: MIXES.underTen.label,
   },
   {
-    key: 'cutoff', name: 'Break-Even Cutoff',
-    blurb: 'The line we cannot drop below. Shield\u2019s low estimate of volume, the smallest files, half the first payments clear.',
+    key: 'cutoff', name: 'Shield Low-Estimate Month',
+    blurb: 'Shield\u2019s low estimate of volume, the smallest files and half the first payments clear. This falls just short of break-even once the back office and bookkeeping are counted.',
     enrollPerRepWeek: 5.25, clearRate: 0.5, mix: MIXES.underTen.w, mixLabel: MIXES.underTen.label,
   },
   {

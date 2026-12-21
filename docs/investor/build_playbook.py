@@ -3,7 +3,13 @@ from pkg_common import *
 DE = json.load(open(HERE + '/deal-economics.json'))
 S1S, S1T, S2S = sc('S1', 'SAFE'), sc('S1', 'TARGET'), sc('S2', 'SAFE')
 cpd = SLIDE['cases']['SAFE']['costPerDeal']; c15 = CURVES['15000']
-seat1, seat2 = S1S['seatCost'], S2S['seatCost']; res = S1S['months'][5]['res']
+seat1, seat2 = S1S['seatCost'], S2S['seatCost']
+PD = json.load(open(HERE + '/plan-d.json'))
+def _pd(k): return next(r for r in PD['results'] if r['key'] == k)
+AVG, EXC, LOS, CUT, Z2, Z1, NON = [_pd(k) for k in ('average', 'exceptional', 'losing', 'cutoff', 'zero2', 'zero1', 'none')]
+PC = PD['costs']; FIXED = PC['steadyFixedWithBackOffice']; RES = 6 * FIXED; res = RES
+SHIELD_SEAT = PC['feeMonthly'] / 4 + PC['services'] / 4
+def used_up(r): return next((m['mo'] for m in r['months'] if m['bank'] < 0), None)
 doc = 'Operating Playbook · Exhibit D'; T = 10; P = []
 
 P.append(cover('Operating Playbook', 'Exhibit D — Internal. Who does what, every day, week and month; how the launch runs; how closers are tried, trained and paid; how marketing is tested; how money is counted and distributed; and the rules that trigger every hire, invest or hold decision.',
@@ -18,8 +24,8 @@ P.append(page('Playbook · 1', 'Roles — Operator, Investor, Lead, Closers',
   ('Operator — Nathan', 'Manager; closes daily', ['Closes files alongside the team', 'Trains and monitors up to 3 closers; hires within the roster plan', 'Transfer vendors, partner relationships, compliance', 'Owns the system; publishes the daily briefing, weekly recap, monthly review', 'Marketing within budget (+25% flex)'], 'var(--teal)'),
   ('Investor — Paul', 'Member; may operate by agreement', ['Full information rights: dashboards, bank view, model, P&amp;L by the 15th', 'Co-signer; one of two approvals above $10,000; one of two votes on both-member actions', 'Brings accounting (now) and HR (when US W-2 hires start)', 'May take an operating role — vendors, hiring, finance, partners — scoped in writing'], 'var(--navy)'),
   ('Team lead', 'Added at the 4th closer', ['US W-2, $22–$26 / hr + 0.1–0.25% override on team volume', 'Daily huddle, QC review within 24 hours, vendor disputes weekly', 'One lead per 5–6 closers', 'Frees the operator for enrollments and partners'], 'var(--purple)'),
-  ('Closers', 'Egypt BPO (Plan A) · BPO (B) · US W-2 (C) · Shield-supplied reps (D)', ['8-hour shifts inside the operating window', 'Qualify fast: income verification on every file', 'One program for 90 days (Shield), then all four', 'Offshore: $12 / hr + 3–6% KPI bonus · US: draw + commission (Exhibit C) · Plan D: $1,000 / rep / week to Shield, commission on paid files (estimate as of Dec 18, 2026; no signed terms yet)'], 'var(--blue)')]) + '</div>' +
- st('Hours Of Operation') + '<div class="cols c3">' + ul(['<b>To start: Monday–Friday 9:00 AM – 6:00 PM Pacific</b>', '<b>Saturday 10:00 AM – 3:00 PM Pacific</b>', '<b>Later: Monday–Friday 6:00 AM – 6:00 PM</b> once closers cover the early hours'], 'b sm') + ul(['Closers clock in only inside the window (system-enforced)', 'Transfers are bought to match staffed hours'], 'b sm') + ul(['Launch team in Egypt or another overseas country on the US day shift', 'Later remote hires chosen by US time zone to extend coverage', 'After-hours inbound → AI receptionist → next-shift callback'], 'b sm') + '</div>', doc, 2, T))
+  ('Closers', 'Shield-supplied reps (D, initial set-up) · Egypt BPO (A) · BPO (B) · US W-2 (C)', ['8-hour shifts inside the operating window', 'Qualify fast: income verification on every file', 'One program for 90 days (Shield), then all four', 'Offshore: $12 / hr + 3–6% KPI bonus · US: draw + commission (Exhibit C) · Plan D: $1,000 / rep / week to Shield, commission on paid files (estimate as of Dec 20, 2026; no signed terms yet)'], 'var(--blue)')]) + '</div>' +
+ st('Hours Of Operation') + '<div class="cols c3">' + ul(['<b>To start: Monday–Friday 9:00 AM – 6:00 PM Pacific</b>', '<b>Saturday 10:00 AM – 3:00 PM Pacific</b>', '<b>Later: Monday–Friday 6:00 AM – 6:00 PM</b> once closers cover the early hours'], 'b sm') + ul(['Closers clock in only inside the window (system-enforced)', 'Hours confirmed with Shield in writing'], 'b sm') + ul(['Plan D representatives work the hours Shield sets (to be confirmed in writing)', 'Later remote hires chosen by US time zone to extend coverage', 'After-hours inbound → AI receptionist → next-shift callback'], 'b sm') + '</div>', doc, 2, T))
 
 # 2 Rhythm
 P.append(page('Playbook · 2', 'The Operating Rhythm',
@@ -37,23 +43,24 @@ P.append(page('Playbook · 2', 'The Operating Rhythm',
 
 # 3 90-day launch
 P.append(page('Playbook · 3', 'The 90-Day Launch',
- 'Shield Services first for 90 days — at least 85% of files, 80% taken as buyouts and 20% perpetual: one program, one script, one partner, so three new closers learn it cold and the buyout lumps fund the launch. Transfers at $14 per call, 2-minute buffer, fill the seats from day one.',
+ 'Initial set-up (an estimate; no priced agreement has been received from Shield Services): four Shield-supplied representatives selling Consumer Shield programs, with Shield supplying the calls. One program, one script, one partner; buyouts are paid after the first client payment clears. Nothing here is a guarantee of volume or revenue.',
  '<div class="cols c3">' +
- '<div class="card" style="--c:var(--teal)"><h3>Week 0 — Close and set up</h3>' + ul(['Accounts opened: operating + high-yield reserve, both members as signers, dual control above $10,000', 'Investor access live: dashboards, model, bank view', 'CallBlade trial agreement: 3 closers, $12 / hr, 1–2 week paid trial', 'Transfer vendor order placed for staffed hours; 2-minute buffer, $14', 'Shield script, SOP and certification assigned to each closer'], 'ck') + '</div>' +
- '<div class="card" style="--c:var(--blue)"><h3>Weeks 1–2 — Trial</h3>' + ul(['Plan for a ramp: month 1 at 60% of full productivity, month 2 at 85% — adjustments, refinement and extra training are expected, not a failure', 'Day 1–2: certification on the Shield script, router and income verification', 'Day 3+: live calls; operator listens to every closer\'s first 10 calls', 'QC on 100% of enrollment calls; coaching daily', 'Pass: ≥ 1 deal per 8 hours by day 10 and QC score ≥ 80', 'Fail: replaced from the same source (CallBlade); Plan B / C only if 3 seats cannot be staffed'], 'ck') + '</div>' +
- '<div class="card" style="--c:var(--purple)"><h3>Weeks 3–13 — Run and measure</h3>' + ul(['Transfers tuned weekly to close rate; disputes filed Friday', '80% buyout / 20% perpetual on validation files (cash first; the perpetual fifth is the measured sample)', f'Month 2: first payouts; month {S1S["cashPos"]}: bank back above $100,000', 'Measured first-pay and month-2 data replace placeholders', f'Day 90: open the mix to all three programs; reserve target {M(res)} expected by month {S1S["reserveMet"]}'], 'ck') + '</div></div>' +
+ '<div class="card" style="--c:var(--teal)"><h3>Week 0 — Close and set up</h3>' + ul(['Accounts opened: operating + high-yield reserve, both members as signers, dual control above $10,000', 'Investor access live: dashboards, model, bank view', 'Shield Services terms agreed in writing first: weekly fee, payout schedule, phone minutes, replacement and exit terms', 'Shield script, SOP and certification assigned to each representative'], 'ck') + '</div>' +
+ '<div class="card" style="--c:var(--blue)"><h3>Weeks 1–2 — Trial</h3>' + ul(['Plan for a ramp: month 1 at 60% of full productivity, month 2 at 85% — adjustments, refinement and extra training are expected, not a failure', 'Day 1–2: certification on the Shield script, router and income verification', 'Day 3+: live calls; operator listens to every closer\'s first 10 calls', 'QC on 100% of enrollment calls; coaching daily', 'Pass: ≥ 1 deal per 8 hours by day 10 and QC score ≥ 80', 'Fail: Shield replaces the representative; Plan A / B / C only if Shield cannot supply or terms are not agreed'], 'ck') + '</div>' +
+ '<div class="card" style="--c:var(--purple)"><h3>Weeks 3–13 — Run and measure</h3>' + ul(['Close rate and first-payment rate reviewed weekly; disputes filed Friday', '80% buyout / 20% perpetual on validation files (cash first; the perpetual fifth is the measured sample)', 'Month 2 at the earliest: first payouts, if files enroll and first payments clear', 'Measured first-pay and month-2 data replace placeholders', f'Reserve target {M(res)} is built from profit and is met only if results reach the Average case (month {AVG["reserveMet"]}); it is not met in weaker cases'], 'ck') + '</div></div>' +
  '<div class="cols c2">' +
  '<div>' + st('Training Closers To Qualify Fast') + ul([
    '<b>Income verification is the payment-propensity test.</b> Employer, pay frequency, next pay date; payment set after the pay date',
    '<b>Higher stated debt loads</b> get a two-question check in the first 3 minutes: total unsecured balance and current monthly minimums — if the numbers do not hold together, disqualify kindly and move on',
    'Router shows the program and payout once debt, state and account types are entered; no quote before the router',
    'Required disclosures read in full; QC scores comprehension, not just completion'], 'b sm') + '</div>' +
- '<div>' + st('Launch Numbers To Expect — S1 Safe') +
+ '<div>' + st('Launch Numbers — Plan D Average Case (Estimate)') +
  table([('', ''), ('Month 1', 'n'), ('Month 2', 'n'), ('Month 3', 'n')], [
-  ['Deals', N(S1S['months'][0]['deals']), N(S1S['months'][1]['deals']), N(S1S['months'][2]['deals'])],
-  ['Revenue', M(S1S['months'][0]['rev']), M(S1S['months'][1]['rev']), M(S1S['months'][2]['rev'])],
-  ['Net', M(S1S['months'][0]['net']), M(S1S['months'][1]['net']), M(S1S['months'][2]['net'])],
-  ['Bank', M(S1S['months'][0]['bank']), M(S1S['months'][1]['bank']), M(S1S['months'][2]['bank'])],
+  ['Enrolled', N(AVG['months'][0]['enrolled']), N(AVG['months'][1]['enrolled']), N(AVG['months'][2]['enrolled'])],
+  ['Revenue', M(AVG['months'][0]['rev']), M(AVG['months'][1]['rev']), M(AVG['months'][2]['rev'])],
+  ['Net', M(AVG['months'][0]['net']), M(AVG['months'][1]['net']), M(AVG['months'][2]['net'])],
+  ['Bank', M(AVG['months'][0]['bank']), M(AVG['months'][1]['bank']), M(AVG['months'][2]['bank'])],
+  ['Bank if nothing enrolls', M(NON['months'][0]['bank']), M(NON['months'][1]['bank']), M(NON['months'][2]['bank'])],
  ], 'sm', ['1.2in', '1in', '1in', '1in']) + '</div></div>', doc, 4, T, where='Business Plan §13 · Growth Plan → Month by Month'))
 
 # 4 Floor, pay, bonus
@@ -143,9 +150,9 @@ P.append(page('Playbook · 8', 'Scaling Ladder And Risk Register',
  '<div class="cols c2">' +
  '<div>' + st('Scaling Ladder') +
  table([('Stage', ''), ('Team', ''), ('Volume', ''), ('Trigger to move up', '')], [
-  ['Launch', 'Owner + 3 Egypt closers', f'~{N(S1S["deals"])} deals / mo', f'Reserve {M(res)} met; seats ≥ 90% busy'],
-  ['2', '+ 1 closer + team lead', '~135', f'Bank ≥ {M(res + 3 * seat1)}; QC on time'],
-  ['3', '6 closers + lead; 2nd transfer vendor; mail at 25%', '~160', 'Two months at target cost per file'],
+  ['Launch', 'Four Shield-supplied representatives (estimate)', f'~{N(AVG["months"][5]["enrolled"])} enrolled / mo (Average case)', f'Reserve {M(res)} met; capacity fully used'],
+  ['2', '+ 1 representative + team lead', '—', f'Bank ≥ {M(res + 3 * SHIELD_SEAT)}; QC on time'],
+  ['3', '6 representatives + lead; mail at 25%', '—', 'Two months at target cost per file'],
   ['4', 'Two teams of 5–6, 2 leads; US closers where they out-earn offshore', '~300', 'Both-member decision; office only if it pays'],
   ['5', 'Back-end servicing evaluated', '—', 'Separate financing (Term Sheet)'],
  ], 'sm', ['0.6in', '2in', '0.9in', '1.6in']) +
