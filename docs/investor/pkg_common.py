@@ -19,7 +19,7 @@ logo_full = open(HERE + '/assets/logo-full.txt').read()  # official Funding Tier
 DATA = json.load(open(HERE + '/launch-scenarios.json'))
 CURVES = json.load(open(HERE + '/election-curves.json'))
 SC = DATA['scenarios']; SLIDE = DATA['slide']; ASSUME = DATA['assumptions']
-DATE = 'December 20, 2026'
+DATE = 'December 21, 2026'
 
 def sc(id_, case, buyout=None):
     return next(o for o in SC if o['id'] == id_ and o['caseKey'] == case and o.get('buyout') == buyout)
@@ -202,7 +202,7 @@ def cost_range(PC):
 def cost_table(PC):
     c = cost_range(PC)
     inc = (f"Every month: Shield fee {M(PC['feeMonthly'])}, credit pulls and documents {M(PC['services'])}, system, SMS, email, phone and AI at direct cost {M(PC['system'])}, "
-           f"errors and omissions insurance {M(PC['eo'])}, bookkeeping {M(PC['bookkeeping'])} (placeholder, not quoted). Added over time: the Array credit-data minimum ($0, then $500, $750, $1,000 a month) and the back office ({M(PC['backOffice'])} a month from month 7, or the month after the reserve is met). Rep commission is not included here: it is variable, $250 to $350 per paid file.")
+           f"errors and omissions insurance {M(PC['eo'])}, bookkeeping {M(PC['bookkeeping'])} (placeholder, not quoted). Added over time: the Array credit-data minimum ($0, then $500, $750, $1,000 a month) and the back office ({M(PC['backOffice'])} a month from month 7, or the month after the reserve is met). Rep commission is not included here: it is variable, $450 per paid file under Plan A.")
     t = table([('Range', ''), ('When', ''), ('Monthly fixed cost', 'n'), ('What is in it', '')], [
         ['<b>Month 1 only</b>', 'Closing month', (M(c['m1']), 'n r'), 'Low range plus a one-time $5,000 legal and set-up placeholder (not quoted)'],
         ['<b>Low</b>', 'Months 2 to 3', (M(c['low']), 'n'), 'Shield fee, credit pulls and documents, system, insurance, bookkeeping; no Array minimum yet'],
@@ -213,3 +213,8 @@ def cost_table(PC):
 
 def write(name, title, pages):
     open(OUT + name, 'w').write(head(title) + ''.join(pages) + '</body></html>')
+
+
+def draw_paid(net, draw):
+    """Manager draw paid in a month: only if net profit after the draw is at least $5,000 (Exhibit A test)."""
+    return draw if net - draw >= 5000 else 0

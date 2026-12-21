@@ -24,7 +24,7 @@ const I10 = PROGS.findIndex((pr) => pr.min === 10000);
 /** Costs that move with the number of Shield-deployed reps, and the one that does not. */
 export const COSTS = {
   feePerRepWeek: 1000,      // Shield fee per completed 40-hour week, calls and CRM included
-  billedWeeksPerYear: 52,   // weeks actually billed; holidays, outages and training weeks we negotiate credited come off this
+  billedWeeksPerYear: 48,   // Shield bills 4 weeks a month ($16,000 for 4 reps); a 5th week is not billed (Adam, Dec 21, verbal)
   servicesPerRepMonth: 375, // $1,500 a month for credit reports and documents at 4 reps
   // Steady-state month, Dec 20 2026: E&O $40, the Array minimum $1,000, the Funding Tier system at direct cost $552 (usage $125 + AI plan $97 + AI review and hosting $330),
   // bookkeeping and accounting $500 (placeholder, not quoted) and the back office $2,000 (Company expense from month 7, capped in Exhibit A) = $4,092.
@@ -34,12 +34,15 @@ export const COSTS = {
   otherFixedMonth: 4092,
 };
 
-/** Rep pay plan: marginal per-file rate by paid files in the month, per rep. */
+/** Rep pay plan: per paid file (first payment cleared). Flat $450 in every band: Adam's recommendation, Dec 21
+ *  (Shield has also paid $350). Bands are kept so the simulator can still test a tiered plan. */
 export const PAY_BANDS = [
-  { upTo: 20, rate: 250 },
-  { upTo: 35, rate: 300 },
-  { upTo: Infinity, rate: 350 },
+  { upTo: 20, rate: 450 },
+  { upTo: 35, rate: 450 },
+  { upTo: Infinity, rate: 450 },
 ];
+/** Share of first-paying files of $20,000+ that also make the second payment, which Shield requires to keep that buyout (Adam, Dec 21, verbal). */
+export const SECOND_PAY_20K = 0.85;
 
 export function repPayFor(paidPerRep: number, rates?: number[]): number {
   let pay = 0, prev = 0;
@@ -90,7 +93,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     key: 'cutoff', name: 'Shield Low-Estimate Month',
-    blurb: 'Shield\u2019s low estimate of volume, the smallest files and half the first payments clear. This falls just short of break-even once the back office and bookkeeping are counted.',
+    blurb: 'Shield\u2019s low estimate of volume, the smallest files and half the first payments clear. This loses money once rep commission, the back office and bookkeeping are counted.',
     enrollPerRepWeek: 5.25, clearRate: 0.5, mix: MIXES.underTen.w, mixLabel: MIXES.underTen.label,
   },
   {

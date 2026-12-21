@@ -5,7 +5,7 @@ S1S, S1T, S2S, S2T = sc('S1', 'SAFE'), sc('S1', 'TARGET'), sc('S2', 'SAFE'), sc(
 S1P, S2P = sc('S1', 'POSSIBLE'), sc('S2', 'POSSIBLE')
 R0S, R1S = sc('R0', 'SAFE'), sc('R1', 'SAFE')
 SH15, SH25 = DE['shield']['15000'], DE['shield']['25000']
-doc = 'Investment Proposal'; T = 18; P = []
+doc = 'Investment Proposal'; T = 19; P = []
 SHO = json.load(open(HERE + '/shield-option.json'))
 PD = json.load(open(HERE + '/plan-d.json'))
 def _pd(k): return next(r for r in PD['results'] if r['key'] == k)
@@ -122,19 +122,19 @@ P.append(page('Investment Proposal · 3', 'How Funding Tier Is Paid — Shield F
    ('Step 2 · Admin fee', '− $40 = $280', 'Shield\'s fee on each payment', 'var(--blue)'),
    ('Step 3 · Our share', '× 65% = $182', '100% on files of $20,000 or more', 'var(--amber)'),
    ('Step 4 · Six months', '× 6 = $1,092', 'Six months of our share, paid as one lump', 'var(--purple)'),
-   ('Step 5 · Cash in', '$1,092 per file', 'About a month after the first client payment', 'var(--green)')])) + '</div>' +
+   ('Step 5 · Cash in', '$1,092 per file', 'Modeled a month after the first client payment', 'var(--green)')])) + '</div>' +
  st('Shield Services Buyout By Debt Range', 'program term, price and what we receive in one payment') +
  table([('Debt enrolled', ''), ('Program term', 'n'), ('Client pays / mo', 'n'), ('Our share', 'n'), ('Buyout (× 6)', 'n'), ('If price drops $50', 'n'), ('Change', 'n'), ('36-month perpetual', 'n')],
   _rows, 'sm', ['1.5in', '1in', '1in', '0.7in', '0.9in', '1in', '0.8in', '1.1in']) +
  st('The Jump At $20,000 Of Debt', 'buyout per paid file, same six-month calculation') + _bars() +
- '<div class="callout"><b>Price flexibility.</b> The Company may lower the monthly payment on any deal by up to <b>$50</b> to help a client enroll. Each $50 given up lowers the buyout by <b>$195</b> on files under $20,000 ($50 × 65% × 6) and by <b>$300</b> on files of $20,000 and over ($50 × 100% × 6). It also lowers the perpetual stream.</div>' +
+ '<div class="callout"><b>Price flexibility.</b> The Company may lower the monthly payment on any deal by up to <b>$50</b> (on payments of $270 or more) to help a client enroll; on the $420 and $520 programs Shield indicates up to $100. Each $50 given up lowers the buyout by <b>$195</b> on files under $20,000 ($50 × 65% × 6) and by <b>$300</b> on files of $20,000 and over ($50 × 100% × 6). It also lowers the perpetual stream.</div>' +
  st('Why Buyouts First, And What We Do Not Control') + ul([
-   '<b>Cash in month 2.</b> A buyout is about 3.9 months of full payments (6 months of our 65% share) in one payment; on files under $20,000 the perpetual would take four payments to catch up.',
+   '<b>Cash in month 2 under $20,000; month 3 at $20,000 and over.</b> A buyout is about 3.9 months of full payments (6 months of our 65% share) in one payment; on files under $20,000 the perpetual would take four payments to catch up.',
    '<b>The trade-off.</b> A buyout gives up the long stream: on a $17,500 file, ' + M(SHO['programs'][4]['perp']) + ' over 36 months if the client never cancels, against ' + M(SHO['programs'][4]['buyout']) + ' now. The election is made file by file and reviewed after six months.',
-   '<b>Not in our control.</b> The first payment must clear or there is no buyout; files of $20,000 and over pay at 100% (a $25,000 file: $380 × 6 = $2,280); and Shield\'s terms for Plan A are unsigned.'], 'b sm') +
+   '<b>Not in our control.</b> The first payment must clear or there is no buyout. Files of $20,000 and over pay at 100% (a $25,000 file: $380 × 6 = $2,280) but require <b>two</b> client payments or the buyout is charged back; Shield estimates about 85% make the second. Shield\'s terms for Plan A are unsigned.'], 'b sm') +
  st('All Programs, In Enrollment Priority Order') +
  table([('Program', ''), ('Partner', ''), ('Payout to Funding Tier', ''), ('When it arrives', '')], [
-  ['<b>Debt Validation</b> (first)', 'Shield Services', 'Buyout or perpetual (above)', 'Buyout: month after first payment'],
+  ['<b>Debt Validation</b> (first)', 'Shield Services', 'Buyout or perpetual (above)', 'Buyout: after first payment (second at $20,000+)'],
   ['<b>Debt Settlement</b>', 'Level Debt', '8% of enrolled debt, once' + math('$15,000 × 8% = $1,200; clawed back if payment 2 missed'), 'Month 2, after first payment clears'],
   ['<b>Debt Resolution</b>', 'Elite Legal Practice', 'Payments 1–2 pass through less $4; from payment 3, 60% of (draft − $84) monthly', 'Monthly'],
   ['<b>Tax Resolution</b>', 'Milestone Tax Solutions', '50% of the $500 Phase 1 fee; 40–60% of the ~$5,000 Phase 2 fee', 'As each payment clears'],
@@ -145,12 +145,12 @@ P.append(page('Investment Proposal · 3', 'How Funding Tier Is Paid — Shield F
 P.append(page('Investment Proposal · 4', 'The Team: Plans A, B, C And D',
  'The initial set-up is Plan A: four representatives supplied by Shield Services, at an estimated $1,000 per representative per week. Plans B, C and D are the alternatives and the fallback if Shield\'s terms are not agreed in writing. Each plan has its own cost, its own hours and its own program option.',
  '<div class="card" style="--c:var(--navy);margin-bottom:6px"><h3>Plan A — Reps Supplied By Shield Services (Initial Set-Up)</h3><div class="sub">Four reps inside Shield, selling the Consumer Shield program · Shield supplies the calls · cost basis on page 17</div>' + ul([
-   '<b>Estimate as of December 20, 2026</b>, from verbal terms from Adam Robles (Shield Services); no final priced contract has been received',
-   '<b>$1,000 per rep per 40-hour week</b> ($17,333 a month for four). Shield hires, trains, manages and replaces the reps; no Company payroll or HR provider',
+   '<b>Estimate as of December 21, 2026</b>, from verbal terms from Adam Robles (Shield Services); no final priced contract has been received',
+   '<b>$1,000 per rep per 40-hour week, billed four weeks a month</b> ($16,000 a month for four). Shield hires, trains, manages and replaces the reps; no Company payroll or HR provider',
    '<b>Shield absorbs the reps\' phone minutes</b> (verbal). The Company pays credit pulls and documents ($1,500 a month) and its own system usage ($552 a month)',
    '<b>Program option:</b> Shield file buyouts for the first six months to recover cash quickly; perpetual stream later, chosen file by file',
-   'Commission only, paid on files whose first payment cleared; paperwork kept in separate agreements (Exhibit G)',
-   '<b>Hours:</b> Shield runs the schedule at its own facility (needs to be confirmed in writing; see below)'], 'b sm') + '</div>' +
+   '<b>$450 a paid file</b>, flat, paid only when the first payment clears (Shield\'s recommendation; it has also paid $350); paperwork kept in separate agreements (Exhibit G)',
+   '<b>Hours:</b> 9:00 AM – 5:00 PM Eastern, no Saturdays (stated by Shield December 21; not yet in writing)'], 'b sm') + '</div>' +
  '<div class="cols c2">' +
  '<div class="card" style="--c:var(--teal)"><h3>Plan B — Egypt Closers Via CallBlade</h3><div class="sub">Referred by Shield Services · experienced in Shield enrollments</div>' + ul([
    '<b>$12 / hour</b>, minimum 3 full-time closers (the vendor\'s floor)',
@@ -169,13 +169,13 @@ P.append(page('Investment Proposal · 4', 'The Team: Plans A, B, C And D',
    '<b>Program option:</b> validation first; a US closer suits larger-debt files; HR provider engaged only when this plan is used'], 'b sm') + '</div>' +
  '<div class="cols c2">' +
  '<div>' + st('Hours Of Operation') + ul([
-   '<b>Plan A (Shield facility):</b> Shield sets the schedule. Planning assumption: 9:00 AM – 5:00 PM Eastern (6:00 AM – 2:00 PM Pacific). Adam to confirm the exact weekly schedule in writing',
+   '<b>Plan A (Shield facility):</b> 9:00 AM – 5:00 PM Eastern (6:00 AM – 2:00 PM Pacific), no Saturdays. Stated by Shield on December 21; to be confirmed in writing',
    '<b>Plans B, C and D, West Coast sales unit:</b> Monday–Friday 9:00 AM – 6:00 PM Pacific; Saturday 9:00 AM – 3:00 PM Pacific',
    '<b>Later:</b> Monday–Friday 6:00 AM – 6:00 PM Pacific as the unit expands; Saturday stays 9:00 AM – 3:00 PM'], 'b sm') + '</div>' +
  '<div>' + st('When A Lead Or Manager Is Added') + ul([
    '<b>Not applicable under Plan A.</b> Shield supervises, trains and manages the reps at its own facility',
    '<b>Plans B, C and D only:</b> one operator can train and monitor up to 3 closers; at the 4th, hire a team lead (US W-2, $22–$26 / hour + 0.1–0.25% override)',
-   '<b>Question for Adam:</b> how many more reps can Shield seat, and how large a team could we scale to inside its facility?'], 'b sm') + '</div></div>', doc, 5, T,
+   '<b>Capacity (Shield, verbal):</b> 8 to 12 representatives can be seated, with another office possible. Shield advises 4 to 6 in year 1, then growth of 30 to 40% in each of years 2 and 3'], 'b sm') + '</div></div>', doc, 5, T,
  where='Business Plan §8–§9 · Playbook §3'))
 
 # 5 Marketing mix
@@ -185,7 +185,7 @@ P.append(page('Investment Proposal · 5', 'Inbound Lead Sources And Marketing So
  '<div class="cols c2">' +
  '<div class="card" style="--c:var(--navy)"><h3>1. Shield Services Calls (Plan A, First Source)</h3>' + ul([
    'Shield supplies the calls from its own marketing to the reps it deploys for us; the cost is inside the $1,000 per rep per week, with <b>no per-call fee</b>',
-   'We do not control volume or call mix: overflow arrives only when Shield\'s own agents are busy',
+   'We do not control volume or call mix. Shield describes these as new inbound consumer calls it has no representative free to answer, not previously worked leads',
    '<b>What we are asking Shield for:</b> a fair spread of debt sizes to our reps, and a weekly report of the debt-size mix by rep (see the questions for Adam)',
    'Estimate only; no priced agreement has been received'], 'b sm') + '</div>' +
  '<div class="card" style="--c:var(--teal)"><h3>2. Live Transfers — The Standard Election</h3>' + ul([
@@ -224,7 +224,7 @@ def prow(r, label):
             f"{r['steadyPaid']:.0f}", M(r['steadyRev']), M(r['steadyRep']), M(r['steadyFixed']), (M(r['steadyNet']), 'n g' if r['steadyNet'] > 0 else 'n r'),
             M(r['y1']), (M(r['months'][5]['bank']), 'n r' if r['months'][5]['bank'] < 0 else 'n'), M(r['m12bank']), (f'Month {u}' if u else 'Not in 24 months', 'n r' if u else 'n')]
 phdr = [('Case', ''), ('Enrolled / rep / wk', 'n'), ('First pay clears', 'n'), ('Paid files / mo', 'n'), ('Revenue / mo', 'n'), ('Rep commission', 'n'), ('Fixed costs', 'n'), ('Net / mo (steady)', 'n'), ('Year-1 net', 'n'), ('Company bank account, month 6', 'n'), ('Company bank account, month 12', 'n'), ('Capital used up', 'n')]
-BE_SMALL = FIXED / (CUT['payout'] - 250); BE_AVG = FIXED / (AVG['payout'] - 250)
+BE_SMALL = FIXED / (CUT['payout'] - 450); BE_AVG = FIXED / (AVG['payout'] - 450)
 P.append(page('Investment Proposal · 6', 'Plan A Scenarios And Downside Cases',
  'Initial set-up: four Shield-supplied representatives at an estimated $1,000 per representative per week. These are estimates, not forecasts. Shield\'s volume range is Shield\'s own estimate, not Funding Tier\'s measured result; no priced agreement has been received. Every case uses its own first-payment clear rate. Cash applies a one-month lag between enrollment and the buyout payment and a 60% / 85% / 100% ramp over the first three months. No case is a floor or a guarantee, and the capital can be lost in whole or in part.',
  st('Steady-State Month (Average Of Months 19–24) And First-Year Cash', 'starting bank $100,000 · before the Manager\'s draw, taxes and distributions') +
@@ -233,7 +233,7 @@ P.append(page('Investment Proposal · 6', 'Plan A Scenarios And Downside Cases',
  '<div class="cols c3">' +
  '<div>' + st('What Moves The Number') + ul([
    f'<b>Fixed cost comes first.</b> {M(cost_range(PC)["low"])} to {M(cost_range(PC)["high"])} a month (low to high, page 2) is owed from the first week whether or not any file enrolls; revenue arrives about a month after the first client payment clears.',
-   f'<b>Break-even needs volume.</b> About {BE_SMALL:.0f} paid files a month on the smallest files ({M(CUT["payout"])} each) or about {BE_AVG:.0f} on the average mix ({M(AVG["payout"])} each), after {M(250)} a file in representative commission.',
+   f'<b>Break-even needs volume.</b> About {BE_SMALL:.0f} paid files a month on the smallest files ({M(CUT["payout"])} each) or about {BE_AVG:.0f} on the average mix ({M(AVG["payout"])} each), after {M(450)} a file in representative commission.',
    '<b>First-payment clear rate is the largest swing.</b> It is Shield\'s program risk and ours: a client who does not make the first payment pays us nothing.'], 'b sm') + '</div>' +
  '<div>' + st('There Is No Floor On The Company Bank Account Balance') + ul([
    f'<b>With no enrollments the $100,000 is used up in month {used_up(NON)}.</b> With one month of zero enrollments the lowest Company bank account balance in year 1 is {M(low12(Z1)[0])}; with two, {M(low12(Z2)[0])}. A third or fourth month would take it lower still.',
@@ -306,7 +306,7 @@ P.append(page('Investment Proposal · 9', 'What The $100,000 Unlocks',
  '<div class="cols c2">' +
  '<div>' + st('Use Of Funds — First 6 Months, Plan A (Estimate)') +
  table([('Line', ''), ('Amount', 'n')], [
-  ['Shield-supplied representatives × 6 months' + math('$1,000 × 4 reps × 52 weeks ÷ 12 × 6'), M(PC['feeMonthly'] * 6)],
+  ['Shield-supplied representatives × 6 months' + math('$1,000 × 4 reps × 4 billed weeks × 6'), M(PC['feeMonthly'] * 6)],
   ['Credit pulls and documents × 6' + math('$375 × 4 reps × 6'), M(PC['services'] * 6)],
   ['Funding Tier system usage and AI at direct cost × 6' + math('$125 + $97 + $330 = $552 a month'), M(PC['system'] * 6)],
   ['E&O insurance × 6', M(PC['eo'] * 6)],
@@ -314,7 +314,7 @@ P.append(page('Investment Proposal · 9', 'What The $100,000 Unlocks',
   ['Bookkeeping and accounting × 6 (placeholder, not quoted)' + math('$500 × 6'), M(PC['bookkeeping'] * 6)],
   ['Legal and set-up (placeholder, not quoted)', M(PC['setupOnce'])],
  ], 'sm', ['6in', '1.4in'], tot=['Fixed cost committed in the first 6 months', (M(PC['feeMonthly'] * 6 + PC['services'] * 6 + PC['system'] * 6 + PC['eo'] * 6 + 1750 + PC['bookkeeping'] * 6 + PC['setupOnce']), 'n')]) +
- '<div class="callout" style="margin-top:6px"><b>This table assumes no revenue, and none is guaranteed.</b> ' + f'Representative commission ($250 to $350 a paid file) is owed only when files pay and is not in the table. In the Average case revenue in months 2–6 is {M(sum(m["rev"] for m in AVG["months"][1:6]))}; in the Losing Month case it is {M(sum(m["rev"] for m in LOS["months"][1:6]))}. If nothing enrolls the $100,000 is used up in month {used_up(NON)}.</div></div>' +
+ '<div class="callout" style="margin-top:6px"><b>This table assumes no revenue, and none is guaranteed.</b> ' + f'Representative commission ($450 a paid file) is owed only when files pay and is not in the table. In the Average case revenue in months 2–6 is {M(sum(m["rev"] for m in AVG["months"][1:6]))}; in the Losing Month case it is {M(sum(m["rev"] for m in LOS["months"][1:6]))}. If nothing enrolls the $100,000 is used up in month {used_up(NON)}.</div></div>' +
  '<div>' + st('One Payment, At Closing') +
  table([('', ''), ('$100,000, paid once at closing', '')], [
   ['<b>Timing</b>', 'One payment at closing; the full 30% interest is issued at closing'],
@@ -367,7 +367,7 @@ def wf_svg(items, H=300, top=40, bottom=70, W=900):
     for n_, (it, (a, b)) in enumerate(zip(items, spans)):
         x = gap + n_ * (bw + gap); yt, yb = y(b), y(a); h = max(2, yb - yt)
         out += f'<rect x="{x:.0f}" y="{yt:.0f}" width="{bw}" height="{h:.0f}" rx="4" fill="{it["c"]}"/>'
-        val = ('−' if it['k'] == 'down' else '') + M(it['v'] if it['k'] != 'sub' else b)
+        val = ('−' if it['k'] == 'down' and it['v'] else '') + M(it['v'] if it['k'] != 'sub' else b)
         out += f'<text x="{x + bw / 2:.0f}" y="{yt - 7:.0f}" text-anchor="middle" font-size="16" font-weight="700" fill="#14313a">{val}</text>'
         for li, line in enumerate(it['t'].split('|')):
             out += f'<text x="{x + bw / 2:.0f}" y="{H - bottom + 20 + li * 17}" text-anchor="middle" font-size="14" fill="#4a5d68">{line}</text>'
@@ -376,20 +376,21 @@ def wf_svg(items, H=300, top=40, bottom=70, W=900):
             out += f'<line x1="{x + bw:.0f}" y1="{yy:.0f}" x2="{x + bw + gap:.0f}" y2="{yy:.0f}" stroke="#9aa8b5" stroke-dasharray="4 3"/>'
     return out + '</svg>'
 _net = AVG['steadyNet']; _rev = AVG['steadyRev']; _rep = AVG['steadyRep']; _fx = AVG['steadyFixed']
-_tax = _net * 0.30; _paul1 = _net * 0.70 - 10000
-_bonus = max(0, (_net - 20000) * 0.10); _dist2 = _net * 0.70 - 12500 - _bonus
+_tax = _net * 0.30; _d1, _d2 = draw_paid(_net, 10000), draw_paid(_net, 12500)
+_paul1 = _net * 0.70 - _d1
+_bonus = max(0, (_net - 20000) * 0.10); _dist2 = _net * 0.70 - _d2 - _bonus
 W1 = [dict(k='start', v=_rev, c='#17a589', t='Buyouts|received'), dict(k='down', v=_rep, c='#d9534f', t='Rep|commission'), dict(k='down', v=_fx, c='#d9534f', t='Fixed|costs'),
       dict(k='sub', c='#14313a', t='Net|profit'), dict(k='down', v=_tax, c='#e0a030', t='Tax|distributions'),
-      dict(k='down', v=10000, c='#8a63c9', t='Manager|draw'), dict(k='sub', c='#2e8b57', t='To Paul:|capital back')]
-W2 = [dict(k='start', v=_net, c='#14313a', t='Net|profit'), dict(k='down', v=_tax, c='#e0a030', t='Tax|distributions'), dict(k='down', v=12500, c='#8a63c9', t='Manager|draw'),
+      dict(k='down', v=_d1, c='#8a63c9', t='Manager|draw'), dict(k='sub', c='#2e8b57', t='To Paul:|capital back')]
+W2 = [dict(k='start', v=_net, c='#14313a', t='Net|profit'), dict(k='down', v=_tax, c='#e0a030', t='Tax|distributions'), dict(k='down', v=_d2, c='#8a63c9', t='Manager|draw'),
       dict(k='down', v=_bonus, c='#8a63c9', t='Manager|bonus'), dict(k='sub', c='#2e8b57', t='Left to|split 70 / 30')]
 _pb = max(1, round(100000 / max(1, _paul1)))
 P.append(page('Investment Proposal · 10', 'Capital Returned — Where Every Dollar Goes',
  'One steady month in the Average case, an estimate and not a guarantee. Read left to right: money comes in, costs come out, then taxes and the Manager\'s draw, and what is left goes to Paul until his $100,000 is returned. All of it moves through the Company bank account.',
  st('Until Paul\'s $100,000 Is Returned', 'Average case, steady month, reserve already full') + wf_svg(W1) +
- '<div class="callout"><b>How to read it.</b> Buyouts are the money Shield pays us. We pay the reps and the fixed costs first. The reserve comes next; in this month it is already full, so the top-up is $0. Members then receive a tax distribution so each can pay their own taxes. The Manager draw is $10,000. Everything left, <b>' + M(_paul1) + ' a month</b>, goes to Paul as capital returned: about ' + str(_pb) + ' months of mature profit to reach $100,000.</div>' +
+ '<div class="callout"><b>How to read it.</b> Buyouts are the money Shield pays us. We pay the reps and the fixed costs first. The reserve comes next; in this month it is already full, so the top-up is $0. Members then receive a tax distribution so each can pay their own taxes. ' + ('The Manager draw is $10,000.' if _d1 else '<b>No Manager draw is paid in this month</b>: after a $10,000 draw the profit would be under the $5,000 test, so the draw is skipped and accrued.') + ' Everything left, <b>' + M(_paul1) + ' a month</b>, goes to Paul as capital returned: about ' + str(_pb) + ' months of mature profit to reach $100,000.</div>' +
  st('After Paul Is Paid Back', 'the 70 / 30 split begins') + wf_svg(W2, H=270) +
- '<div class="callout">After payback the Manager draw is $12,500, plus a 10% bonus on profit above $20,000 a month. What is left, <b>' + M(_dist2) + '</b> in this month, is split 70% to Nathan and 30% to Paul. Tax distributions go to both members in proportion to their shares.</div>' +
+ '<div class="callout">' + ('' if _d2 else '<b>At this profit level the $12,500 draw does not pass its test, so no draw is paid.</b> ') + 'After payback the Manager draw is $12,500 when the test passes, plus a 10% bonus on profit above $20,000 a month. What is left, <b>' + M(_dist2) + '</b> in this month, is split 70% to Nathan and 30% to Paul. Tax distributions go to both members in proportion to their shares.</div>' +
  st('Before The Reserve Is Full', 'the first months') + ul([
    f'<b>Reserve first.</b> The reserve target is {M(RES)}, six months of fixed overhead. The order of payment puts the reserve ahead of the draw and of any distribution to Paul, so in the early months profit builds the reserve first. Whether the draw is also paid while the reserve is still being built is a point both members confirm in the definitive documents.',
    '<b>The Manager draw is paid only when the month passes two tests:</b> net profit after the draw is at least $5,000, and the month-end Company bank account balance is higher than last month. Any draw skipped is accrued without interest.',
@@ -405,7 +406,7 @@ P.append(page('Investment Proposal · 11', 'Distribution Waterfall And Operator 
    ('Step 3', 'Tax distributions', 'Each member\'s share of taxable income × the CPA\'s assumed rate, quarterly', 'var(--amber)'),
    ('Step 4', 'Manager draw', '$10,000 / month, paid only when the month passes the draw test (net profit after the draw at least $5,000 and cash up); $12,500 after 3 straight profitable months', 'var(--purple)'),
    ('Step 5', 'Capital returned', 'After steps 1–4 (including the Manager\'s draw), 100% of member distributions to Paul until $100,000 is returned', 'var(--navy)'),
-   ('Step 6', 'Accrued draw', 'Any Manager draw skipped in loss months, without interest', 'var(--mut)'),
+   ('Step 6', 'Accrued draw', 'Any Manager draw skipped because its test was not met, without interest', 'var(--mut)'),
    ('Step 7', '70 / 30', 'Remaining profit 70% Nathan, 30% Paul; Manager bonus 10% of profit above $20k / mo, quarterly, after payback', 'var(--green)')])) + '</div>' +
  '<div class="cols c2">' +
  '<div>' + st('Worked Month A — Month 6, Average Case', 'reserve already met') +
@@ -413,20 +414,20 @@ P.append(page('Investment Proposal · 11', 'Distribution Waterfall And Operator 
   ['Net profit after every operating cost (step 1)', M(AVGO['months'][5]['net'])],
   ['Reserve top-up (step 2) — already at target', '$0'],
   ['Tax distributions (step 3), est. 30% of profit' + math(f'{M(AVGO["months"][5]["net"])} × 30% → 70 / 30 to members'), '-' + M(AVGO['months'][5]['net'] * 0.30)],
-  ['Manager draw (step 4)', '-$10,000'],
-  ['To Paul — capital returned (step 5), after the draw', (M(AVGO['months'][5]['net'] * 0.70 - 10000), 'n g')],
- ], 'sm', ['5.2in', '1.3in'], tot=['Paul\'s cumulative payback after this month', (M(sum(max(0, m['net'] * 0.7 - 10000) for m in AVGO['months'][AVGO['reserveMet']-1:6])), 'n')]) + '</div>' +
+  ['Manager draw (step 4)' + ('' if draw_paid(AVGO['months'][5]['net'], 10000) else ' — test not met, skipped'), ('-' if draw_paid(AVGO['months'][5]['net'], 10000) else '') + M(draw_paid(AVGO['months'][5]['net'], 10000))],
+  ['To Paul — capital returned (step 5), after the draw', (M(AVGO['months'][5]['net'] * 0.70 - draw_paid(AVGO['months'][5]['net'], 10000)), 'n g')],
+ ], 'sm', ['5.2in', '1.3in'], tot=['Paul\'s cumulative payback after this month', (M(sum(max(0, m['net'] * 0.7 - draw_paid(m['net'], 10000)) for m in AVGO['months'][AVGO['reserveMet']-1:6])), 'n')]) + '</div>' +
  '<div>' + st('Worked Month B — A Steady Month After Payback', 'steady month, Average case') +
  table([('Line', ''), ('Amount', 'n')], [
   ['Net profit after every operating cost', M(AVGO['net'])],
   ['Tax distributions, est. 30%', '-' + M(AVGO['net'] * 0.30)],
-  ['Manager draw', '-$12,500'],
-  ['Manager performance bonus' + math(f'({M(AVGO["net"])} − $20,000) × 10%'), '-' + M((AVGO['net'] - 20000) * 0.10)],
-  ['Distributable', M(AVGO['net'] * 0.70 - 12500 - (AVGO['net'] - 20000) * 0.10)],
-  ['→ Paul 30%', (M((AVGO['net'] * 0.70 - 12500 - (AVGO['net'] - 20000) * 0.10) * 0.30), 'n g')],
-  ['→ Nathan 70% (plus draw and bonus above)', (M((AVGO['net'] * 0.70 - 12500 - (AVGO['net'] - 20000) * 0.10) * 0.70), 'n g')],
+  ['Manager draw' + ('' if _d2 else ' — test not met, skipped'), ('-' if _d2 else '') + M(_d2)],
+  ['Manager performance bonus' + math('10% of profit above $20,000'), ('-' if _bonus else '') + M(_bonus)],
+  ['Distributable', M(_dist2)],
+  ['→ Paul 30%', (M(_dist2 * 0.30), 'n g')],
+  ['→ Nathan 70% (plus draw and bonus above)', (M(_dist2 * 0.70), 'n g')],
  ], 'sm', ['5.2in', '1.3in']) + '</div></div>' +
- ul([f'<b>Payback timing on this path:</b> Paul\'s $100,000 is returned in roughly {max(1, round(100000 / max(1, (AVGO["months"][11]["net"] * 0.7 - 10000))))} months of mature profit after the reserve is met — about month {AVGO["reserveMet"] + max(1, round(100000 / max(1, (AVGO["months"][11]["net"] * 0.7 - 10000))))} in the Average case, and only if that case holds. Tax rate is illustrative; the CPA sets it.'], 'b sm'), doc, 12, T, where='Term Sheet — Distributions, Manager Compensation'))
+ ul([f'<b>Payback timing on this path:</b> Paul\'s $100,000 is returned in roughly {max(1, round(100000 / max(1, (AVGO["months"][11]["net"] * 0.7 - draw_paid(AVGO["months"][11]["net"], 10000)))))} months of mature profit after the reserve is met — about month {AVGO["reserveMet"] + max(1, round(100000 / max(1, (AVGO["months"][11]["net"] * 0.7 - draw_paid(AVGO["months"][11]["net"], 10000)))))} in the Average case, and only if that case holds.' + ('' if _d1 else ' This assumes no Manager draw is paid, because the Average month does not pass the draw test.') + ' Tax rate is illustrative; the CPA sets it.'], 'b sm'), doc, 12, T, where='Term Sheet — Distributions, Manager Compensation'))
 
 # 12 Buyback, liquidity, minority, FMV clause
 val = 3.0 * AVGO['net'] * 12
@@ -441,11 +442,11 @@ P.append(page('Investment Proposal · 12', 'Buyback Options, Liquidity And The M
    '<b>Paul keeps at least 20%</b> for as long as he likes; the options are Nathan\'s right, never Paul\'s obligation to sell more.'], 'b sm') +
  st('Two Worked Scenarios') +
  table([('', ''), ('Scenario 1 — Average case holds', 'n'), ('Scenario 2 — Exceptional case holds', 'n')], [
-  ['Trailing-12-month net profit after Manager comp' + math('steady month × 12 − draw − bonus'), M(AVGO['net'] * 12 - 12500 * 12 - (AVGO['net'] - 20000) * 0.1 * 12), M(EXCO['net'] * 12 - 12500 * 12 - (EXCO['net'] - 20000) * 0.1 * 12)],
-  ['Company value at 3.0×', M(3 * (AVGO['net'] * 12 - 12500 * 12 - (AVGO['net'] - 20000) * 0.1 * 12)), M(3 * (EXCO['net'] * 12 - 12500 * 12 - (EXCO['net'] - 20000) * 0.1 * 12))],
-  ['Price of one 5% slice' + math('5% × value × 90%'), M(0.05 * 0.9 * 3 * (AVGO['net'] * 12 - 12500 * 12 - (AVGO['net'] - 20000) * 0.1 * 12)), M(0.05 * 0.9 * 3 * (EXCO['net'] * 12 - 12500 * 12 - (EXCO['net'] - 20000) * 0.1 * 12))],
-  ['Paul\'s distributions by year 5, after payback (30% share, illustrative)', M(0.3 * (AVGO['net'] * 0.7 - 12500 - (AVGO['net'] - 20000) * 0.1) * 12 * 4.5), M(0.3 * (EXCO['net'] * 0.7 - 12500 - (EXCO['net'] - 20000) * 0.1) * 12 * 4.5)],
- ], 'sm', ['3.3in', '1.6in', '1.6in']) + '</div>' +
+  ['Trailing-12-month net profit after Manager comp' + math('steady month × 12 − draw − bonus'), M(AVGO['net'] * 12 - draw_paid(AVGO['net'], 12500) * 12 - max(0, AVGO['net'] - 20000) * 0.1 * 12), M(EXCO['net'] * 12 - draw_paid(EXCO['net'], 12500) * 12 - max(0, EXCO['net'] - 20000) * 0.1 * 12)],
+  ['Company value at 3.0×', M(3 * (AVGO['net'] * 12 - draw_paid(AVGO['net'], 12500) * 12 - max(0, AVGO['net'] - 20000) * 0.1 * 12)), M(3 * (EXCO['net'] * 12 - draw_paid(EXCO['net'], 12500) * 12 - max(0, EXCO['net'] - 20000) * 0.1 * 12))],
+  ['Price of one 5% slice' + math('5% × value × 90%'), M(0.05 * 0.9 * 3 * (AVGO['net'] * 12 - draw_paid(AVGO['net'], 12500) * 12 - max(0, AVGO['net'] - 20000) * 0.1 * 12)), M(0.05 * 0.9 * 3 * (EXCO['net'] * 12 - draw_paid(EXCO['net'], 12500) * 12 - max(0, EXCO['net'] - 20000) * 0.1 * 12))],
+  ['Paul\'s distributions by year 5, after payback (30% share, illustrative)', M(0.3 * (AVGO['net'] * 0.7 - draw_paid(AVGO['net'], 12500) - max(0, AVGO['net'] - 20000) * 0.1) * 12 * 4.5), M(0.3 * (EXCO['net'] * 0.7 - draw_paid(EXCO['net'], 12500) - max(0, EXCO['net'] - 20000) * 0.1) * 12 * 4.5)],
+ ], 'sm', ['3.3in', '1.6in', '1.6in']) + ('' if draw_paid(AVGO['net'], 12500) else ul(['Scenario 1 can exceed Scenario 2 because no Manager draw passes its test in the Average case, which leaves more to distribute.'], 'b sm')) + '</div>' +
  '<div>' + st('Liquidity — What "Private" Means') + ul([
    'There is no market for LLC units; Paul\'s ways out are the buyback options, a sale of the company (tag-along: he sells on the same terms as Nathan), or a private sale after Nathan\'s right of first refusal.',
    'Distributions, not resale, are the return: after the Manager\'s draw, 100% of member distributions until his $100,000 is back, then 30% of profit for as long as he holds.',
@@ -554,9 +555,9 @@ P.append(page('Investment Proposal · 17', 'The $100,000 As Runway, And The Plan
    f'<b>Cost to the runway:</b> up to $30,000 over six months, in months the tests fail. It is not in any figure in this proposal; paid in full it shortens the no-enrollment runway by roughly {30000 / PC["steadyFixed"]:.1f} months.',
    '<b>Why offered:</b> it lets the Manager run the plan full-time without the draw depending on the slowest months.'], 'b sm') +
  st('Holding Company (If Chosen)') + ul(['The founder may hold his 70% through a holding company he wholly owns. Paul\'s rights, the waterfall and the both-member actions do not change.'], 'b sm') + '</div>' +
- '<div>' + st('Plan A Monthly Cost Basis (Estimate As Of December 20, 2026)') +
+ '<div>' + st('Plan A Monthly Cost Basis (Estimate As Of December 21, 2026)') +
  table([('Line', ''), ('Monthly', 'n')], [
-  ['Shield-supplied representatives' + math('$1,000 × 4 reps × 52 weeks ÷ 12'), M(PC['feeMonthly'])],
+  ['Shield-supplied representatives' + math('$1,000 × 4 reps × 4 billed weeks'), M(PC['feeMonthly'])],
   ['Credit pulls and documents' + math('$375 × 4 reps'), M(PC['services'])],
   ['Funding Tier system usage and AI at direct cost' + math('$125 + $97 + $330'), M(PC['system'])],
   ['E&O insurance', M(PC['eo'])],
@@ -565,14 +566,52 @@ P.append(page('Investment Proposal · 17', 'The $100,000 As Runway, And The Plan
   ['Back office (Paul pays to month 6 or the reserve, then Company expense, capped)', M(PC['backOffice'])],
  ], 'sm', ['5.2in', '1.3in'], tot=['Fixed cost a month at steady state', (M(FIXED), 'n')]) +
  ul([
-   '<b>Variable:</b> representative commission of $250, $300 and $350 a paid file by monthly tier, owed only when a first payment clears.',
+   '<b>Variable:</b> representative commission of $450 a paid file, flat, owed only when a first payment clears.',
    '<b>One-time:</b> legal and set-up, a $5,000 placeholder (not quoted).',
    '<b>Not included:</b> the Manager\'s draw, taxes, growth marketing, the optional draw above, state filings or licences not yet priced, and any change in Shield\'s weekly fee, payout schedule or remittance timing.',
-   '<b>Status:</b> verbal terms from Adam Robles (Shield Services); no final priced contract or agreement has been received, and Shield absorbing the representatives\' phone minutes is unconfirmed in writing.'], 'b sm') + '</div></div>', doc, 17, T))
+   '<b>Status:</b> verbal terms from Adam Robles (Shield Services); no final priced contract or agreement has been received, including Shield covering phones, dialer, CRM and call recording; none of it is in writing.'], 'b sm') + '</div></div>', doc, 17, T))
+
+# 18 What changed after the December 21 Shield call
+OLD = json.load(open('/home/claude/funding-tier-profit-engine/docs/investor/plan-d.prior.json'))
+def _old(k): return next(r for r in OLD['results'] if r['key'] == k)
+_oa, _ob = _old('average'), _old('losing')
+def _350(k): return next(r for r in PD['at350'] if r['key'] == k)['steadyNet']
+P.append(page('Investment Proposal · 18', 'Plan A Update After The December 21 Shield Call',
+ 'What Shield Services stated on December 21, 2026 and what it changes. These are verbal statements from Adam Robles; none is a signed term, and the figures remain estimates.',
+ '<div class="cols c2">' +
+ '<div>' + st('What Changed In The Figures', 'previous draft → this draft') +
+ table([('Item', ''), ('December 20', 'n'), ('December 21', 'n')], [
+  ['Shield fee a month, four representatives', M(OLD['costs']['feeMonthly']), M(PC['feeMonthly'])],
+  ['Representative commission a paid file', '$250 – $350', '$450'],
+  ['Fixed cost a month at steady state', M(OLD['costs']['steadyFixedWithBackOffice']), M(FIXED)],
+  ['Average month, net (steady)', M(_oa['steadyNet']), M(AVG['steadyNet'])],
+  ['Average case, year-1 net', M(_oa['y1']), M(AVG['y1'])],
+  ['Losing month, net (steady)', M(_ob['steadyNet']), M(LOS['steadyNet'])],
+  ['Shield low-estimate month, net (steady)', M(_old('cutoff')['steadyNet']), M(CUT['steadyNet'])],
+ ], 'sm', ['3.3in', '1.2in', '1.2in']) +
+ ul([f'<b>Representative pay is the main reason the figures fell.</b> At $350 a paid file instead of $450, the Average month would net {M(_350("average"))} and the Shield low-estimate month {M(_350("cutoff"))}.'], 'b sm') +
+ st('Terms Stated By Shield') + ul([
+   'Phones, dialer, CRM, call recording and AI call coaching are covered by Shield',
+   'Remittance weekly: stated as about the Friday of the week after the client pays. Its payout document says the 10th and 24th, so the model keeps a one-month lag until confirmed',
+   'If enrollments fall short of about 100 in a month for four representatives, Shield suggested reducing the next month\'s fee in proportion (not modeled)',
+   'Credit pulls about $2.70 each and about six per closed file, roughly $1,650 a month at the Average volume against $1,500 modeled',
+   'Funding Tier can see all of its reports and calls'], 'b sm') + '</div>' +
+ '<div>' + st('Client Care Before The First Payment') + ul([
+   'The representative calls each client within 24 hours and stays in contact two to three times before the first payment',
+   'Shield\'s customer advocate calls within 24 to 48 hours; the client remains Funding Tier\'s responsibility until the first payment'], 'b sm') +
+ st('Compliance Disclosure') + ul([
+   'Shield says its calls are consumer inbound with TrustedForm and Jornaya consent records',
+   'It reports three telephone consumer protection (TCPA) matters in the past two years, settled at its own cost. Allocation of this liability must be in the written agreement'], 'b sm') +
+ st('Possible Later Addition (In No Figure In This Proposal)') + ul([
+   'Shield offered after-hours calls (about 4:00 – 7:00 PM Pacific) to Funding Tier\'s own representatives at no call cost',
+   'Daytime calls beyond the four seats: about 75 to 80 a day at an estimated $2 to $3 a call'], 'b sm') +
+ st('Still To Confirm In Writing') + ul([
+   'Every term on this page, and the written staffing and payout agreements',
+   'Whether Shield\'s own representatives may contact a Funding Tier client who cancels'], 'b sm') + '</div></div>', doc, 18, T))
 
 # 17 Closing
-P.append(page('Investment Proposal · 18', 'Closing Process And Acknowledgement',
- 'Six steps from agreement to the first closer\'s first call. Counsel for each party reviews everything; the Term Sheet (Exhibit A) carries the binding confidentiality and expense terms.',
+P.append(page('Investment Proposal · 19', 'Closing Process And Acknowledgement',
+ 'Six steps from agreement to the first representative\'s first call. Counsel for each party reviews everything; the Term Sheet (Exhibit A) carries the binding confidentiality and expense terms.',
  '<div class="cols c2">' +
  '<div>' + st('Steps To Close') + ol([
    '<b>Agree the terms</b> in this proposal and Exhibit A; confirm the closing date.',
@@ -580,7 +619,7 @@ P.append(page('Investment Proposal · 18', 'Closing Process And Acknowledgement'
    '<b>Accountant\'s tax review</b>: partnership classification, EIN and state filings, assumed tax-distribution rate.',
    '<b>Open the accounts</b>: operating account and high-yield reserve account with both members as signers and dual control above $10,000.',
    '<b>Sign and fund</b> the full $100,000; investor access to dashboards, model and Company bank account view is live the same day.',
-   '<b>Launch</b>: CallBlade trial begins; transfers switched on; Shield-first for 90 days (80% buyouts); first daily briefing the next morning.']) + '</div>' +
+   '<b>Launch</b>: Shield representatives start (Plan A); file buyouts for the first six months; first daily briefing the next morning.']) + '</div>' +
  '<div>' + st('Open Items To Confirm With Paul') + ul([
    'Investing personally or through an entity he controls',
    '$100,000 paid once, at closing',

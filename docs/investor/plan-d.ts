@@ -4,7 +4,7 @@
  * Shield's volume range is Shield's own estimate and no priced agreement has been signed.
  * Each scenario uses ITS OWN first-payment clear rate (the earlier shield-option.json forced 60% on all of them).
  */
-import { SCENARIOS, COSTS, mixStats, repPayFor } from '../../components/shieldPayouts/model';
+import { SCENARIOS, COSTS, mixStats, repPayFor, SECOND_PAY_20K } from '../../components/shieldPayouts/model';
 
 const REPS = 4, CAPITAL = 100000, WEEKS = 52 / 12;
 const RAMP = [0.6, 0.85, 1];                       // months 1, 2, 3+ (volume as a share of the scenario rate)
@@ -31,16 +31,20 @@ const plans: Plan[] = [
   { key: 'exceptional', name: 'Exceptional Month', blurb: sc('exceptional').blurb, ...base('exceptional'), vol: ramp },
 ];
 
-function run(p: Plan, horizon = 24) {
-  const payout = mixStats(p.mix).payout;
+function run(p: Plan, horizon = 24, rates?: number[]) {
+  const ms = mixStats(p.mix);
+  const payout = ms.payout;
+  // Files of $20,000+ earn the buyout only after the SECOND payment: one month later, and about 85% make it.
+  const over = (w: number[]) => w.map((x, i) => (i >= 5 ? x : 0)), under = (w: number[]) => w.map((x, i) => (i < 5 ? x : 0));
+  const payHi = ms.above20 > 0 ? mixStats(over(p.mix)).payout : 0, payLo = ms.above20 < 1 ? mixStats(under(p.mix)).payout : 0;
   const paid: number[] = [], enr: number[] = [];
   for (let m = 1; m <= horizon; m++) { const e = REPS * p.per * WEEKS * p.vol(m); enr.push(e); paid.push(e * p.clear); }
   let bank = CAPITAL, low = CAPITAL, lowMo = 0, reserveMet: number | null = null, bo = 7;
   const months: any[] = [];
   for (let m = 1; m <= horizon; m++) {
     const lagPaid = m > 1 ? paid[m - 2] : 0;                  // files whose first payment cleared last month: buyout arrives now
-    const rev = lagPaid * payout;
-    const rep = REPS * repPayFor(lagPaid / REPS);
+    const rev = lagPaid * (1 - ms.above20) * payLo + (m > 2 ? paid[m - 3] : 0) * ms.above20 * SECOND_PAY_20K * payHi;
+    const rep = REPS * repPayFor(lagPaid / REPS, rates);
     const back = m >= bo ? BACKOFFICE : 0;
     const fixed = FEE + SERVICES + SYSTEM + EO + ARRAY(m) + BOOKKEEPING + back + (m === 1 ? SETUP_ONCE : 0);
     const net = rev - rep - fixed;
@@ -61,6 +65,8 @@ function run(p: Plan, horizon = 24) {
   };
 }
 const results = plans.map((p) => run(p));
+// Alternative: $350 a paid file (the lower figure Shield said it has paid) instead of $450.
+const at350 = plans.map((p) => run(p, 24, [350, 350, 350]));
 // Sensitivity (all else equal, Average profile): first-payment clear rate 50-70%, and average debt per file at a 55% clear rate.
 const avgS = sc('average');
 const sens = [0.5, 0.55, 0.6, 0.65, 0.7].map((c) => run({ key: 's' + c, name: Math.round(c * 100) + '%', blurb: '', per: avgS.enrollPerRepWeek, clear: c, mix: avgS.mix, vol: ramp }));
@@ -70,8 +76,9 @@ const debtCases = [[2, '$8,800 – $9,999'], [3, '$10,000 – $14,999'], [4, '$1
 
 const costs = { feeMonthly: FEE, services: SERVICES, system: SYSTEM, eo: EO, bookkeeping: BOOKKEEPING, setupOnce: SETUP_ONCE, backOffice: BACKOFFICE, arraySchedule: [0, 500, 750, 1000],
   steadyFixed: FEE + SERVICES + SYSTEM + EO + 1000 + BOOKKEEPING, steadyFixedWithBackOffice: FEE + SERVICES + SYSTEM + EO + 1000 + BOOKKEEPING + BACKOFFICE };
-require('fs').writeFileSync(__dirname + '/plan-d.json', JSON.stringify({ reps: REPS, capital: CAPITAL, ramp: RAMP, costs, results, sens, debtCases }));
+require('fs').writeFileSync(__dirname + '/plan-d.json', JSON.stringify({ reps: REPS, capital: CAPITAL, ramp: RAMP, costs, results, at350, sens, debtCases }));
 for (const r of results) console.log(r.name.padEnd(48), 'low', Math.round(r.low), 'mo', r.lowMo, 'y1', Math.round(r.y1), 'm12', Math.round(r.m12bank), 'steady', Math.round(r.steadyNet), 'resMet', r.reserveMet, 'payout/file', Math.round(r.payout), 'paid/mo', r.steadyPaid.toFixed(1));
 console.log(costs);
 for (const r of sens) console.log('sens', r.name, Math.round(r.steadyPaid), Math.round(r.steadyRev), Math.round(r.steadyNet), Math.round(r.y1), Math.round(r.months[5].bank), Math.round(r.m12bank), r.reserveMet);
 for (const r of debtCases) console.log('debt', r.label, Math.round(r.payout), Math.round(r.steadyNet), Math.round(r.y1), Math.round(r.m12bank));
+for (const r of at350) console.log('at350', r.name, Math.round(r.steadyNet), Math.round(r.y1), r.reserveMet);

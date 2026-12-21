@@ -37,10 +37,10 @@ const TABS: View[] = ['One-Time Buyout', 'Perpetual'];
 /** Rep commission per PAID file (first payment cleared). Commission only. */
 type CommissionTier = { from: number; label: string; amount: number };
 const DEFAULT_TIERS: CommissionTier[] = [
-  { from: 0, label: 'Under $10,000', amount: 225 },
-  { from: 10000, label: '$10,000 to $19,999', amount: 350 },
-  { from: 20000, label: '$20,000 to $29,999', amount: 425 },
-  { from: 30000, label: '$30,000 and up', amount: 500 },
+  { from: 0, label: 'Under $10,000', amount: 450 },
+  { from: 10000, label: '$10,000 to $19,999', amount: 450 },
+  { from: 20000, label: '$20,000 to $29,999', amount: 450 },
+  { from: 30000, label: '$30,000 and up', amount: 450 },
 ];
 
 function commissionFor(debt: number, tiers: CommissionTier[]): number {
@@ -370,7 +370,7 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
               </Row>
             )}
             <Callout>
-              Before fixed costs. The $4,000-a-week Shield fee ($17,333 a month), $1,500 a month for credit reports and documents, and the insurance and Array minimum lines come out of this. Fixed costs run about $19,900 a month, so divide that by “We keep per file” to get the paid files needed to break even.
+              Before fixed costs. The $4,000-a-week Shield fee ($16,000 a month), $1,500 a month for credit reports and documents, and the insurance and Array minimum lines come out of this. Fixed costs run about $18,600 a month, so divide that by “We keep per file” to get the paid files needed to break even.
             </Callout>
           </Panel>
 

@@ -174,7 +174,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
         <div className="sec">Fees and buyout rule</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
           <Field label="Shield fee per rep per completed 40-hour week ($)" name="fee" value={x.feePerRepWeek} hint={`That is ${$(x.feePerRepWeek / 40)} per rep hour`} />
-          <Field label="Weeks billed per year" name="wkb" value={x.weeksBilled} hint="52 less holidays, outages and training weeks credited" />
+          <Field label="Weeks billed per year" name="wkb" value={x.weeksBilled} hint="48 = four billed weeks a month" />
           <Field label="Credit reports and documents per rep per month ($)" name="svc" value={x.servicesPerRepMonth} />
           <Field label="Files with a client payment of $270 or more that are cut (%)" name="cut" value={x.cutPct} hint="Those programs may be adjusted down. 0 means none. Every file is assumed bought out" />
           <Field label="Amount each cut payment drops ($)" name="cuta" value={x.cutAmt} hint="Lowers the buyout. See the payment cut table below" />
