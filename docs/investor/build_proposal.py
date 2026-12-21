@@ -34,10 +34,10 @@ P.append(page('Investment Proposal · 1', 'Mission And Executive Summary',
  'Funding Tier LLC (the "Company") enrolls consumers in debt-relief programs offered by servicing partners and earns compensation as client payments clear. This proposal invites a $100,000 committed capital contribution for a 30% membership interest and is a non-binding expression of intent, except for the confidentiality, intellectual-property and expense provisions in Exhibit A.',
  st('Our Mission', 'aligned stakeholder interests') +
  '<div class="callout" style="font-size:9pt"><b>Stakeholder alignment.</b> Each enrolled file is structured to benefit the client (an affordable, clearly explained program), the closer (fair, timely compensation), the servicing partner (a qualified file that persists) and the members (recurring, partner-paid revenue). The objective is a scalable operation supported by disciplined marketing investment, adequate capital and a platform already in production.</div>' +
- kv([('The ask', '$100,000', '30% of Funding Tier LLC · one payment at closing (page 9)'),
-     ('Capital returned', 'Ahead of 70 / 30', 'after costs, reserve, tax and the Manager\'s draw, 100% of member distributions go to the Investor until $100,000 is returned'),
-     ('Estimated fixed cost a month', M(cost_range(PC)['low']) + ' – ' + M(cost_range(PC)['high']), 'low months 2–3, mid months 4–8, high month 9 on · table below · owed whether or not any file enrolls'),
-     ('If nothing enrolls', f'Capital used up in month {used_up(NON)}', 'no revenue is assumed or guaranteed; the $100,000 can be lost in whole or in part')]) +
+ kv([('The investment', '$100,000', 'For a 30% membership interest in Funding Tier LLC, paid in one payment at closing (page 9)'),
+     ('Return of capital', 'Paid first', 'After operating costs, the reserve, tax distributions and the Manager\'s draw, the Investor receives 100% of member distributions until $100,000 is returned; the 70 / 30 split begins afterward'),
+     ('Estimated monthly fixed cost', M(cost_range(PC)['low']) + ' – ' + M(cost_range(PC)['high']), 'Rises from low to high as the Company scales (see table below); payable whether or not any file enrolls'),
+     ('If no files enroll', f'Funds exhausted in month {used_up(NON)}', 'No revenue is assumed or guaranteed. The $100,000 may be lost in whole or in part')]) +
  st('What The Monthly Fixed Cost Includes, And When', 'estimate; low, mid and high') + cost_table(PC) +
  '<div class="cols c2">' +
  '<div>' + st('Investment Highlights') + ul([

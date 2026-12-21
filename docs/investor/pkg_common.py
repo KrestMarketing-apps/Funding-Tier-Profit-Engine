@@ -74,8 +74,8 @@ table.t tr.tot td.n{color:var(--teal2);font-size:9pt}
 table.t.sm{font-size:7.7pt}table.t.sm td,table.t.sm th{padding:3px 5px}
 table.t.xs{font-size:7pt}table.t.xs td,table.t.xs th{padding:2.2px 4px}
 table.t td.g{color:var(--green)}table.t td.r{color:var(--red)}
-.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.kv div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px}
+.kv>div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 12px}.kv>div>div{background:none;border:0;border-radius:0;padding:0}
 .kv .k{font-size:6.8pt;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
 .kv .v{font-family:"Inconsolata",monospace;font-weight:700;font-size:14pt;margin-top:1px;line-height:1.15}
 .kv .v.g{color:var(--green)}.kv .v.t{color:var(--teal)}.kv .d{font-size:7.4pt;color:var(--mut);margin-top:1px;line-height:1.3}
