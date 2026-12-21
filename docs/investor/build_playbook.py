@@ -21,7 +21,7 @@ P.append(page('Playbook · 1', 'Roles — Operator, Investor, Lead, Closers',
  'Everyone knows what is theirs. The operator runs the floor and the system; the investor is a full partner with a seat in operations whenever both agree; the lead arrives at the 4th closer.',
  '<div class="cols c4">' +
  ''.join(f'<div class="card" style="--c:{c}"><h3>{t}</h3><div class="sub">{s}</div>{ul(b, "b sm")}</div>' for t, s, b, c in [
-  ('Operator — Nathan', 'Manager; closes daily', ['Closes files alongside the team', 'Trains and monitors up to 3 closers; hires within the roster plan', 'Transfer vendors, partner relationships, compliance', 'Owns the system; publishes the daily briefing, weekly recap, monthly review', 'Marketing within budget (+25% flex)'], 'var(--teal)'),
+  ('Operator — Nathan', 'Manager; closes daily', ['Closes files alongside the team', 'Trains and monitors up to 3 closers; hires within the roster plan', 'Transfer vendors, partner relationships, compliance', 'Initial role includes CTO and CMO duties: owns the system; publishes the daily briefing, weekly recap, monthly review', 'Marketing within budget (+25% flex); methods and technology change as needed to hit KPIs'], 'var(--teal)'),
   ('Investor — Paul', 'Member; may operate by agreement', ['Full information rights: dashboards, bank view, model, P&amp;L by the 15th', 'Co-signer; one of two approvals above $10,000; one of two votes on both-member actions', 'Brings accounting (now) and HR (when US W-2 hires start)', 'May take an operating role — vendors, hiring, finance, partners — scoped in writing'], 'var(--navy)'),
   ('Team lead', 'Added at the 4th closer', ['US W-2, $22–$26 / hr + 0.1–0.25% override on team volume', 'Daily huddle, QC review within 24 hours, vendor disputes weekly', 'One lead per 5–6 closers', 'Frees the operator for enrollments and partners'], 'var(--purple)'),
   ('Closers', 'Shield-supplied reps (D, initial set-up) · Egypt BPO (A) · BPO (B) · US W-2 (C)', ['8-hour shifts inside the operating window', 'Qualify fast: income verification on every file', 'One program for 90 days (Shield), then all four', 'Offshore: $12 / hr + 3–6% KPI bonus · US: draw + commission (Exhibit C) · Plan D: $1,000 / rep / week to Shield, commission on paid files (estimate as of Dec 20, 2026; no signed terms yet)'], 'var(--blue)')]) + '</div>' +
@@ -81,7 +81,7 @@ P.append(page('Playbook · 4', 'The Sales Floor, File Quality And Closer Pay',
    'Computed by the pay engine with the monthly commission run; shown on My Deals &amp; Pay'], 'b sm') + '</div>' +
  '<div>' + st('US W-2 Closer Pay (Plan C)') + ul([
    'Draw at or above the state minimum wage for every hour (Business Plan §9); HR provider engaged at the first hire',
-   'Commission per file when it reaches its payout month and survives: settlement 0.75–1.25% of enrolled debt; validation $275–$400; resolution $275–$400',
+   'Commission per file when it reaches its payout month and survives: validation $275–$400; settlement 0.75–1.25% of enrolled debt; resolution $275–$400',
    'Daily-deal bonus $50 / deal at 3+ per day, $75 at 5+; ramp: first 3 months paid at deal-month 3',
    '30-day trial: ≥ 1 deal per 8 hours by day 15, first-pay within 5 points of the floor'], 'b sm') +
  st('Owner-Operator') + ul(['No commission, SPIFF or bonus on his own files; paid by draw and performance bonus under the distribution agreement'], 'b sm') + '</div></div>', doc, 5, T, where='Exhibit C · Business Plan §8'))
@@ -132,11 +132,11 @@ P.append(page('Playbook · 6', 'Money — Monthly Close, Waterfall And Decision 
 P.append(page('Playbook · 7', 'Compliance Operations — TCPA, DNC, Litigators And Data',
  'The checklist that runs before, during and after every campaign and call. Examples of each report are in the Funding Tier system under Admin → Compliance.',
  '<div class="cols c3">' +
- '<div class="card" style="--c:var(--red)"><h3>Before a list is touched</h3>' + ul(['Pre-scrubbed by the vendor, or scrubbed internally in app.krestmarketing.com', 'Blacklist Alliance litigator and serial-plaintiff scrub', 'National and state DNC, and the Company\'s universal DNC list', 'Consent basis documented per record (coreg source, form, date, IP)', 'Attorney-reviewed creative and scripts; firm-offer structure on prescreen mail'], 'ck') + '</div>' +
+ '<div class="card" style="--c:var(--red)"><h3>Before a list is touched</h3>' + ul(['Litigator, Blacklist Alliance and DNC scrubbing happen upstream, performed by our call-transfer vendors and strategic partners', 'Where we buy our own data for outbound dialing, SMS or voicemail, we scrub it (DNC, litigator, Blacklist Alliance) before any contact', 'The Company\'s own opt-out list honored in app.krestmarketing.com', 'Consent basis documented per record (coreg source, form, date, IP)', 'Attorney-reviewed creative and scripts; firm-offer structure on prescreen mail'], 'ck') + '</div>' +
  '<div class="card" style="--c:var(--amber)"><h3>On every call</h3>' + ul(['Transfer vendor consent record attached to the lead', 'Required disclosures read; no advance fee, no outcome promise', 'State exclusion enforced by the router before any quote', 'Opt-out honored immediately across every channel', 'Recording and transcript to call-QC'], 'ck') + '</div>' +
  '<div class="card" style="--c:var(--teal)"><h3>After</h3>' + ul(['Weekly dispute of coached or suspicious transfers', 'Complaint log: route to partner, track to close within 5 days', 'Monthly scrub refresh on any list still in use', 'Prospect financial data stays in the CRM and pay engine; no exports; vendor NDAs', 'E&amp;O policy current ($400–$500 / yr); incident log reviewed monthly'], 'ck') + '</div></div>' +
  '<div class="cols c2">' + '<div>' + st('Who Owns What') + table([('Control', ''), ('Owner', ''), ('Evidence', '')], [
-  ['List scrubbing and DNC', 'Operator (lead when added)', 'Scrub report per list, Admin → Compliance'],
+  ['List scrubbing and DNC', 'Transfer vendors (upstream); Operator for purchased data', 'Vendor attestation; scrub report per purchased list, Admin → Compliance'],
   ['Consent records', 'Transfer vendors; web forms', 'Attached to each contact'],
   ['Disclosures and QC', 'Closers; QC reviewer', 'QC scorecard per call'],
   ['Partner complaints', 'Operator', 'Complaint log'],

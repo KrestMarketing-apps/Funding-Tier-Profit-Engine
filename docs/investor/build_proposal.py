@@ -40,9 +40,9 @@ P.append(page('Investment Proposal · 1', 'Mission And Executive Summary',
      ('If nothing enrolls', f'Capital used up in month {used_up(NON)}', 'no revenue is assumed or guaranteed; the $100,000 can be lost in whole or in part')]) +
  '<div class="cols c2">' +
  '<div>' + st('Investment Highlights') + ul([
-   '<b>Operating infrastructure in production.</b> ai.fundingtier.com is the Company\'s proprietary platform for deal routing, scripting, training, recruiting, payout reconciliation and financial modeling, integrated with app.krestmarketing.com.',
-   '<b>Diversified program offering.</b> Settlement, validation, resolution and tax resolution, each on a partner schedule.',
-   '<b>Strategic partnership with Shield Services.</b> Shield Services (Consumer Shield) is the Company\'s principal servicing partner for debt validation and a strategic relationship in onboarding, training and operational structuring; it introduced the offshore staffing vendor. Expanded collaboration, including Shield-supplied representatives (Plan D, page 17), is under discussion; no definitive agreement exists and related figures are estimates.',
+   '<b>Operating infrastructure in production.</b> ai.fundingtier.com is a hybrid operational system for deal routing, scripting, training, recruiting, payout reconciliation and modeling, integrated with the marketing and automation platform on its Krest Marketing sub-account (app.krestmarketing.com). It can add scalable call-center technology as needed.',
+   '<b>Diversified program offering.</b> Validation first (the enrollment priority), then settlement, resolution and tax resolution, each on a partner schedule.',
+   '<b>Strategic partnership with Shield Services.</b> Shield Services (Consumer Shield) is the Company\'s principal servicing partner for debt validation and a strategic relationship in onboarding, training and operational structuring. Expanded collaboration, including Shield-supplied representatives (Plan D, page 17), is under discussion; no definitive agreement exists and related figures are estimates.',
    '<b>Credit-data capability.</b> A TransUnion credit-data gateway for mail prescreening is built. An Array integration (target February 1, 2027) is intended to lower credit-pull costs and support soft-pull qualification (page 16); Array minimums ($0 through February 2027, then $500, $750 and $1,000 a month) are budgeted as overhead.',
    '<b>Investor transparency.</b> The Investor sees the same dashboards and bank view.']) + '</div>' +
  '<div>' + st('Base-Case Operating Strategy') + '<div style="font-size:8.4pt;font-style:italic;margin:0 0 5px;line-height:1.35">The base case, not a fixed commitment: the Manager adjusts marketing, staffing and program mix against measured results (close rate, first-payment rate, cancellation, cost per paid file) to maximize profitability, within Exhibit A limits.</div>' + ol([
@@ -56,16 +56,16 @@ P.append(page('Investment Proposal · 1', 'Mission And Executive Summary',
 P.append(page('Investment Proposal · 2', 'What Is Already Built',
  'The investment funds people and calls, not software. Everything below exists and runs today; the investor receives live access to all of it at closing.',
  '<div class="cols c3">' +
- f'<div class="card" style="--c:var(--teal)"><h3>ai.fundingtier.com — the operating system</h3><div class="sub">Custom-built; the deal router is part of it</div>' + ul([
+ f'<div class="card" style="--c:var(--teal)"><h3>ai.fundingtier.com — hybrid operational system</h3><div class="sub">Custom-built; the deal router is part of it</div>' + ul([
    'Deal router: debt, state, account types and the client\'s priority pick the program and show the payout',
    'State-aware scripts and enrollment SOPs for every program',
    'Training library, hiring pipeline with AI résumé screening and the state hiring map',
    'My Deals &amp; Pay: every closer sees each file\'s expected pay date',
    'Operating Model: Growth Plan, Scale Planner, Election Planner (this document\'s numbers)'], 'b sm') + '</div>' +
- f'<div class="card" style="--c:var(--blue)"><h3>app.krestmarketing.com — the sub-account</h3><div class="sub">Marketing, communications, data to backends</div>' + ul([
+ f'<div class="card" style="--c:var(--blue)"><h3>app.krestmarketing.com — the sub-account</h3><div class="sub">Issued by Krest Marketing; marketing and communications</div>' + ul([
+   'Krest Marketing provides the automations, phone, SMS, email and communications technology',
    'Contacts, pipelines, workflows, call tracking and campaign attribution',
-   'Universal do-not-call management and litigator scrub integrated into every campaign',
-   'Dialer, SMS and ringless-voicemail campaigns on purchased data when we choose to run our own',
+   'Scrubbing is done upstream by transfer vendors; in-house only on data we buy',
    'Automations that push each prospect\'s general information to the backend partner, which then enrolls the client',
    'Recruiting pipeline for closers and BPOs'], 'b sm') + '</div>' +
  f'<div class="card" style="--c:var(--purple)"><h3>Data, QC and pay</h3><div class="sub">Built for cost control and clean files</div>' + ul([
@@ -77,11 +77,12 @@ P.append(page('Investment Proposal · 2', 'What Is Already Built',
  st('What The Stack Means For The Investment') +
  '<div class="cols c2">' + ul([
    '<b>No build risk.</b> The $100,000 is spent on closers and calls that produce files from month one.',
-   '<b>Lower cost per file.</b> Credit-parameter checks, DNC scrubbing and QC happen before money is spent on a bad call.',
+   '<b>Lower cost per file.</b> Credit-parameter checks and QC happen before money is spent on a bad call.',
    '<b>Nothing lives in a spreadsheet or in anyone\'s head.</b> Every number in this proposal is produced by the same engine the business runs on.']) +
  ul(['<b>Full visibility.</b> AI-powered dashboards tell both members what to continue, cut or improve — daily briefing, weekly recap, monthly KPI review.',
    '<b>Scales without re-platforming.</b> Adding closers, a second transfer vendor or a mail program is configuration, not development.',
-   '<b>Compliance by design.</b> Consent records, DNC, state exclusions and disclosures are enforced in the system, not remembered by reps.']) + '</div>', doc, 3, T,
+   '<b>Compliance by design.</b> Consent records, state exclusions and disclosures are enforced in the system; list scrubbing sits upstream with our vendors.',
+   '<b>Dynamic by design.</b> Marketing and communication technology and methods will change as needed to reach the KPIs and budget.']) + '</div>', doc, 3, T,
  where='Business Plan §2 · live demo on ai.fundingtier.com'))
 
 # 3 How we are paid
@@ -108,14 +109,15 @@ P.append(page('Investment Proposal · 3', 'How Funding Tier Is Paid — Shield F
  table([('Debt enrolled', ''), ('Client pays / mo', 'n'), ('Admin fee', 'n'), ('Our share', 'n'), ('Buyout (× 6)', 'n'), ('Left after $250 rep pay', 'n'), ('Perpetual over 36 months, if nobody cancels', 'n')],
   _rows, 'xs', ['1.6in', '1.1in', '0.8in', '0.8in', '1.1in', '1.4in', '2.3in']) +
  st('Why Buyouts First, And What We Do Not Control') + ul([
-   '<b>Cash in month 2.</b> A buyout is about 3.9 months of full payments (6 months of our 65% share) in one payment; on files under $20,000 the perpetual would take four payments to catch up. A later cancellation does not reduce a buyout already paid.',
+   '<b>Cash in month 2.</b> A buyout is about 3.9 months of full payments (6 months of our 65% share) in one payment; on files under $20,000 the perpetual would take four payments to catch up.',
    '<b>The trade-off.</b> A buyout gives up the long stream: on a $17,500 file, ' + M(SHO['programs'][4]['perp']) + ' over 36 months if the client never cancels, against ' + M(SHO['programs'][4]['buyout']) + ' now. The election is made file by file and reviewed after six months.',
    '<b>Not in our control.</b> The first payment must clear or there is no buyout; files of $20,000 and over pay at 100% (a $25,000 file: $380 × 6 = $2,280); and Shield\'s terms for Plan D are unsigned.'], 'b sm') +
- st('The Other Programs (Later In The Mix)') +
+ st('All Programs, In Enrollment Priority Order') +
  table([('Program', ''), ('Partner', ''), ('Payout to Funding Tier', ''), ('When it arrives', '')], [
-  ['<b>Debt Settlement</b>', 'Level Debt', '8% of enrolled debt, once' + math('$15,000 × 8% = $1,200; clawed back if payment 2 is missed'), 'Month 2, after the first client payment clears'],
-  ['<b>Debt Resolution</b>', 'Elite Legal Practice', 'Payments 1–2 pass through less $4; from payment 3, 60% of (draft − $84) monthly' + math(f'$15k file: {M(DE["elp"]["15000"]["m1"])} × 2, then {M(DE["elp"]["15000"]["m3"])} × 42 = {M(DE["elp"]["15000"]["full"])}'), 'Monthly'],
-  ['<b>Tax Resolution</b>', 'Milestone Tax Solutions', '50% of the $500 Phase 1 fee; 40–60% of the ~$5,000 Phase 2 fee by volume tier', 'As each client payment clears'],
+  ['<b>Debt Validation</b> (first)', 'Shield Services', 'Buyout or perpetual (above)', 'Buyout: month after first payment'],
+  ['<b>Debt Settlement</b>', 'Level Debt', '8% of enrolled debt, once' + math('$15,000 × 8% = $1,200; clawed back if payment 2 missed'), 'Month 2, after first payment clears'],
+  ['<b>Debt Resolution</b>', 'Elite Legal Practice', 'Payments 1–2 pass through less $4; from payment 3, 60% of (draft − $84) monthly', 'Monthly'],
+  ['<b>Tax Resolution</b>', 'Milestone Tax Solutions', '50% of the $500 Phase 1 fee; 40–60% of the ~$5,000 Phase 2 fee', 'As each payment clears'],
  ], 'xs', ['1.3in', '1.5in', '5.4in', '2.4in']), doc, 3, T,
  where='Business Plan §6–§7 for every program at $15k and $25k · Election Planner on ai.fundingtier.com'))
 
@@ -290,6 +292,7 @@ P.append(page('Investment Proposal · 10', 'Roles, Governance And Controls — I
  'The investor wants the ability to help operate, and that help may be essential. Neither member is restricted from the business: operating decisions are the Manager\'s day to day, the big ones need both, and the investor can take on operating duties whenever both agree.',
  '<div class="cols c2">' +
  '<div class="card" style="--c:var(--teal)"><h3>Role Of The Operator (Nathan Pottish, Manager)</h3>' + ul([
+   'Initial role includes CTO and CMO responsibilities',
    'Runs sales daily: closes files, trains and monitors closers, manages the transfer vendors and partner relationships',
    'Owns the system (ai.fundingtier.com, app.krestmarketing.com), compliance, hiring within the approved roster, and marketing within budget (+25% flex)',
    'Produces the daily briefing, weekly recap and monthly KPI review from the dashboards',
@@ -378,9 +381,9 @@ P.append(page('Investment Proposal · 13', 'Risk Factors And How Each Is Mitigat
  '<div class="cols c2">' +
  ''.join(f'<div class="card" style="--c:{c}"><h3>{t}</h3><div class="sub">{s}</div>{ul(m, "ck")}</div>' for t, s, m, c in [
   ('TCPA, do-not-call and litigators', 'The largest single legal exposure in outbound marketing', [
-    'Pre-scrubbed lists only — from the vendor or scrubbed internally before any dial, text or voicemail',
-    'Blacklist Alliance litigator and serial-plaintiff scrub on every list',
-    'Universal DNC management integrated in app.krestmarketing.com; opt-outs honored across every channel in real time',
+    'Litigator scrubbing, Blacklist Alliance and DNC management happen upstream, performed by our call-transfer vendors and strategic partners',
+    'Where we buy our own data for outbound dialing, SMS or voicemail, we scrub it (DNC, litigator, Blacklist Alliance) before any contact',
+    'Opt-outs honored across every channel in real time in app.krestmarketing.com',
     'Transfer vendors hold written consent records; coached or suspicious transfers disputed weekly',
     'Prior express written consent captured on every web form and mail response'], 'var(--red)'),
   ('Client attrition and chargebacks', 'Files that stop paying stop paying us', [
