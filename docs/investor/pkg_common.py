@@ -117,6 +117,15 @@ table.t td.g{color:var(--green)}table.t td.r{color:var(--red)}
 .swot .q{border-radius:9px;padding:8px 11px;border:1px solid var(--line);border-top:4px solid var(--c)}
 .swot .q h3{font-size:9.4pt;color:var(--c)}
 .mini{font-size:7.3pt;color:var(--mut);line-height:1.35}
+
+/* Dec 20 readability pass: larger text (bad eyes), more pages */
+.pad{zoom:1.32;padding:0.14in 0.38in 0.36in}
+.band{padding:0.2in 0.5in 0.18in}
+.band .eyebrow{font-size:9.5pt}
+.band h1{font-size:21pt}
+.band p{font-size:10.5pt;max-width:9.8in;line-height:1.35}
+.band .where{font-size:9pt;white-space:normal;max-width:2.3in}.band .where b{font-size:10pt}
+.foot{font-size:9pt}
 .hl{background:#fff7d6;border-radius:3px;padding:0 3px}
 </style>'''
 
@@ -184,6 +193,23 @@ def table(headers, rows, cls='', widths=None, tot=None):
             else: tds += f'<td class="{headers[i][1] if i < len(headers) else ""}">{c}</td>'
         body += f'<tr class="tot">{tds}</tr>'
     return f'<table class="t {cls}">{cg}<thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>'
+
+def cost_range(PC):
+    base = PC['feeMonthly'] + PC['services'] + PC['system'] + PC['eo'] + PC['bookkeeping']
+    bo = PC['backOffice']
+    return dict(base=base, low=base, mid_lo=base + 500, mid_hi=base + 750 + bo, high=base + 1000 + bo, m1=base + PC['setupOnce'])
+
+def cost_table(PC):
+    c = cost_range(PC)
+    inc = (f"Every month: Shield fee {M(PC['feeMonthly'])}, credit pulls and documents {M(PC['services'])}, system, SMS, email, phone and AI at direct cost {M(PC['system'])}, "
+           f"errors and omissions insurance {M(PC['eo'])}, bookkeeping {M(PC['bookkeeping'])} (placeholder, not quoted). Added over time: the Array credit-data minimum ($0, then $500, $750, $1,000 a month) and the back office ({M(PC['backOffice'])} a month from month 7, or the month after the reserve is met). Rep commission is not included here: it is variable, $250 to $350 per paid file.")
+    t = table([('Range', ''), ('When', ''), ('Monthly fixed cost', 'n'), ('What is in it', '')], [
+        ['<b>Month 1 only</b>', 'Closing month', (M(c['m1']), 'n r'), 'Low range plus a one-time $5,000 legal and set-up placeholder (not quoted)'],
+        ['<b>Low</b>', 'Months 2 to 3', (M(c['low']), 'n'), 'Shield fee, credit pulls and documents, system, insurance, bookkeeping; no Array minimum yet'],
+        ['<b>Mid</b>', 'Months 4 to 8', (M(c['mid_lo']) + ' – ' + M(c['mid_hi']), 'n'), 'Array minimum starts ($500, then $750); back office added from month 7'],
+        ['<b>High</b>', 'Month 9 onward', (M(c['high']), 'n r'), 'Array minimum $1,000 and back office $2,000 both in place'],
+    ], 'sm', ['1.1in', '1.3in', '1.6in', '4.6in'])
+    return t + f'<div class="callout" style="font-size:8.4pt"><b>What is included.</b> {inc}</div>'
 
 def write(name, title, pages):
     open(OUT + name, 'w').write(head(title) + ''.join(pages) + '</body></html>')

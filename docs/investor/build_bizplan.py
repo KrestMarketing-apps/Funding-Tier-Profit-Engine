@@ -24,10 +24,10 @@ P.append(cover('Business Plan', 'Exhibit B — How Funding Tier works, what the 
 P.append(page('Business Plan · 1', 'Executive Summary And Mission',
  'Funding Tier LLC is a consumer debt-relief enrollment company. It identifies and qualifies prospective clients, enrolls them in a suitable program and is compensated by the servicing partner as client payments clear. Shield Services (Consumer Shield) is its principal servicing partner and a strategic relationship. Figures in this plan are base-case projections, not commitments; marketing, staffing and program mix are adjusted against measured results to maximize profitability.',
  '<div class="callout" style="font-size:9pt"><b>Mission — aligned stakeholder interests.</b> The client receives an affordable, clearly explained program; the closer is compensated fairly and on time; the servicing partner receives a qualified file that persists; and the members build a scalable company supported by disciplined marketing, adequate capital and a platform already in production.</div>' +
- kv([('Estimated fixed cost a month', M(FIXED), 'four Shield-supplied reps, systems, insurance, bookkeeping, back office'), ('Average case, steady month', M(AVG['steadyNet']), f'net after every cost; Shield\'s mid-range volume, 55% first pay · an estimate, not a forecast'), ('Low-estimate case, steady month', M(CUT['steadyNet']), 'Shield\'s low volume, smallest files, 50% first pay · below break-even'), ('If nothing enrolls', f'Capital used up in month {used_up(NON)}', 'no revenue is assumed or guaranteed; capital can be lost in whole or in part')]) +
+ kv([('Estimated fixed cost a month', M(cost_range(PC)['low']) + ' – ' + M(cost_range(PC)['high']), 'low months 2–3, mid months 4–8, high month 9 on; table on page 2 of the Proposal'), ('Average case, steady month', M(AVG['steadyNet']), f'net after every cost; Shield\'s mid-range volume, 55% first pay · an estimate, not a forecast'), ('Low-estimate case, steady month', M(CUT['steadyNet']), 'Shield\'s low volume, smallest files, 50% first pay · below break-even'), ('If nothing enrolls', f'Capital used up in month {used_up(NON)}', 'no revenue is assumed or guaranteed; capital can be lost in whole or in part')]) +
  '<div class="cols c3">' +
  '<div>' + st('Business Model') + ul(['Four programs from one call: validation first, then settlement, resolution, tax', 'Partner-paid; Funding Tier never holds client funds', 'Revenue arrives 1–2 months after enrollment and compounds as monthly cohorts stack', 'Low fixed cost: virtual team, offshore closers, proprietary software'], 'b sm') + '</div>' +
- '<div>' + st('Base-Case Launch Plan (Estimate)') + ul(['Four representatives supplied by Shield Services at an estimated $1,000 per representative per week; Shield supplies the calls (no priced agreement received)', 'Enrollments in Shield Services programs, compensated as file buyouts; revenue arrives about a month after the first client payment clears', 'Plans A, B and C (Egypt, another BPO, a US closer) are the fallback if terms are not agreed', 'Mail and social added only after the reserve target is met, capped at 50% of volume'], 'b sm') + '</div>' +
+ '<div>' + st('Base-Case Launch Plan (Estimate)') + ul(['Four representatives supplied by Shield Services at an estimated $1,000 per representative per week; Shield supplies the calls (no priced agreement received)', 'Enrollments in Shield Services programs, compensated as file buyouts; revenue arrives about a month after the first client payment clears', 'Plans B, C and D (Egypt, another BPO, a US closer) are the fallback if terms are not agreed', 'Mail and social added only after the reserve target is met, capped at 50% of volume'], 'b sm') + '</div>' +
  '<div>' + st('What Decides The Outcome') + ul(['<b>Enrollments per representative per week</b> (Shield\'s estimate: 5.25 to 6.25)', '<b>First-payment clear rate</b> (50% to 65% across the cases)', '<b>Size of the files</b> (payout per file: $702 on small files, $1,092 average)', 'Measured weekly; the model is re-run with actuals and the plan adjusted'], 'b sm') + '</div></div>' +
  st('Contents') + '<ul class="toc">' + ''.join(f'<li><span>{t}</span><span>{n}</span></li>' for t, n in [
    ('1 Executive Summary And Mission', 2), ('2 The Company And Its System', 3), ('3 Programs, Partners And Payouts', 4), ('4 Market Assessment', 5), ('5 SWOT', 6), ('6 Customers And Compliance', 7), ('7 Operations', 8),
@@ -101,7 +101,7 @@ P.append(page('Business Plan · 4', 'Market Assessment — Growth And Profitabil
  '<div>' + st('What Drives And Restrains The Category') + ul([
    '<b>Drivers (Mordor):</b> rising unsecured debt and card delinquencies (+1.8% CAGR), digital settlement platforms (+1.3%), non-bankruptcy resolution (+1.0%), household and small-business distress (+0.8%)',
    '<b>Restraints:</b> strict regulation of providers and fees (−1.1%), credit-score impact (−0.9%), consumer distrust (−0.8%), creditor acceptance uncertainty (−0.5%)',
-   '<b>North America</b> is 61% of the market; the leaders — Freedom Debt Relief, National Debt Relief, Beyond Finance, Americor, ClearOne — all run large remote sales floors, which is where Plan C talent comes from'], 'b sm') +
+   '<b>North America</b> is 61% of the market; the leaders — Freedom Debt Relief, National Debt Relief, Beyond Finance, Americor, ClearOne — all run large remote sales floors, which is where Plan D talent comes from'], 'b sm') +
  st('Why A Front End Is The Profitable Seat') + ul([
    'No client funds, no servicing staff, no program licences — the partner carries those',
    'Margin is set by two numbers Funding Tier controls: cost per enrolled file and retention',
@@ -153,14 +153,14 @@ P.append(page('Business Plan · 7', 'Operations',
  'A call becomes a paid file through five steps, each with a system behind it and a number attached. Nothing depends on memory or a spreadsheet.',
  '<div class="cols c3">' +
  '<div>' + st('Hours Of Operation') + ul([
-   '<b>Shield Services unit (Plan D): 9:00 AM – 5:00 PM Eastern (6:00 AM – 2:00 PM Pacific)</b>, to be confirmed in writing', '<b>West Coast sales unit, to start: Mon–Fri 9:00 AM – 6:00 PM Pacific; Saturday 9:00 AM – 3:00 PM Pacific</b>', '<b>Later: Mon–Fri 6:00 AM – 6:00 PM Pacific</b> as the unit expands', 'The clock-in window is enforced in the system; closers work 8-hour shifts inside it', 'Transfers are bought to match staffed hours; inbound outside hours goes to the AI receptionist and is called back next shift', 'Launch team in Egypt or another overseas country on the US day shift; later remote hiring optimized by US time zone'], 'b sm') +
+   '<b>Shield Services unit (Plan A): 9:00 AM – 5:00 PM Eastern (6:00 AM – 2:00 PM Pacific)</b>, to be confirmed in writing', '<b>West Coast sales unit, to start: Mon–Fri 9:00 AM – 6:00 PM Pacific; Saturday 9:00 AM – 3:00 PM Pacific</b>', '<b>Later: Mon–Fri 6:00 AM – 6:00 PM Pacific</b> as the unit expands', 'The clock-in window is enforced in the system; closers work 8-hour shifts inside it', 'Transfers are bought to match staffed hours; inbound outside hours goes to the AI receptionist and is called back next shift', 'Launch team in Egypt or another overseas country on the US day shift; later remote hiring optimized by US time zone'], 'b sm') +
  st('The Sales Floor') + ul(['65-minute average handle time; 1.25 deals per 8 closer hours as the planning floor', 'Occupancy target 90–100% with zero unanswered inbound', 'One script and SOP per program, state-aware; AI Genie post-enrollment quality call on validation', 'Buffer mix tuned monthly to close rate; disputes filed weekly'], 'b sm') + '</div>' +
  '<div>' + st('Daily · Weekly · Monthly Rhythm') +
  table([('When', ''), ('What', '')], [
-  ['<b>Daily briefing</b>', 'Calls received, qualified, enrolled; first-pay clears; QC flags; bank and A/R — posted from the dashboard by 8 AM'],
+  ['<b>Daily briefing</b>', 'Calls received, qualified, enrolled; first-pay clears; QC flags; Company bank account and A/R — posted from the dashboard by 8 AM'],
   ['<b>Daily huddle</b>', '15 minutes with closers: yesterday\'s files, today\'s focus, one coaching point'],
   ['<b>Weekly recap</b>', 'Per-closer KPIs (close, first-pay, QC score, hours), vendor quality by buffer, cost per enrolled file by source, disputes filed'],
-  ['<b>Monthly close</b>', 'Days 1–5 reconcile remittances; 5–8 commission run and offshore bonus; 8–10 member approval; 10–15 CPA posts P&amp;L, bank vs reserve; day 15 KPI review and the hire / invest / hold decision, minuted'],
+  ['<b>Monthly close</b>', 'Days 1–5 reconcile remittances; 5–8 commission run and offshore bonus; 8–10 member approval; 10–15 CPA posts P&amp;L, Company bank account vs reserve; day 15 KPI review and the hire / invest / hold decision, minuted'],
   ['<b>AI dashboard</b>', 'Reports what to continue, cut or improve across sources, closers and programs; both members see the same screen'],
  ], 'sm', ['1.1in', '2.9in']) + '</div>' +
  '<div>' + st('Systems') +
@@ -177,16 +177,16 @@ P.append(page('Business Plan · 7', 'Operations',
 # 8 Organization & compensation
 P.append(page('Business Plan · 8', 'Organization And Compensation',
  'Who is on the team, how each is sourced, what each costs and what each earns. Only US-based W-2 closers earn commission; the owner-operator is paid through the distribution agreement; offshore closers earn an hourly rate plus a KPI bonus.',
+ '<div class="card" style="--c:var(--navy);margin-bottom:6px"><h3>Plan A — Reps supplied by Shield Services</h3><div class="sub">Four reps inside Shield, selling the Consumer Shield program; Shield supplies the calls</div>' + ul(['<b>Estimate as of December 20, 2026</b>; no final priced contract received from Shield Services', '$1,000 per rep per 40-hour week ($17,333 / mo for four); Shield hires, trains, manages and replaces them', 'Shield absorbs phone minutes (verbal); the Company pays credit pulls and documents ($1,500 / mo) and its own system and AI usage ($552 / mo)', 'Commission on paid files only; separate staffing and payout agreements', 'The initial set-up behind every projection; without written terms the Company moves to Plan B, C or D'], 'b sm') + '</div>' +
  '<div class="cols c3">' +
- f'<div class="card" style="--c:var(--teal)"><h3>Plan A — Egypt closers (CallBlade)</h3><div class="sub">Referred by Shield Services; experienced in Shield enrollments</div>' + ul([f'$12 / hour · 3 full-time minimum · seat {M(seat1)} / mo all-in' + math('$12 × 40 × 4.333 = $2,080 + 4.5% KPI bonus'), '1–2 week paid trial; replace underperformers from the same source', 'No commission; files they close keep 100% of the payout', 'Bonus 3–6% of monthly hourly pay on KPIs (first-pay rate, hours, QC score)'], 'b sm') + '</div>' +
- f'<div class="card" style="--c:var(--blue)"><h3>Plan B — another BPO country</h3><div class="sub">If Plan A fails its trial or cannot staff 3 seats</div>' + ul(['Philippines, Latin America or South Africa at $6–$10 / hour with phone-sales and debt experience', 'Same trial, KPIs and bonus; same scripts and router', 'Risk: accent and program knowledge — mitigated by Shield-only first 90 days and QC'], 'b sm') + '</div>' +
- f'<div class="card" style="--c:var(--purple)"><h3>Plan C — one US closer on a draw</h3><div class="sub">Well-vetted, virtual, any state, 30-day trial</div>' + ul([f'Draw at or above state minimum wage for every hour (W-2 inside sales cannot be commission-only) · seat {M(seat2)} / mo before commission', 'Commission: 0.75–1.25% of enrolled debt (settlement) or $275–$400 per file (validation / resolution), paid when the file pays', 'Sourced from debt-relief hubs (§9); National Debt Relief and Americor hire this role remotely at $15.50–$16.50 base + commission', 'HR provider engaged only when this plan is used'], 'b sm') + '</div></div>' +
- '<div class="card" style="--c:var(--navy);margin-bottom:6px"><h3>Plan D — Reps supplied by Shield Services</h3><div class="sub">Four reps inside Shield, selling the Consumer Shield program; Shield supplies the calls</div>' + ul(['<b>Estimate as of December 20, 2026</b>; no final priced contract received from Shield Services', '$1,000 per rep per 40-hour week ($17,333 / mo for four); Shield hires, trains, manages and replaces them', 'Shield absorbs phone minutes (verbal); the Company pays credit pulls and documents ($1,500 / mo) and its own system and AI usage ($552 / mo)', 'Commission on paid files only; separate staffing and payout agreements', 'The initial set-up behind every projection; without written terms the Company moves to Plan A, B or C'], 'b sm') + '</div>' +
+ f'<div class="card" style="--c:var(--teal)"><h3>Plan B — Egypt closers (CallBlade)</h3><div class="sub">Referred by Shield Services; experienced in Shield enrollments</div>' + ul([f'$12 / hour · 3 full-time minimum · seat {M(seat1)} / mo all-in' + math('$12 × 40 × 4.333 = $2,080 + 4.5% KPI bonus'), '1–2 week paid trial; replace underperformers from the same source', 'No commission; files they close keep 100% of the payout', 'Bonus 3–6% of monthly hourly pay on KPIs (first-pay rate, hours, QC score)'], 'b sm') + '</div>' +
+ f'<div class="card" style="--c:var(--blue)"><h3>Plan C — another BPO country</h3><div class="sub">If Plan B fails its trial or cannot staff 3 seats</div>' + ul(['Philippines, Latin America or South Africa at $6–$10 / hour with phone-sales and debt experience', 'Same trial, KPIs and bonus; same scripts and router', 'Risk: accent and program knowledge — mitigated by Shield-only first 90 days and QC'], 'b sm') + '</div>' +
+ f'<div class="card" style="--c:var(--purple)"><h3>Plan D — one US closer on a draw</h3><div class="sub">Well-vetted, virtual, any state, 30-day trial</div>' + ul([f'Draw at or above state minimum wage for every hour (W-2 inside sales cannot be commission-only) · seat {M(seat2)} / mo before commission', 'Commission: 0.75–1.25% of enrolled debt (settlement) or $275–$400 per file (validation / resolution), paid when the file pays', 'Sourced from debt-relief hubs (§9); National Debt Relief and Americor hire this role remotely at $15.50–$16.50 base + commission', 'HR provider engaged only when this plan is used'], 'b sm') + '</div></div>' +
  '<div class="cols c2">' +
  '<div>' + st('Roster By Stage') +
  table([('Stage', ''), ('Team', ''), ('Monthly labor', 'n'), ('Trigger', '')], [
-  ['Launch (Plan D)', 'Four Shield-supplied representatives (estimate)', M(PC['feeMonthly']), 'Closing; terms in writing first'],
-  ['Stage 2', '+ 1 representative (about ' + M(SHIELD_SEAT) + ' a month) and a team lead', M(PC['feeMonthly'] + SHIELD_SEAT + 4500), f'Capacity fully used 2 months and bank ≥ {M(res + 3 * SHIELD_SEAT)}'],
+  ['Launch (Plan A)', 'Four Shield-supplied representatives (estimate)', M(PC['feeMonthly']), 'Closing; terms in writing first'],
+  ['Stage 2', '+ 1 representative (about ' + M(SHIELD_SEAT) + ' a month) and a team lead', M(PC['feeMonthly'] + SHIELD_SEAT + 4500), f'Capacity fully used 2 months and Company bank account ≥ {M(res + 3 * SHIELD_SEAT)}'],
   ['Stage 3', '6 representatives and a lead', M(PC['feeMonthly'] / 4 * 6 + 4500), 'Same rule, repeated'],
   ['Stage 4', '2 teams of 5–6 + 2 leads; US closers added where they out-earn offshore', '—', 'Both-member decision; office only if it pays'],
  ], 'sm', ['0.8in', '2.2in', '1in', '2.2in']) + '</div>' +
@@ -235,8 +235,8 @@ P.append(page('Business Plan · 9', 'Hiring US Closers — Rules, Costs And Wher
  '<div>' + st('Where The Talent Is') + ul([
    '<b>Hubs:</b> Arizona (Tempe / Phoenix — Freedom Debt Relief, Beyond Finance), California (Irvine / Orange County — Americor and the industry centre), Florida (Fort Lauderdale / Boca / Tampa), Texas (Houston / Dallas / San Antonio — Beyond, Americor), New York (National Debt Relief HQ)',
    '<b>Some:</b> Illinois (Chicago — Beyond), Maryland (Baltimore — ClearOne), Georgia, Nevada, North Carolina, Tennessee, Utah, Colorado, New Jersey',
-   '<b>National Debt Relief and Americor already hire this role remotely</b> ("Debt Consultant", $15.50–$16.50 base + uncapped commission, US-wide), which is the pool Plan C recruits from.'], 'b sm') +
- st('Plan C Recommendation') + ul([
+   '<b>National Debt Relief and Americor already hire this role remotely</b> ("Debt Consultant", $15.50–$16.50 base + uncapped commission, US-wide), which is the pool Plan D recruits from.'], 'b sm') +
+ st('Plan D Recommendation') + ul([
    'Recruit remotely from the hubs; <b>employ in a common-law, $7.25 state</b> where the candidate lives (Texas, Florida at $15 is the pricier hub) to keep the draw floor low',
    'W-2 on a draw of state minimum wage + the commission plan in Exhibit C; 30-day trial with weekly KPI review',
    'California hires only when the candidate is exceptional — the draw floor is 2.3× Texas and daily overtime applies'], 'b sm') + '</div></div>', doc, 11, T))
@@ -284,7 +284,7 @@ P.append(page('Business Plan · 11', 'Election Strategy — Buyout Or Perpetual'
  ul([f'<b>$15,000 file:</b> the perpetual passes the {M(c15["buyout"])} buyout in month {c15["cross"]["0"]} if nobody cancels, month {c15["cross"]["6"]} at 6%, month {c15["cross"]["10"]} at 10%, month {c15["cross"]["15"]} at 15%.',
      f'<b>$25,000 file:</b> the buyout is {M(c25["buyout"])} (100% × 6 on $20k+); the perpetual passes it in month {c25["cross"]["0"]} with no cancellations, month {c25["cross"]["6"]} at 6%, and <b>never</b> at 10% or more.',
      '<b>Break-even cancellation rate:</b> about 18% / month under $20k and 9% / month at $20k and above — above those, take the buyout.'], 'b sm') + '</div>' +
- '<div>' + st('Whole-Plan Scenarios — Plan A Reference Model, 48 Months') +
+ '<div>' + st('Whole-Plan Scenarios — Plan B Reference Model, 48 Months') +
  table([('Election', ''), ('Safe: net / mo', 'n'), ('Safe: year-1 net', 'n'), ('Target: net / mo', 'n'), ('Target: year-1', 'n')], [
   ['100% perpetual', M(el['SAFE'][0]['net']), M(el['SAFE'][0]['y1']), M(el['TARGET'][0]['net']), M(el['TARGET'][0]['y1'])],
   ['50 / 50', M(el['SAFE'][50]['net']), M(el['SAFE'][50]['y1']), M(el['TARGET'][50]['net']), M(el['TARGET'][50]['y1'])],
@@ -321,30 +321,30 @@ P.append(page('Business Plan · 12', 'Marketing Plan',
    '<b>Cut</b> after 2 months 25% over target or first-pay 10 points under',
    '<b>Attribution:</b> every call carries its source and campaign; cost per enrolled file is reported weekly by source'], 'b sm') + '</div></div>', doc, 14, T, where='Growth Marketing Budget Plan (project doc) · Growth Plan → Methods'))
 
-# 13 Financial plan — Plan D
+# 13 Financial plan — Plan A
 def prow(r, label):
     u = used_up(r)
     return [f'<b>{label}</b>', f"{r['perRepWeek']:.2f}" if r['key'] != 'none' else '0', P0(r['clear'] * 100) if r['key'] != 'none' else '—', f"{r['steadyPaid']:.0f}", M(r['steadyRev']), M(r['steadyRep']), M(r['steadyFixed']),
             (M(r['steadyNet']), 'n g' if r['steadyNet'] > 0 else 'n r'), M(r['y1']), M(r['months'][5]['bank']), M(r['m12bank']), (f'Month {u}' if u else 'Not in 24 months', 'n r' if u else 'n')]
-hdr = [('Case', ''), ('Enrolled / rep / wk', 'n'), ('First pay clears', 'n'), ('Paid files / mo', 'n'), ('Revenue / mo', 'n'), ('Rep commission', 'n'), ('Fixed costs', 'n'), ('Net / mo (steady)', 'n'), ('Year-1 net', 'n'), ('Bank, month 6', 'n'), ('Bank, month 12', 'n'), ('Capital used up', 'n')]
-P.append(page('Business Plan · 13', 'Financial Plan — Plan D Scenarios And Downside Cases',
- 'Initial set-up: four Shield-supplied representatives at an estimated $1,000 per representative per week. Every figure is an estimate, not a forecast, floor or guarantee. Shield\'s volume range is Shield\'s own estimate; no priced agreement has been received. Each case uses its own first-payment clear rate. Starting bank $100,000; one-month lag between enrollment and the buyout payment; 60% / 85% / 100% ramp over months 1–3; before the Manager\'s draw, taxes and distributions.',
+hdr = [('Case', ''), ('Enrolled / rep / wk', 'n'), ('First pay clears', 'n'), ('Paid files / mo', 'n'), ('Revenue / mo', 'n'), ('Rep commission', 'n'), ('Fixed costs', 'n'), ('Net / mo (steady)', 'n'), ('Year-1 net', 'n'), ('Company bank account, month 6', 'n'), ('Company bank account, month 12', 'n'), ('Capital used up', 'n')]
+P.append(page('Business Plan · 13', 'Financial Plan — Plan A Scenarios And Downside Cases',
+ 'Initial set-up: four Shield-supplied representatives at an estimated $1,000 per representative per week. Every figure is an estimate, not a forecast, floor or guarantee. Shield\'s volume range is Shield\'s own estimate; no priced agreement has been received. Each case uses its own first-payment clear rate. Starting Company bank account balance $100,000; one-month lag between enrollment and the buyout payment; 60% / 85% / 100% ramp over months 1–3; before the Manager\'s draw, taxes and distributions.',
  table(hdr, [prow(EXC, 'Exceptional Month'), prow(AVG, 'Average Profitable Month'), prow(CUT, 'Shield Low-Estimate Month'), prow(LOS, 'Losing Month'), prow(Z1, 'One month of zero enrollments, then Average'), prow(Z2, 'Two months of zero enrollments, then Average'), prow(NON, 'No enrollments at all')], 'xs',
   ['2.5in', '0.65in', '0.6in', '0.6in', '0.8in', '0.8in', '0.75in', '0.85in', '0.85in', '0.8in', '0.8in', '0.85in']) +
  '<div class="cols c3">' +
  '<div>' + st('Assumptions Behind Every Case') + ul([f'Fixed costs {M(FIXED)} a month at steady state: Shield fee {M(PC["feeMonthly"])}, credit pulls and documents {M(PC["services"])}, system and AI {M(PC["system"])}, E&O $40, Array $0 rising to $1,000, bookkeeping $500 (placeholder), back office $2,000 from month 7 (Paul pays before then)', 'One-time legal and set-up $5,000 in month 1 (placeholder, not quoted)', 'Representative commission $250 / $300 / $350 a paid file by monthly tier; payout per file $702 (small files), $1,092 (average), $1,305 (exceptional)', 'Tax resolution at zero; no growth marketing; no guaranteed draw'], 'b sm') + '</div>' +
  '<div>' + st('Reading The Cases') + ul([f'<b>There is no floor.</b> With no enrollments the $100,000 is used up in month {used_up(NON)}; the Losing Month case uses it up in month {used_up(LOS)}.', f'<b>Shield\'s own low estimate</b> loses about {M(-CUT["steadyNet"])} a month once the back office and bookkeeping are counted', '<b>First-payment clear rate</b> is the largest swing and is not in our control once the file is enrolled'], 'b sm') + '</div>' +
- '<div>' + st('Plan A (Egypt Closers), Earlier Model') + table([('Case', ''), ('Net / mo', 'n'), ('Year-1 net', 'n')], [['Plan A · Safe', M(S1S['net']), M(S1S['y1'])], ['Plan A · Target', M(S1T['net']), M(S1T['y1'])], ['Plan C · Safe (US)', M(S2S['net']), M(S2S['y1'])]], 'xs', ['1.4in', '0.9in', '0.9in']) + ul(['Fallback only, from the earlier Operating Model; same estimates-not-guarantees status'], 'b sm') + '</div></div>', doc, 15, T, where='Growth Plan → Bottom Line; Scale Planner for other rosters'))
+ '<div>' + st('Plan B (Egypt Closers), Earlier Model') + table([('Case', ''), ('Net / mo', 'n'), ('Year-1 net', 'n')], [['Plan B · Safe', M(S1S['net']), M(S1S['y1'])], ['Plan B · Target', M(S1T['net']), M(S1T['y1'])], ['Plan D · Safe (US)', M(S2S['net']), M(S2S['y1'])]], 'xs', ['1.4in', '0.9in', '0.9in']) + ul(['Fallback only, from the earlier Operating Model; same estimates-not-guarantees status'], 'b sm') + '</div></div>', doc, 15, T, where='Growth Plan → Bottom Line; Scale Planner for other rosters'))
 
 def mrows(o, n=24):
     return [[f'M{m["mo"]}', f"{m['enrolled']:.0f}", M(m['rev']), M(m['rep']), M(m['fixed']), (M(m['net']), 'n g' if m['net'] >= 0 else 'n r'), (M(m['bank']), 'n r' if m['bank'] < 0 else 'n')] for m in o['months'][:n]]
-mh = [('', ''), ('Enrolled', 'n'), ('Revenue in', 'n'), ('Rep pay', 'n'), ('Fixed', 'n'), ('Net', 'n'), ('Bank', 'n')]
+mh = [('', ''), ('Enrolled', 'n'), ('Revenue in', 'n'), ('Rep pay', 'n'), ('Fixed', 'n'), ('Net', 'n'), ('Company bank account', 'n')]
 mw = ['0.45in', '0.65in', '0.85in', '0.8in', '0.8in', '0.85in', '0.95in']
 def mpage(a, b, la, lb, n, title):
-    return page('Business Plan · 13', title, 'Bank is cash in the bank before any distribution. Revenue arrives one month after enrollment, once the first client payment clears. Estimates, not forecasts; a negative bank means the capital is used up and more would be needed.',
+    return page('Business Plan · 13', title, 'Company bank account is cash in the bank before any distribution. Revenue arrives one month after enrollment, once the first client payment clears. Estimates, not forecasts; a negative Company bank account balance means the capital is used up and more would be needed.',
      '<div class="cols c2">' + '<div>' + st(la) + table(mh, mrows(a), 'xs', mw) + '</div>' + '<div>' + st(lb) + table(mh, mrows(b), 'xs', mw) + '</div></div>', doc, n, T)
-P.append(mpage(AVG, Z2, 'Average Profitable Month', 'Two Months Of Zero Enrollments, Then Average', 16, 'Month By Month — Plan D, 24 Months (1 Of 2)'))
-P.append(mpage(LOS, NON, 'Losing Month', 'No Enrollments At All', 17, 'Month By Month — Plan D, 24 Months (2 Of 2)'))
+P.append(mpage(AVG, Z2, 'Average Profitable Month', 'Two Months Of Zero Enrollments, Then Average', 16, 'Month By Month — Plan A, 24 Months (1 Of 2)'))
+P.append(mpage(LOS, NON, 'Losing Month', 'No Enrollments At All', 17, 'Month By Month — Plan A, 24 Months (2 Of 2)'))
 
 # 14 Retention
 P.append(page('Business Plan · 14', 'Retention Through Service',
@@ -372,7 +372,7 @@ P.append(page('Business Plan · 15', 'KPIs, Controls And Roadmap',
   ['First-payment rate', '60%', '70%', 'Under 50% for 2 months: hiring paused'],
   ['Monthly cancellation (perpetual)', '15%', '10%', 'Over 18% (<$20k) or 9% ($20k+): switch to buyout'],
   ['Settlement month-2 NSF', '15%', '10%', 'Over 20%: payment-date and income checks reviewed'],
-  ['Seat occupancy', '90%', '95%', 'Over 90% for 2 months with bank ≥ threshold: hire'],
+  ['Seat occupancy', '90%', '95%', 'Over 90% for 2 months with Company bank account ≥ threshold: hire'],
   [f'Cost per enrolled file — transfers', M(cpdS['transfer']), M(cpdT['transfer']), 'Over $115: re-tune buffers'],
   ['Cost per enrolled file — mail / social', M(cpdS['mail']) + ' / ' + M(cpdS['social']), '', '25% over for 2 months: cut'],
   ['Bank vs reserve target', M(res), '', 'Below for 2 months: hold'],
@@ -416,7 +416,7 @@ P.append(page('Business Plan · 16', 'Glossary And FAQ',
  ], 'xs', ['1.1in', '2.6in']) + '</div>' + '<div>' + st('FAQ') + ul([
    '<b>Is the $100,000 spent on software?</b> No — it funds closers and calls; the system is built.',
    '<b>When does Paul get paid?</b> Once the reserve is met and the Manager\'s draw is paid, 100% of member distributions go to Paul until $100,000 is back — about month ' + str(PAYBACK(AVG)) + ' only if the Average case holds, and not at all in the weaker cases — then 30% of profit.',
-   '<b>What if Shield\'s terms are not agreed, or the Shield-supplied reps underperform?</b> Plan A (Egypt closers), Plan B (another BPO) or Plan C (a US closer on a draw); the system is the same and the numbers change.',
+   '<b>What if Shield\'s terms are not agreed, or the Shield-supplied reps underperform?</b> Plan B (Egypt closers), Plan C (another BPO) or Plan D (a US closer on a draw); the system is the same and the numbers change.',
    '<b>What if first payments clear less often, or cancellations are worse?</b> Buyouts cap the loss on validation files, but a lower clear rate moves a month from profit to loss (page 13); the hold rule pauses hiring and the model is re-run with real rates.',
    '<b>Can Paul work in the business?</b> Yes, in any role both members agree to in writing.',
    '<b>Who holds the clients\' money?</b> The servicing partners, never Funding Tier.'], 'b sm') + '</div></div>', doc, 20, T))
