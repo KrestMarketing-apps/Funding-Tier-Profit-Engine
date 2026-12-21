@@ -85,30 +85,39 @@ P.append(page('Investment Proposal · 2', 'What Is Already Built',
  where='Business Plan §2 · live demo on ai.fundingtier.com'))
 
 # 3 How we are paid
-l15, c15, e15 = DE['cases']['SAFE']['15000']['LEVEL'], DE['cases']['SAFE']['15000']['CS'], DE['cases']['SAFE']['15000']['LEGACY']
-P.append(page('Investment Proposal · 3', 'How Funding Tier Is Paid',
- '"Payout" means what the servicing partner remits to Funding Tier for a file. Only US-based W-2 closers earn a commission from it; the owner-operator and offshore closers do not, so a file they close keeps the whole payout.',
- table([('Program', ''), ('Partner', ''), ('Payout to Funding Tier', ''), ('When it arrives', ''), ('Risk window', '')], [
-  ['<b>Debt Settlement</b>', 'Level Debt', '8% of enrolled debt, once' + math('$15,000 × 8% = $1,200'), 'Month 2, after the first client payment clears', 'Clawed back if payment 2 is missed (NSF) — modelled at 15%'],
-  ['<b>Debt Validation</b>', 'Shield Services', f'<b>Perpetual:</b> 100% of (payment − $40) for payments 1–4, then 35% to month 36' + math(f'$15k file: ${SH15["payment"]} − $40 = ${SH15["perpFirst"]} × 4, then ${round(SH15["perpLater"])} × 32 = {M(SH15["fullPerp"])}') + f'<b>Buyout:</b> one lump after the first payment clears' + math(f'(${SH15["payment"]} − $40) × 65% × 6 = {M(SH15["buyout"])}; × 100% × 6 on $20k+'), 'Perpetual: monthly. Buyout: once', 'Perpetual: cancellations. Buyout: ends at the lump'],
-  ['<b>Debt Resolution</b>', 'Elite Legal Practice', '<b>Residual:</b> payments 1–2 pass through less $4; from payment 3, 60% of (draft − $84) monthly for the term written — standard terms run 36–42 months at $15k–$25k of debt up to 54–60 months at $50k+, and any file may be stretched to 60 months as long as the client\'s draft stays at or above $250 (the residual is earned on months 1–48)' + math(f'$15k file: {M(DE["elp"]["15000"]["m1"])} × 2, then {M(DE["elp"]["15000"]["m3"])} × 42 = {M(DE["elp"]["15000"]["full"])}') + '<b>Accelerated:</b> 90% of net for months 1–7, then 25% to month 24', 'Monthly', 'Cancellations; $250 minimum client draft caps the term at 44 months on $15k'],
-  ['<b>Tax Resolution</b>', 'Milestone Tax Solutions', '50% of the $500 Phase 1 fee; 40–60% of the ~$5,000 Phase 2 fee by volume tier', 'As each client payment clears', '~15-day refund window'],
- ], 'sm', ['1.15in', '1.25in', '4.1in', '1.6in', '1.9in']) +
- '<div class="cols c32">' +
- '<div>' + st('Worked Example — One $15,000 File, Safe Case', 'blended across the standing program mix') +
- table([('Program', ''), ('Full payout if the client stays', 'n'), ('Expected payout (60% first pay, attrition)', 'n'), ('Net profit after US-based closer commission paid', 'n')], [
-  ['Debt Settlement', M(l15['full']), M(l15['exp']) + math('$1,200 × 60% first pay × 85% make payment 2'), M(l15['netUs']) + math(f'{M(l15["exp"])} − {M(l15["comm"])} commission × 51% survive')],
-  ['Debt Validation (perpetual)', M(c15['full']), M(c15['exp']) + math('36 payments × survival each month'), M(c15['netUs']) + math(f'{M(c15["exp"])} − $275 × 51%')],
-  ['Debt Resolution (residual)', M(e15['full']), M(e15['exp']) + math('44 payments × survival each month'), M(e15['netUs']) + math(f'{M(e15["exp"])} − $275 × 51%')],
- ], 'sm', ['1.45in', '1.15in', '1.6in', '1.7in'],
- tot=['Blended, program mix 33 / 40 / 27', '', (M(SLIDE['cases']['SAFE']['rows'][0]['netNoComm']), 'n'), (M(SLIDE['cases']['SAFE']['rows'][0]['netUs']), 'n')]) + '</div>' +
- '<div>' + st('Read This Table Like This') + ul([
-   '<b>Full payout</b> is the contract maximum if the client never cancels.',
-   '<b>Expected payout</b> discounts every month by the chance the client is still paying. Safe case: 60% of files make the first payment; 15% of the rest cancel each month.',
-   '<b>Net profit after US-based closer commission paid</b> subtracts the closer\'s commission, which is only owed if the file survives to its payout month.',
-   f'<b>A file the owner or an Egypt closer closes keeps the whole expected payout</b> — {M(SLIDE["cases"]["SAFE"]["rows"][0]["netNoComm"])} blended — because they are paid hourly (offshore) or through the distribution agreement (owner).',
-   'The target case (70% first pay, 10% cancel) lifts the blended figure to ' + M(SLIDE['cases']['TARGET']['rows'][0]['netUs']) + ' / ' + M(SLIDE['cases']['TARGET']['rows'][0]['netNoComm']) + '.'], 'b sm') +
- where('Business Plan §6–§7 for every program at $15k and $25k · Election Planner on ai.fundingtier.com') + '</div></div>', doc, 4, T))
+l15, c15, e15 = DE['cases']['SAFE']['15000']['LEVEL'], DE['cases']['SAFE']['15000']['CS'], DE['cases']['SAFE']['15000']['ELP' if False else 'LEGACY']
+_BO = SHO['buyout']
+_progs = SHO['programs']
+_groups = [(_progs[0]['min'], _progs[2]['max'], _progs[0])] + [(g['min'], g['max'], g) for g in _progs[3:]]   # the three bands under $10,000 pay the same
+def _band(lo, hi):
+    return f'${lo:,.0f}' + ('+' if hi is None else f' – ${round(hi):,.0f}')
+_rows = []
+for lo, hi, pg in _groups:
+    rate = _BO['high'] if pg['min'] >= _BO['highMin'] else _BO['std']
+    _rows.append([_band(lo, hi), M(pg['payment']), '−' + M(_BO['admin']), P0(rate * 100), (M(pg['buyout']), 'n g'), M(pg['buyout'] - 250), M(pg['perp'])])
+P.append(page('Investment Proposal · 3', 'How Funding Tier Is Paid — Shield File Buyouts First',
+ 'For the first six months Funding Tier plans to take Shield Services file buyouts to recover cash quickly: one payment per file, about a month after enrollment, once the client\'s first payment clears. Nothing is paid on a file that does not clear, and nothing here is guaranteed.',
+ st('How One Buyout Is Calculated', 'worked example: a $17,500 file') +
+ '<div class="wf">' + ''.join(f'<div class="nd" style="--c:{c}"><div class="k">{k}</div><div class="t">{t}</div><div class="d">{d}</div></div>' + ('<div class="a">›</div>' if n < 4 else '') for n, (k, t, d, c) in enumerate([
+   ('Step 1 · Client pays', '$320 a month', 'Program payment, $15,000 to $19,999 of debt', 'var(--teal)'),
+   ('Step 2 · Admin fee', '− $40 = $280', 'Shield\'s fee on each payment', 'var(--blue)'),
+   ('Step 3 · Our share', '× 65% = $182', '100% on files of $20,000 or more', 'var(--amber)'),
+   ('Step 4 · Six months', '× 6 = $1,092', 'Six months of our share, paid as one lump', 'var(--purple)'),
+   ('Step 5 · Cash in', '$1,092 per file', 'About a month after the first client payment', 'var(--green)')])) + '</div>' +
+ st('Shield Services Buyout By File Size', 'Plan D rep pay is $250 to $350 a paid file; $250 shown') +
+ table([('Debt enrolled', ''), ('Client pays / mo', 'n'), ('Admin fee', 'n'), ('Our share', 'n'), ('Buyout (× 6)', 'n'), ('Left after $250 rep pay', 'n'), ('Perpetual over 36 months, if nobody cancels', 'n')],
+  _rows, 'xs', ['1.6in', '1.1in', '0.8in', '0.8in', '1.1in', '1.4in', '2.3in']) +
+ st('Why Buyouts First, And What We Do Not Control') + ul([
+   '<b>Cash in month 2.</b> A buyout is about 3.9 months of full payments (6 months of our 65% share) in one payment; on files under $20,000 the perpetual would take four payments to catch up. A later cancellation does not reduce a buyout already paid.',
+   '<b>The trade-off.</b> A buyout gives up the long stream: on a $17,500 file, ' + M(SHO['programs'][4]['perp']) + ' over 36 months if the client never cancels, against ' + M(SHO['programs'][4]['buyout']) + ' now. The election is made file by file and reviewed after six months.',
+   '<b>Not in our control.</b> The first payment must clear or there is no buyout; files of $20,000 and over pay at 100% (a $25,000 file: $380 × 6 = $2,280); and Shield\'s terms for Plan D are unsigned.'], 'b sm') +
+ st('The Other Programs (Later In The Mix)') +
+ table([('Program', ''), ('Partner', ''), ('Payout to Funding Tier', ''), ('When it arrives', '')], [
+  ['<b>Debt Settlement</b>', 'Level Debt', '8% of enrolled debt, once' + math('$15,000 × 8% = $1,200; clawed back if payment 2 is missed'), 'Month 2, after the first client payment clears'],
+  ['<b>Debt Resolution</b>', 'Elite Legal Practice', 'Payments 1–2 pass through less $4; from payment 3, 60% of (draft − $84) monthly' + math(f'$15k file: {M(DE["elp"]["15000"]["m1"])} × 2, then {M(DE["elp"]["15000"]["m3"])} × 42 = {M(DE["elp"]["15000"]["full"])}'), 'Monthly'],
+  ['<b>Tax Resolution</b>', 'Milestone Tax Solutions', '50% of the $500 Phase 1 fee; 40–60% of the ~$5,000 Phase 2 fee by volume tier', 'As each client payment clears'],
+ ], 'xs', ['1.3in', '1.5in', '5.4in', '2.4in']), doc, 3, T,
+ where='Business Plan §6–§7 for every program at $15k and $25k · Election Planner on ai.fundingtier.com'))
 
 # 4 Team plan
 P.append(page('Investment Proposal · 4', 'The Team: Plans A, B, C And D',
