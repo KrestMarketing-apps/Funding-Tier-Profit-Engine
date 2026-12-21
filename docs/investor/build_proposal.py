@@ -151,7 +151,7 @@ P.append(page('Investment Proposal · 4', 'The Team: Plans A, B, C And D',
    '<b>The initial set-up on which every projection in this proposal is based.</b> If Shield\'s terms are not agreed in writing, the Company moves to Plan A, B or C, and the figures change'], 'b sm') + '</div>' +
  '<div class="cols c2">' +
  '<div>' + st('Hours Of Operation') + ul([
-   '<b>Shield Services unit (Plan D): 6:00 AM – 3:00 PM Eastern (3:00 AM – 12:00 PM Pacific)</b>, to be confirmed in writing',
+   '<b>Shield Services unit (Plan D): 9:00 AM – 5:00 PM Eastern (6:00 AM – 2:00 PM Pacific)</b>, to be confirmed in writing',
    '<b>West Coast sales unit, to start: Monday–Friday 9:00 AM – 6:00 PM Pacific; Saturday 9:00 AM – 3:00 PM Pacific</b> (clock-in window enforced in the system)',
    '<b>Later: Monday–Friday 6:00 AM – 6:00 PM Pacific</b> as the unit expands; Saturday stays 9:00 AM – 3:00 PM',
    'Closers work 8-hour shifts inside their window; Plan A would be on the US day shift'], 'b sm') + '</div>' +
