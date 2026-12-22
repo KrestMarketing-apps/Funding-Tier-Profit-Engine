@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { COOKIE, readSession } from "../../lib/session";
+import { SIM_COOKIE, isSimKey } from "../../lib/simUnlock";
 import { PROGS, MID } from "../../components/shieldPayouts/model";
 import { CUT_MIN, PRESETS, PUB_DEFAULTS, advanceFor, cutPayoutFor, parseInputs, payoutAtDebt, payoutFor, pctRange, simulate, type PubInputs } from "../../components/shieldPayouts/publicSim";
 
@@ -58,6 +59,7 @@ function PctChart({ x }: { x: PubInputs }) {
 
 // This path is open in middleware, so the session cookie is verified here.
 async function isAdmin(): Promise<boolean> {
+  if (await isSimKey(cookies().get(SIM_COOKIE)?.value)) return true;
   const secret = process.env.SESSION_SECRET;
   if (!secret) return false;
   return (await readSession(cookies().get(COOKIE)?.value, secret))?.role === "admin";
@@ -196,7 +198,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
       {admin && (
         <div className="noprint card" style={{ fontSize: 12.5, lineHeight: 1.55, borderColor: "#fcd34d", background: "#fffbeb" }}>
           {internal
-            ? <><b>Internal view.</b> Rep commission shows because you are signed in as admin. Visitors who are not signed in do not see it. Switch views before you screen-share or save a PDF for Shield. <a href={link + "&view=shield"}>Show what Shield sees</a></>
+            ? <><b>Internal view.</b> Rep commission shows because you are signed in as admin or unlocked this device. Other visitors do not see it. Switch views before you screen-share or save a PDF for Shield. <a href={link + "&view=shield"}>Show what Shield sees</a></>
             : <><b>Shield view.</b> Rep commission is hidden. <a href={link}>Back to internal view</a></>}
         </div>
       )}
