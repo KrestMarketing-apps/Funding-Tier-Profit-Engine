@@ -37,9 +37,13 @@ export const LEVEL_CLOSER_TIERS: CommissionTier[] = [
 
 const CANCELLED = /cancel|refund|chargeback|void|dropped|withdraw/i;
 
+/** Shield flat pay moved to $450 a paid file for files enrolled from this date. */
+const SHIELD_450_FROM = '2026-12-21';
+const SHIELD_PRIOR: Record<string, number> = { A: 150, B: 150, C: 150, D: 225, E: 275, F: 350, G: 400, H: 500, I: 600 };
+
 /** Commission on one deal, from the same engine the simulators use. */
 export function commissionFor(
-  backend: BackendKey, debt: number, closerLevelVolumeThisMonth: number,
+  backend: BackendKey, debt: number, closerLevelVolumeThisMonth: number, enrolledOn = '',
 ): { amount: number; basis: string } {
   const a = DEFAULT_ASSUMPTIONS;
   if (!debt || debt <= 0) return { amount: 0, basis: 'No enrolled debt on the file yet.' };
@@ -50,7 +54,11 @@ export function commissionFor(
   }
   if (backend === 'CS') {
     const prog = CONSUMER_SHIELD.getProgram(debt, a);
-    return { amount: prog ? prog.commission : 0, basis: prog ? `Shield program ${prog.code} flat commission` : 'Below the Shield minimum.' };
+    if (!prog) return { amount: 0, basis: 'Below the Shield minimum.' };
+    if (enrolledOn && enrolledOn.slice(0, 10) < SHIELD_450_FROM) {
+      return { amount: SHIELD_PRIOR[prog.code] ?? prog.commission, basis: `Shield program ${prog.code} flat commission (schedule before ${SHIELD_450_FROM})` };
+    }
+    return { amount: prog.commission, basis: `Shield program ${prog.code} flat commission` };
   }
   if (backend === 'LEGACY') {
     const amount = LEGACY_CAPITAL.agentCommission(debt, a.legacy.feeRate, a);
@@ -186,7 +194,7 @@ export async function recomputeCloserPay(opts: { asOf?: string; pushToGhl?: bool
     const debt = file?.enrolledDebt ?? e.enrolledDebt ?? 0;
     const comp = overrideCommission.has(e.id)
       ? { amount: overrideCommission.get(e.id)!, basis: 'Set by an admin (override logged)' }
-      : commissionFor(backend, debt, levelVolume.get(`${agentId}|${monthOf(e)}`) ?? 0);
+      : commissionFor(backend, debt, levelVolume.get(`${agentId}|${monthOf(e)}`) ?? 0, e.firstEnrolledAt ?? e.enrolledAt ?? '');
     const led = ledger.get(e.id) ?? { paid: 0, recovered: 0 };
 
     let v: CloserPayVerdict;

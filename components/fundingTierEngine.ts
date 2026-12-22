@@ -76,6 +76,8 @@ export interface CSBuyoutTerms {
   highDebtMinDebt: number;
   /** Deal-month whose cleared payment triggers the buyout. */
   triggerDealMonth: number;
+  /** Files at highDebtMinDebt and up need this payment to clear instead (two client payments). */
+  highDebtTriggerDealMonth?: number;
 }
 
 export interface Assumptions {
@@ -204,18 +206,18 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
     backendCaptureRate: 0.35,
     agentPayoutMonth: 2,
     programs: [
-      { code: "A", min: 4000, max: 4999.99, payment: 220, term: 18, commission: 150 },
-      { code: "B", min: 5000, max: 8799.99, payment: 220, term: 24, commission: 150 },
-      { code: "C", min: 8800, max: 9999.99, payment: 220, term: 36, commission: 150 },
-      { code: "D", min: 10000, max: 14999.99, payment: 270, term: 36, commission: 225 },
-      { code: "E", min: 15000, max: 19999.99, payment: 320, term: 36, commission: 275 },
-      { code: "F", min: 20000, max: 24999.99, payment: 370, term: 36, commission: 350 },
-      { code: "G", min: 25000, max: 29999.99, payment: 420, term: 36, commission: 400 },
-      { code: "H", min: 30000, max: 49999.99, payment: 520, term: 36, commission: 500 },
-      { code: "I", min: 50000, max: Infinity, payment: 620, term: 36, commission: 600 },
+      { code: "A", min: 4000, max: 4999.99, payment: 220, term: 18, commission: 450 },
+      { code: "B", min: 5000, max: 8799.99, payment: 220, term: 24, commission: 450 },
+      { code: "C", min: 8800, max: 9999.99, payment: 220, term: 36, commission: 450 },
+      { code: "D", min: 10000, max: 14999.99, payment: 270, term: 36, commission: 450 },
+      { code: "E", min: 15000, max: 19999.99, payment: 320, term: 36, commission: 450 },
+      { code: "F", min: 20000, max: 24999.99, payment: 370, term: 36, commission: 450 },
+      { code: "G", min: 25000, max: 29999.99, payment: 420, term: 36, commission: 450 },
+      { code: "H", min: 30000, max: 49999.99, payment: 520, term: 36, commission: 450 },
+      { code: "I", min: 50000, max: Infinity, payment: 620, term: 36, commission: 450 },
     ],
     // Deal Payout Schedule — 6-Month Payout Calculations (Consumer Shield).
-    buyout: { months: 6, standardRate: 0.65, highDebtRate: 1.0, highDebtMinDebt: 20000, triggerDealMonth: 1 },
+    buyout: { months: 6, standardRate: 0.65, highDebtRate: 1.0, highDebtMinDebt: 20000, triggerDealMonth: 1, highDebtTriggerDealMonth: 2 },
   },
   legacy: {
     minDebt: ELP_MIN_DEBT,

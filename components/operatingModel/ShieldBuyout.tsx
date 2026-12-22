@@ -218,7 +218,7 @@ export function ShieldBuyout({ inputs, patch }: {
           </Field>
           <Field label="Paid after" tooltip="The buyout is triggered once this deal-month's payment has fully cleared, and remitted with the usual Consumer Shield remittance lag.">
             <div style={{ padding: '7px 9px', border: `1px solid ${T.line}`, borderRadius: 7, background: T.panel, fontWeight: 700, fontSize: 12.5 }}>
-              Payment {t.buyout.triggerDealMonth} clears · cash mo {t.buyout.triggerDealMonth + inputs.remittanceLag.CS}
+              Payment {t.buyout.triggerDealMonth} clears ({fmtMoney(t.buyout.highDebtMinDebt)}+: payment {t.buyout.highDebtTriggerDealMonth ?? 2}) · cash mo {shield.buyoutTriggerMonth(debt, t) + inputs.remittanceLag.CS}
             </div>
           </Field>
         </Row>
@@ -228,7 +228,7 @@ export function ShieldBuyout({ inputs, patch }: {
         tooltip="What one file whose first payment cleared is worth under each option, and as a share of enrolled debt — the same basis a settlement deal pays on. Change the modelled debt in Deal Volume.">
         <Row cols="repeat(auto-fit, minmax(170px, 1fr))" gap={10}>
           <Tile label="Buyout advance" tone="brand" value={fmtMoney(buyout)}
-            sub={`${fmtPct(pctOf(buyout, debt), 2)} of debt · paid mo ${t.buyout.triggerDealMonth + inputs.remittanceLag.CS}`}
+            sub={`${fmtPct(pctOf(buyout, debt), 2)} of debt · paid mo ${shield.buyoutTriggerMonth(debt, t) + inputs.remittanceLag.CS}`}
             tooltip={`(${fmtMoney(program?.payment ?? 0)} − ${fmtMoney(t.servicingDeductionPerPayment)}) × ${fmtPct(shield.buyoutRate(debt, t) * 100, 0)} × ${t.buyout.months}. One payment, no further collection risk on the file.`} />
           <Tile label="Perpetual — expected" value={fmtMoney(perpExp)}
             sub={`${fmtPct(pctOf(perpExp, debt), 2)} of debt · over ${program?.term ?? '—'} mo`}

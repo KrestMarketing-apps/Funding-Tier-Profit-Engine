@@ -2,6 +2,7 @@ import json
 from pkg_common import *
 from states import sorted_states, EMPLOYER_COSTS
 DE = json.load(open(HERE + '/deal-economics.json'))
+BE = {k: v['breakeven'] for k, v in json.load(open(HERE + '/election-curves.json')).items()}
 S1S, S1T, S2S, S2T = sc('S1', 'SAFE'), sc('S1', 'TARGET'), sc('S2', 'SAFE'), sc('S2', 'TARGET')
 S1P, S2P = sc('S1', 'POSSIBLE'), sc('S2', 'POSSIBLE')
 R0S, R1S = sc('R0', 'SAFE'), sc('R1', 'SAFE')
@@ -83,8 +84,8 @@ P.append(page('Business Plan · 3', 'Programs, Partners And Payouts',
   ['1', '$320', '$280', (M(SH['15000']['buyout']) + ' (once)', 'n g')], ['2', '$320', '$280', '—'], ['3', '$320', '$280', '—'], ['4', '$320', '$280', '—'], ['5 – 36', '$320', '$98 each', '—']], 'sm', ['1in', '1in', '1.2in', '1.2in'],
   tot=['Full payout if the client stays', '', (M(SH['15000']['fullPerp']), 'n'), (M(SH['15000']['buyout']), 'n')]) + '</div>' +
  '<div>' + st('How The Election Works') + ul([
-   'The election is made per file. The buyout turns a 36-month stream into one payment and ends chargeback exposure on that file; the perpetual keeps the stream and the risk.',
-   f'Section 11 shows how many months the perpetual needs to pass the buyout at each cancellation rate ({CURVES["15000"]["cross"]["15"]} months at 15% on $15k; never at 10%+ on $25k).',
+   'The election is made per file. The buyout turns a 36-month stream into one payment and ends chargeback exposure on that file (files of $20,000 and over need two client payments first); the perpetual keeps the stream and the risk.',
+   f'Section 11 shows how many months the perpetual needs to pass the buyout at each cancellation rate ({CURVES["15000"]["cross"]["15"]} months at 15% on $15k; {CURVES["25000"]["cross"]["10"]} months at 10% on $25k).',
    '<b>Remittance:</b> partners remit in arrears by the 15th of the following month. The reconciliation engine matches every line to its deal, flags NSFs and cancellations, and sets each deal\'s expected pay date.'], 'b sm') + '</div></div>', doc, 4, T,
  where='Election Planner on ai.fundingtier.com · Investment Proposal p.4'))
 
@@ -183,7 +184,7 @@ P.append(page('Business Plan · 8', 'Organization And Compensation',
  '<div class="cols c3">' +
  f'<div class="card" style="--c:var(--teal)"><h3>Plan B — Egypt closers (CallBlade)</h3><div class="sub">Referred by Shield Services; experienced in Shield enrollments</div>' + ul([f'$12 / hour · 3 full-time minimum · seat {M(seat1)} / mo all-in' + math('$12 × 40 × 4.333 = $2,080 + 4.5% KPI bonus'), '1–2 week paid trial; replace underperformers from the same source', 'No commission; files they close keep 100% of the payout', 'Bonus 3–6% of monthly hourly pay on KPIs (first-pay rate, hours, QC score)'], 'b sm') + '</div>' +
  f'<div class="card" style="--c:var(--blue)"><h3>Plan C — another BPO country</h3><div class="sub">If Plan B fails its trial or cannot staff 3 seats</div>' + ul(['Philippines, Latin America or South Africa at $6–$10 / hour with phone-sales and debt experience', 'Same trial, KPIs and bonus; same scripts and router', 'Risk: accent and program knowledge — mitigated by Shield-only first 90 days and QC'], 'b sm') + '</div>' +
- f'<div class="card" style="--c:var(--purple)"><h3>Plan D — one US closer on a draw</h3><div class="sub">Well-vetted, virtual, any state, 30-day trial</div>' + ul([f'Draw at or above state minimum wage for every hour (W-2 inside sales cannot be commission-only) · seat {M(seat2)} / mo before commission', 'Commission: 0.75–1.25% of enrolled debt (settlement) or $275–$400 per file (validation / resolution), paid when the file pays', 'Sourced from debt-relief hubs (§9); National Debt Relief and Americor hire this role remotely at $15.50–$16.50 base + commission', 'HR provider engaged only when this plan is used'], 'b sm') + '</div></div>' +
+ f'<div class="card" style="--c:var(--purple)"><h3>Plan D — one US closer on a draw</h3><div class="sub">Well-vetted, virtual, any state, 30-day trial</div>' + ul([f'Draw at or above state minimum wage for every hour (W-2 inside sales cannot be commission-only) · seat {M(seat2)} / mo before commission', 'Commission: 0.75–1.25% of enrolled debt (settlement), $450 per first paid file (validation) or $275–$400 per file (resolution), paid when the file pays', 'Sourced from debt-relief hubs (§9); National Debt Relief and Americor hire this role remotely at $15.50–$16.50 base + commission', 'HR provider engaged only when this plan is used'], 'b sm') + '</div></div>' +
  '<div class="cols c2">' +
  '<div>' + st('Roster By Stage') +
  table([('Stage', ''), ('Team', ''), ('Monthly labor', 'n'), ('Trigger', '')], [
@@ -267,7 +268,7 @@ P.append(page('Business Plan · 10', 'Revenue Model And Unit Economics',
    'US closer commission $150 × 51% survival = $77',
    '<b>Net profit after US-based closer commission paid: $536</b>; owner- or offshore-closed: $612'], 'b sm') + '</div>' +
  '<div>' + st('What To Take From This Page') + ul([
-   'A $15,000 file is worth $530–$650 expected on safe assumptions and $770–$920 on target; a $25,000 file roughly 45% more',
+   f'A $15,000 file is worth {M(SLIDE["cases"]["SAFE"]["rows"][0]["netUs"])}–{M(SLIDE["cases"]["SAFE"]["rows"][0]["netNoComm"])} expected on safe assumptions and {M(SLIDE["cases"]["TARGET"]["rows"][0]["netUs"])}–{M(SLIDE["cases"]["TARGET"]["rows"][0]["netNoComm"])} on target; a $25,000 file roughly 45% more',
    'Validation perpetual and resolution residual carry the most upside and the most attrition risk; settlement is fastest and safest',
    'Commission eligibility matters: the same file is worth 15–20% more when the owner or an offshore closer closes it'], 'b sm') + '</div></div>', doc, 12, T, where='Election Planner and Growth Plan → Programs on ai.fundingtier.com'))
 
@@ -284,8 +285,8 @@ P.append(page('Business Plan · 11', 'Election Strategy — Buyout Or Perpetual'
   [crow(m) for m in [3, 4, 6, 10, 12, 24, 36]], 'xs', ['0.6in', '0.75in', '0.65in', '0.6in', '0.6in', '0.65in', '0.6in', '0.6in', '0.6in'],
   tot=['Buyout lump', (M(c15['buyout']), 'n'), (M(c15['buyout']), 'n'), (M(c15['buyout']), 'n'), (M(c15['buyout']), 'n'), (M(c25['buyout']), 'n'), (M(c25['buyout']), 'n'), (M(c25['buyout']), 'n'), (M(c25['buyout']), 'n')]) +
  ul([f'<b>$15,000 file:</b> the perpetual passes the {M(c15["buyout"])} buyout in month {c15["cross"]["0"]} if nobody cancels, month {c15["cross"]["6"]} at 6%, month {c15["cross"]["10"]} at 10%, month {c15["cross"]["15"]} at 15%.',
-     f'<b>$25,000 file:</b> the buyout is {M(c25["buyout"])} (100% × 6 on $20k+); the perpetual passes it in month {c25["cross"]["0"]} with no cancellations, month {c25["cross"]["6"]} at 6%, and <b>never</b> at 10% or more.',
-     '<b>Break-even cancellation rate:</b> about 18% / month under $20k and 9% / month at $20k and above — above those, take the buyout.'], 'b sm') + '</div>' +
+     f'<b>$25,000 file:</b> the buyout is {M(c25["buyout"])} (100% × 6 on $20k+); the perpetual passes it in month {c25["cross"]["0"]} with no cancellations, month {c25["cross"]["6"]} at 6%, month {c25["cross"]["10"]} at 10%, and <b>never</b> at 15%. A $25,000 buyout also needs the second payment.',
+     f'<b>Break-even cancellation rate:</b> about {BE["15000"]:.0f}% / month under $20k and {BE["25000"]:.0f}% / month at $20k and above — above those, take the buyout.'], 'b sm') + '</div>' +
  '<div>' + st('Whole-Plan Scenarios — Plan B Reference Model, 48 Months') +
  table([('Election', ''), ('Safe: net / mo', 'n'), ('Safe: year-1 net', 'n'), ('Target: net / mo', 'n'), ('Target: year-1', 'n')], [
   ['100% perpetual', M(el['SAFE'][0]['net']), M(el['SAFE'][0]['y1']), M(el['TARGET'][0]['net']), M(el['TARGET'][0]['y1'])],
@@ -372,7 +373,7 @@ P.append(page('Business Plan · 15', 'KPIs, Controls And Roadmap',
  table([('KPI', ''), ('Safe', 'n'), ('Target', 'n'), ('Act when', '')], [
   ['Close rate on billed transfers', '15%', '16%', 'Under 12% for 2 weeks: coaching, buffer mix, vendor dispute'],
   ['First-payment rate', '60%', '70%', 'Under 50% for 2 months: hiring paused'],
-  ['Monthly cancellation (perpetual)', '15%', '10%', 'Over 18% (<$20k) or 9% ($20k+): switch to buyout'],
+  ['Monthly cancellation (perpetual)', '15%', '10%', 'Over 18% (<$20k) or 11% ($20k+): switch to buyout'],
   ['Settlement month-2 NSF', '15%', '10%', 'Over 20%: payment-date and income checks reviewed'],
   ['Seat occupancy', '90%', '95%', 'Over 90% for 2 months with Company bank account ≥ threshold: hire'],
   [f'Cost per enrolled file — transfers', M(cpdS['transfer']), M(cpdT['transfer']), 'Over $115: re-tune buffers'],

@@ -59,7 +59,7 @@ export const levelDebt = {
 //  • Enrollment File Buyout — once the first month's payment (or both halves of
 //    a split first month) fully clears, Consumer Shield buys the file out with a
 //    single advance: (payment - $40) x 65% x 6, or x 100% x 6 on $20k+ deals.
-//    Nothing recurs after that.
+//    $20k+ deals need TWO cleared client payments. Nothing recurs after that.
 export const shield = {
   getProgram(avgDebt: number, terms: ShieldTerms): ShieldProgram | undefined {
     return terms.programs.find((p) => avgDebt >= p.min && avgDebt <= p.max);
@@ -91,8 +91,12 @@ export const shield = {
     const net = program.payment - terms.servicingDeductionPerPayment;
     return net * shield.buyoutRate(avgDebt, terms) * terms.buyout.months;
   },
+  /** Deal-month whose cleared payment earns the buyout: the second one on $20k+ files. */
+  buyoutTriggerMonth(avgDebt: number, terms: ShieldTerms): number {
+    return shield.isHighDebtBuyout(avgDebt, terms) ? terms.buyout.highDebtTriggerDealMonth ?? 2 : terms.buyout.triggerDealMonth;
+  },
   buyoutRevenueForDealMonth(avgDebt: number, dealMonth: number, terms: ShieldTerms): number {
-    return dealMonth === terms.buyout.triggerDealMonth ? shield.buyoutPayout(avgDebt, terms) : 0;
+    return dealMonth === shield.buyoutTriggerMonth(avgDebt, terms) ? shield.buyoutPayout(avgDebt, terms) : 0;
   },
   /**
    * Blended per-deal revenue: buyoutSharePct of files take the advance, the

@@ -34,8 +34,8 @@ export const COSTS = {
   otherFixedMonth: 4092,
 };
 
-/** Rep pay plan: per paid file (first payment cleared). Flat $450 in every band: Adam's recommendation, Dec 21
- *  (Shield has also paid $350). Bands are kept so the simulator can still test a tiered plan. */
+/** Rep pay plan: $450 per first paid file (first payment cleared), flat in every band (Nathan, Dec 21).
+ *  Bands are kept so the simulator can still test a tiered plan. */
 export const PAY_BANDS = [
   { upTo: 20, rate: 450 },
   { upTo: 35, rate: 450 },
@@ -118,6 +118,8 @@ export function mixStats(w: Mix, cutShare = 0, cutAmt = CUT_AMOUNT) {
   return {
     avgDebt: n.reduce((a, x, i) => a + x * MID[i], 0),
     payout: n.reduce((a, x, i) => a + x * pay(i), 0),
+    // Expected buyout per first-paying file: $20,000+ files count only if the second payment also clears.
+    expected: n.reduce((a, x, i) => a + x * pay(i) * (i >= I20 ? SECOND_PAY_20K : 1), 0),
     above20: n.slice(I20).reduce((a, b) => a + b, 0),
     under10: n.slice(0, I10).reduce((a, b) => a + b, 0),
   };
@@ -147,7 +149,7 @@ export function compute(opts: {
   const paidWeek = enrollWeek * opts.clearRate; // net of first-payment failures
   const paidMonth = enrollMonth * opts.clearRate;
   const ms = mixStats(opts.mix, opts.cutShare ?? 0, opts.cutAmt ?? CUT_AMOUNT);
-  const revenue = paidMonth * ms.payout;
+  const revenue = paidMonth * ms.expected;
   const repPay = reps > 0 ? reps * repPayFor(paidMonth / reps, opts.payRates) : 0;
   const shieldFee = reps * fee * (opts.billedWeeksPerYear ?? COSTS.billedWeeksPerYear) / 12;
   const services = reps * svc;
@@ -155,7 +157,7 @@ export function compute(opts: {
   return {
     reps, enrollWeek, enrollMonth, paidWeek, paidMonth, revenue, repPay, shieldFee, services, other, fixed,
     profit: revenue - repPay - fixed,
-    avgDebt: ms.avgDebt, payoutPerFile: ms.payout, above20: ms.above20, under10: ms.under10,
+    avgDebt: ms.avgDebt, payoutPerFile: ms.expected, above20: ms.above20, under10: ms.under10,
     // Revenue lags signup by 30 to 45 days, so the first month is the fixed cost and the rep pay is not yet owed.
     firstMonthCash: -fixed,
   };
@@ -184,13 +186,18 @@ export function expectedPerpetual(debt: number, monthlyCancel: number): number {
   return t;
 }
 
+/** Expected buyout per first-paying file at a monthly cancellation rate. */
+export function expectedBuyout(debt: number, monthlyCancel: number): number {
+  return shield.buyoutPayout(debt, CS) * Math.pow(1 - monthlyCancel, shield.buyoutTriggerMonth(debt, CS) - 1);
+}
+
 /** Monthly cancellation rate at which the perpetual and the one-time buyout are worth the same. */
 export function breakEvenCancel(debt: number): number {
-  const buy = shield.buyoutPayout(debt, CS);
   let lo = 0, hi = 0.6;
   for (let i = 0; i < 50; i++) {
     const mid = (lo + hi) / 2;
-    if (expectedPerpetual(debt, mid) > buy) lo = mid; else hi = mid;
+    // A $20,000+ buyout also needs the second payment, lost if the client cancels after the first.
+    if (expectedPerpetual(debt, mid) > expectedBuyout(debt, mid)) lo = mid; else hi = mid;
   }
   return lo;
 }

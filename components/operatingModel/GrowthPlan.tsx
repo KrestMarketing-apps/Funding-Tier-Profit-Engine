@@ -508,7 +508,7 @@ export default function GrowthPlan({ inputs, setInputs, children }: {
             </div>
             <div style={card}>
               <div style={{ fontWeight: 800, fontSize: 13 }}>Debt Validation (SS)</div>
-              <div style={{ fontSize: 11.5, color: T.muted, marginBottom: 6 }}>File buyout: one lump sum once the first payment clears — (payment − $40) × 65% × 6 (× 100% × 6 on $20k+) — exposure ends there. Perpetual: 100% of net for payments 1–4, then 35% to month 36, month-by-month risk.</div>
+              <div style={{ fontSize: 11.5, color: T.muted, marginBottom: 6 }}>File buyout: one lump sum once the first payment clears, or two payments on $20k+ files — (payment − $40) × 65% × 6 (× 100% × 6 on $20k+) — exposure ends there. Perpetual: 100% of net for payments 1–4, then 35% to month 36, month-by-month risk.</div>
               <Row cols={3}>
                 <Field label="Files sold as buyout"><NumberInput value={inputs.consumerShield.buyoutSharePct} min={0} max={100} step={5} suffix="%" onChange={setBuyout} /></Field>
                 <Field label="First payment clears"><NumberInput value={inputs.survivalCurves.CS.firstPayPct} min={0} max={100} step={1} suffix="%" onChange={(v) => setSurvival('CS', v, inputs.survivalCurves.CS.steadyStateMonthlyCancelPct)} /></Field>

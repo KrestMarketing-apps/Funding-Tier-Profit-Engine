@@ -115,7 +115,7 @@ def _bars():
     out += f'<text x="{xj + 8}" y="22" font-size="15" font-weight="700" fill="#0f7a66">$20,000+: 100% (+81% jump)</text>'
     return out + '</svg>'
 P.append(page('Investment Proposal · 3', 'How Funding Tier Is Paid — Shield File Buyouts First',
- 'For the first six months Funding Tier plans to take Shield Services file buyouts to recover cash quickly: one payment per file, about a month after enrollment, once the client\'s first payment clears. Nothing is paid on a file that does not clear, and nothing here is guaranteed.',
+ 'For the first six months Funding Tier plans to take Shield Services file buyouts to recover cash quickly: one payment per file, about a month after enrollment, once the client\'s first payment clears (files of $20,000 and over need two client payments). Nothing is paid on a file that does not clear, and nothing here is guaranteed.',
  st('How One Buyout Is Calculated', 'worked example: a $17,500 file') +
  '<div class="wf">' + ''.join(f'<div class="nd" style="--c:{c}"><div class="k">{k}</div><div class="t">{t}</div><div class="d">{d}</div></div>' + ('<div class="a">›</div>' if n < 4 else '') for n, (k, t, d, c) in enumerate([
    ('Step 1 · Client pays', '$320 a month', 'Program payment, $15,000 to $19,999 of debt', 'var(--teal)'),
@@ -149,7 +149,7 @@ P.append(page('Investment Proposal · 4', 'The Team: Plans A, B, C And D',
    '<b>$1,000 per rep per 40-hour week, billed four weeks a month</b> ($16,000 a month for four). Shield hires, trains, manages and replaces the reps; no Company payroll or HR provider',
    '<b>Shield absorbs the reps\' phone minutes</b> (verbal). The Company pays credit pulls and documents ($1,500 a month) and its own system usage ($552 a month)',
    '<b>Program option:</b> Shield file buyouts for the first six months to recover cash quickly; perpetual stream later, chosen file by file',
-   '<b>$450 a paid file</b>, flat, paid only when the first payment clears (Shield\'s recommendation; it has also paid $350); paperwork kept in separate agreements (Exhibit G)',
+   '<b>$450 per first paid file</b>, flat, paid only when the first payment clears; paperwork kept in separate agreements (Exhibit G)',
    '<b>Hours:</b> 9:00 AM – 5:00 PM Eastern, no Saturdays (stated by Shield December 21; not yet in writing)'], 'b sm') + '</div>' +
  '<div class="cols c2">' +
  '<div class="card" style="--c:var(--teal)"><h3>Plan B — Egypt Closers Via CallBlade</h3><div class="sub">Referred by Shield Services · experienced in Shield enrollments</div>' + ul([
@@ -165,7 +165,7 @@ P.append(page('Investment Proposal · 4', 'The Team: Plans A, B, C And D',
  '<div class="card" style="--c:var(--purple)"><h3>Plan D — One US Closer On A Draw</h3><div class="sub">Well-vetted, virtual, any state · 30-day trial</div>' + ul([
    'A draw against commission is required so pay meets state minimum wage (Exhibit B §9)',
    f'Seat cost {M(S2S["seatCost"])} a month before commission' + math('$16.90 × 40 × 4.333 + payroll taxes'),
-   'Commission: 0.75–1.25% of enrolled debt (settlement) or $275–$400 per file (validation / resolution)',
+   'Commission: $450 per first paid file (validation), 0.75–1.25% of enrolled debt (settlement) or $275–$400 per file (resolution)',
    '<b>Program option:</b> validation first; a US closer suits larger-debt files; HR provider engaged only when this plan is used'], 'b sm') + '</div>' +
  '<div class="cols c2">' +
  '<div>' + st('Hours Of Operation') + ul([
@@ -566,7 +566,7 @@ P.append(page('Investment Proposal · 17', 'The $100,000 As Runway, And The Plan
   ['Back office (Paul pays to month 6 or the reserve, then Company expense, capped)', M(PC['backOffice'])],
  ], 'sm', ['5.2in', '1.3in'], tot=['Fixed cost a month at steady state', (M(FIXED), 'n')]) +
  ul([
-   '<b>Variable:</b> representative commission of $450 a paid file, flat, owed only when a first payment clears.',
+   '<b>Variable:</b> representative commission of $450 per first paid file, flat, owed only when a first payment clears.',
    '<b>One-time:</b> legal and set-up, a $5,000 placeholder (not quoted).',
    '<b>Not included:</b> the Manager\'s draw, taxes, growth marketing, the optional draw above, state filings or licences not yet priced, and any change in Shield\'s weekly fee, payout schedule or remittance timing.',
    '<b>Status:</b> verbal terms from Adam Robles (Shield Services); no final priced contract or agreement has been received, including Shield covering phones, dialer, CRM and call recording; none of it is in writing.'], 'b sm') + '</div></div>', doc, 17, T))
@@ -589,7 +589,7 @@ P.append(page('Investment Proposal · 18', 'Plan A Update After The December 21 
   ['Losing month, net (steady)', M(_ob['steadyNet']), M(LOS['steadyNet'])],
   ['Shield low-estimate month, net (steady)', M(_old('cutoff')['steadyNet']), M(CUT['steadyNet'])],
  ], 'sm', ['3.3in', '1.2in', '1.2in']) +
- ul([f'<b>Representative pay is the main reason the figures fell.</b> At $350 a paid file instead of $450, the Average month would net {M(_350("average"))} and the Shield low-estimate month {M(_350("cutoff"))}.'], 'b sm') +
+ ul(['<b>Representative pay is the main reason the figures fell.</b> It is now set at $450 per first paid file.'], 'b sm') +
  st('Terms Stated By Shield') + ul([
    'Phones, dialer, CRM, call recording and AI call coaching are covered by Shield',
    'Remittance weekly: stated as about the Friday of the week after the client pays. Its payout document says the 10th and 24th, so the model keeps a one-month lag until confirmed',

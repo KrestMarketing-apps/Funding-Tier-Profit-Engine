@@ -229,7 +229,7 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
             {cliffBelow && cliffAbove && oneTime && (
               <Callout tone="warn">
                 <strong>The $20,000 cliff.</strong> A file at {fmtMoney(Math.floor(cliffBelow.max))} pays {fmtMoney(cliffBelow.buyout)}; a file at {fmtMoney(cliffAbove.min)} pays {fmtMoney(cliffAbove.buyout)}.
-                The buyout rate jumps from {Math.round(cliffBelow.rate * 100)}% to {Math.round(cliffAbove.rate * 100)}%, so the shaded band is where a padded debt number is most tempting. Verify enrolled debt against the credit report on every file.
+                The buyout rate jumps from {Math.round(cliffBelow.rate * 100)}% to {Math.round(cliffAbove.rate * 100)}%, so the shaded band is where a padded debt number is most tempting. A file over the line also needs two client payments, or Shield takes the buyout back. Verify enrolled debt against the credit report on every file.
               </Callout>
             )}
           </Panel>
@@ -317,7 +317,7 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
             {oneTime ? (
               <Callout>
                 <strong>Why three programs charge $220.</strong> Programs A, B and C share the same $220 payment and differ only in how many payments the client makes: 18, 24 and 36. The client does not choose; the enrolled debt sets the program ($4,000 to $4,999 is 18 payments, $5,000 to $8,799 is 24, $8,800 to $9,999 is 36). A smaller debt finishes sooner, and more months on a larger debt keeps the payment easy to afford, which is one reason the program is easier than a settlement. The number of payments does not change our buyout, which is six months of payment in every program. It changes what the client pays in total, and it matters only if a file is on the perpetual, where the term sets how long we can be paid.
-                <br /><br />The buyout is collected once, after the first payment clears, and replaces every later payment on that file. Files under $10,000 (programs A–C) all pay the same {fmtMoney(rows[0].buyout)}, which is why the commission is lowest there.
+                <br /><br />The buyout is collected once, after the first payment clears (two payments on files of $20,000 or more), and replaces every later payment on that file. Files under $10,000 (programs A–C) all pay the same {fmtMoney(rows[0].buyout)}, which is why the commission is lowest there.
               </Callout>
             ) : (
               <Callout tone="warn">
@@ -386,7 +386,7 @@ export default function ShieldPayouts({ mode = 'admin' }: { mode?: 'admin' | 'ag
           <Charts />
 
           <div style={{ fontSize: 11.5, color: T.muted, lineHeight: 1.6, padding: '4px 2px 24px' }}>
-            Built from the Consumer Shield terms in the Operating Model ({CS.buyout.months}-month buyout, {Math.round(CS.buyout.standardRate * 100)}% under {fmtMoney(CS.buyout.highDebtMinDebt)}, {Math.round(CS.buyout.highDebtRate * 100)}% at {fmtMoney(CS.buyout.highDebtMinDebt)} and up; {fmtMoney(CS.servicingDeductionPerPayment)} servicing deduction per payment). This is an illustration, not Shield’s written schedule. Confirm bands, payments, rates, the $20,000 cliff and any clawback in writing with Shield Services.
+            Built from the Consumer Shield terms in the Operating Model ({CS.buyout.months}-month buyout, {Math.round(CS.buyout.standardRate * 100)}% under {fmtMoney(CS.buyout.highDebtMinDebt)}, {Math.round(CS.buyout.highDebtRate * 100)}% at {fmtMoney(CS.buyout.highDebtMinDebt)} and up, which needs two client payments; {fmtMoney(CS.servicingDeductionPerPayment)} servicing deduction per payment). This is an illustration, not Shield’s written schedule. Confirm bands, payments, rates, the $20,000 cliff and any clawback in writing with Shield Services.
           </div>
         </div>
       </ToolShell>

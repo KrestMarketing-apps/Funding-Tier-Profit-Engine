@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { Panel, T, fmtMoney, td, tdNum, th } from '../operatingModel/ui';
-import { MIXES, PAYOUT, PROGS, SCENARIOS, compute, repPayFor } from './model';
+import { MIXES, PAYOUT, PROGS, SCENARIOS, compute, repPayFor, SECOND_PAY_20K } from './model';
 
 // Granular charts. Every chart says what it shows, in plain words, in a heading and
 // a one-line caption, and every axis is titled. Assumptions sit under each caption.
@@ -194,8 +194,8 @@ export default function Charts() {
 
       <ChartCard
         title="Where the money goes on one paid file, by program"
-        what="Each bar is what Shield pays Funding Tier on one paid file. The grey part is the rep’s pay. The green part is what we keep. The bar gets taller at $10,000 and jumps at $20,000."
-        assume={`Rep pay is the first-band rate of ${money(repPerFile)} a file. Before the Shield fee and fixed costs.`}
+        what="Each bar is what Shield pays Funding Tier on one paid file. The grey part is the rep’s pay. The green part is what we keep. The bar gets taller at $10,000 and jumps at $20,000, where the client must make two payments."
+        assume={`Rep pay is the first-band rate of ${money(repPerFile)} a file. Before the Shield fee and fixed costs. Bars are the full buyout; monthly figures count $20,000+ files at ${Math.round(SECOND_PAY_20K * 100)}% for the second payment.`}
       >
         <Legend items={[{ name: 'Rep pay', color: '#94a3b8' }, { name: 'What we keep', color: '#0f9d8a' }]} />
         <svg viewBox={`0 0 ${barW} ${barH}`} style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label="Shield payout split between rep pay and what we keep, by program">

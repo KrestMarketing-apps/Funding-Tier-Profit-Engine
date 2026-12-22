@@ -82,7 +82,7 @@ P.append(page('Playbook · 4', 'The Sales Floor, File Quality And Closer Pay',
    'Computed by the pay engine with the monthly commission run; shown on My Deals &amp; Pay'], 'b sm') + '</div>' +
  '<div>' + st('US W-2 Closer Pay (Plan D)') + ul([
    'Draw at or above the state minimum wage for every hour (Business Plan §9); HR provider engaged at the first hire',
-   'Commission per file when it reaches its payout month and survives: validation $275–$400; settlement 0.75–1.25% of enrolled debt; resolution $275–$400',
+   'Commission per file when it reaches its payout month and survives: validation $450 per first paid file; settlement 0.75–1.25% of enrolled debt; resolution $275–$400',
    'Daily-deal bonus $50 / deal at 3+ per day, $75 at 5+; ramp: first 3 months paid at deal-month 3',
    '30-day trial: ≥ 1 deal per 8 hours by day 15, first-pay within 5 points of the floor'], 'b sm') +
  st('Owner-Operator') + ul(['No commission, SPIFF or bonus on his own files; paid by draw and performance bonus under the distribution agreement'], 'b sm') + '</div></div>', doc, 5, T, where='Exhibit C · Business Plan §8'))
@@ -126,7 +126,7 @@ P.append(page('Playbook · 6', 'Money — Monthly Close, Waterfall And Decision 
   ['Start a Tier 1 mail test', 'Reserve met and Company bank account ≥ reserve + 2 × budget', M(res + 24000) + math(f'{M(res)} + 2 × $12,000')],
   ['Distribute', 'Bank above reserve after the commission run; A/R excluded', '> ' + M(res)],
   ['Hold hiring', 'Bank under reserve 2 months, or first-pay < 50% 2 months', '< ' + M(res)],
-  ['Switch validation to buyout', 'Measured cancel > 18% (<$20k) or > 9% ($20k+)', '—'],
+  ['Switch validation to buyout', 'Measured cancel > 18% (<$20k) or > 11% ($20k+)', '—'],
  ], 'sm', ['1.4in', '2.4in', '1.3in']) + '</div></div>', doc, 7, T, where='Investment Proposal p.9 and p.12 · Term Sheet'))
 
 # 7 Compliance operations

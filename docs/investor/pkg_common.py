@@ -226,7 +226,7 @@ def shield_page(section, doc, n, total):
         ['<b>Relationship</b>', 'Shield Services (Consumer Shield) is the principal servicing and staffing partner. It is a commercial relationship: Shield holds no ownership in Funding Tier. Staffing and payout are to be two separate agreements.'],
         ['<b>Representatives</b>', 'Four at launch, hired, trained, managed and replaced by Shield. About 1.5 weeks to staff five. Shield indicates 8 to 12 seats are possible; it advises 4 to 6 in year 1, then 30% to 40% more in years 2 and 3.'],
         ['<b>Staffing fee</b>', '$1,000 per representative per week, four billed weeks a month: $16,000 for four. A fee reduction in proportion to a shortfall below about 100 enrollments a month was suggested; it is not in the figures.'],
-        ['<b>Representative pay</b>', '$450 per paid file, flat (Shield\'s recommendation; to be confirmed by the Manager).'],
+        ['<b>Representative pay</b>', '$450 per first paid file, flat, paid when the first payment clears.'],
         ['<b>Included by Shield</b>', 'Phones, dialer, CRM, call recording and coaching. All reports and calls visible to the Company. The Company pays credit pulls and documents.'],
         ['<b>Payouts to the Company</b>', 'File buyout after the first cleared client payment. Files of $20,000 and more need a second payment or the buyout is charged back. Remittance timing to be fixed in writing (described as weekly; the payout document states the 10th and 24th).'],
         ['<b>Calls and hours</b>', 'Shield supplies the calls, 9:00 AM to 5:00 PM Eastern, no Saturdays. Possible later: after-hours calls at no call cost and 75 to 80 daytime calls a day at about $2 to $3 each. Neither is in the figures.'],

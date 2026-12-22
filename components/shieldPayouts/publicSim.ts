@@ -7,6 +7,7 @@ export type PubInputs = {
   reps: number; perRepWeek: number; clearPct: number;
   feePerRepWeek: number; weeksBilled: number; servicesPerRepMonth: number;
   deduction: number; monthsMultiple: number; stdRatePct: number; highRatePct: number; cliff: number;
+  secondPayPct: number;  // share of cliff-and-up files that make the second payment required to keep the buyout
   settlementPct: number; settleMin: number; perpN: number; perpPct: number;
   cutPct: number; cutAmt: number;  // share of $270+ files whose payment is cut, and by how much
   payments: number[];   // client monthly payment per program
@@ -17,7 +18,7 @@ export const PUB_DEFAULTS: PubInputs = {
   reps: 4, perRepWeek: 5.875, clearPct: 55,
   feePerRepWeek: 1000, weeksBilled: 52, servicesPerRepMonth: 375,
   deduction: CS.servicingDeductionPerPayment, monthsMultiple: 6,
-  stdRatePct: 65, highRatePct: 100, cliff: CS.buyout.highDebtMinDebt,
+  stdRatePct: 65, highRatePct: 100, cliff: CS.buyout.highDebtMinDebt, secondPayPct: 85,
   settlementPct: 8, settleMin: 7000, perpN: 4, perpPct: 35,
   cutPct: 0, cutAmt: 50,
   payments: PROGS.map((p) => p.payment),
@@ -78,7 +79,7 @@ export function simulate(x: PubInputs) {
   const paidWeek = enrollWeek * x.clearPct / 100;
   const paidMonth = enrollMonth * x.clearPct / 100;
   const avgDebt = w.reduce((a, s, i) => a + s * MID[i], 0);
-  const payPerFile = w.reduce((a, s, i) => a + s * blendedPayoutFor(i, x), 0);
+  const payPerFile = w.reduce((a, s, i) => a + s * blendedPayoutFor(i, x) * (PROGS[i].min >= x.cliff ? x.secondPayPct / 100 : 1), 0);
   const revenue = paidMonth * payPerFile;
   const shieldFee = x.reps * x.feePerRepWeek * x.weeksBilled / 12;
   const services = x.reps * x.servicesPerRepMonth;
@@ -121,6 +122,7 @@ export function parseInputs(q: Record<string, string | string[] | undefined>): P
     stdRatePct: PUB_DEFAULTS.stdRatePct,
     highRatePct: PUB_DEFAULTS.highRatePct,
     cliff: PUB_DEFAULTS.cliff,
+    secondPayPct: num(g('p2'), base.secondPayPct, 0, 100),
     settlementPct: PUB_DEFAULTS.settlementPct,
     settleMin: PUB_DEFAULTS.settleMin,
     perpN: num(g('pn'), base.perpN, 0, 60),

@@ -57,7 +57,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
   const r = simulate(x);
   const qs = new URLSearchParams();
   const add = (k: string, v: number) => qs.set(k, String(+v.toFixed(4)));
-  add("reps", x.reps); add("wk", x.perRepWeek); add("clear", x.clearPct); add("fee", x.feePerRepWeek); add("wkb", x.weeksBilled); add("svc", x.servicesPerRepMonth);
+  add("reps", x.reps); add("wk", x.perRepWeek); add("clear", x.clearPct); add("fee", x.feePerRepWeek); add("wkb", x.weeksBilled); add("svc", x.servicesPerRepMonth); add("p2", x.secondPayPct);
   add("cut", x.cutPct); add("cuta", x.cutAmt); add("pn", x.perpN); add("pp", x.perpPct);
   PROGS.forEach((_, i) => { add("m" + i, x.mix[i]); });
   const link = "?" + qs.toString();
@@ -77,7 +77,7 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
     ["Net paid files a week", f1(r.paidWeek), "Gross × success rate"],
     ["Net paid files a month", f1(r.paidMonth), "Net a week × 52 ÷ 12. These earn the buyout"],
     ["Average enrolled debt (estimate)", $(r.avgDebt), "Uses the middle of each program's range"],
-    ["Shield pays us a month", $(r.revenue), "Net paid files × buyout per file"],
+    ["Shield pays us a month", $(r.revenue), "Net paid files × buyout per file; $20,000+ files count only with a second payment"],
     ["We pay Shield a month", "-" + $(r.shieldFee), `${x.reps} reps × ${$(x.feePerRepWeek)} a week × ${x.weeksBilled} weeks ÷ 12`],
     ["Credit reports and documents", "-" + $(r.services), `${x.reps} reps × ${$(x.servicesPerRepMonth)} a month`],
     ["Left to cover our own costs", $(r.leftForOurCosts), "Before our rep pay and overhead, which are not shown here"],
@@ -175,6 +175,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 }}>
           <Field label="Shield fee per rep per completed 40-hour week ($)" name="fee" value={x.feePerRepWeek} hint={`That is ${$(x.feePerRepWeek / 40)} per rep hour`} />
           <Field label="Weeks billed per year" name="wkb" value={x.weeksBilled} hint="48 = four billed weeks a month" />
+          <Field label="$20,000+ files that make the second payment (%)" name="p2" value={x.secondPayPct} hint="Files of $20,000 and up need two client payments to earn the buyout" />
           <Field label="Credit reports and documents per rep per month ($)" name="svc" value={x.servicesPerRepMonth} />
           <Field label="Files with a client payment of $270 or more that are cut (%)" name="cut" value={x.cutPct} hint="Those programs may be adjusted down. 0 means none. Every file is assumed bought out" />
           <Field label="Amount each cut payment drops ($)" name="cuta" value={x.cutAmt} hint="Lowers the buyout. See the payment cut table below" />
@@ -289,7 +290,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
         </table>
       </div>
       <p style={{ fontSize: 11.5, color: MUTED, lineHeight: 1.55, marginTop: 8 }}>
-        Reading it: on a $15,000 file (program E) the buyout pays about 3.9 months of full payments in one lump, which a revenue-share file would take until payment 4 to match, so the lump is paid roughly 3 months (91 days) ahead. At $20,000 and up the buyout is 6 full months of payment and a revenue-share file needs 10 payments, so the lump is paid about 9 months (274 days) ahead. The cost is the rest of the program: the revenue share keeps paying if the client does, and stops if the client cancels.
+        Reading it: on a $15,000 file (program E) the buyout pays about 3.9 months of full payments in one lump, which a revenue-share file would take until payment 4 to match, so the lump is paid roughly 3 months (91 days) ahead. At $20,000 and up the buyout is 6 full months of payment and a revenue-share file needs 10 payments, so the lump is paid about 9 months (274 days) ahead, after the client's second payment, which files of $20,000 and up require. The cost is the rest of the program: the revenue share keeps paying if the client does, and stops if the client cancels.
       </p>
 
       </section>

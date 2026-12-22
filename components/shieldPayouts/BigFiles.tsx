@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { Callout, Field, NumberInput, Panel, Row, T, fmtMoney, td, tdNum, th } from '../operatingModel/ui';
-import { CS, PROGS, PAYOUT, breakEvenCancel, expectedPerpetual } from './model';
+import { CS, PROGS, PAYOUT, breakEvenCancel, expectedBuyout, expectedPerpetual } from './model';
 import { shield } from '../operatingModel/backends';
 
 // Policy for the largest files. A file of $50,000 or more pays a $3,480 buyout, but
@@ -54,7 +54,7 @@ export default function BigFiles() {
       </div>
 
       <Callout>
-        <strong>Reading it.</strong> On the perpetual we are paid 100% of (payment − $40) on payments 1 to 4, then 35% until the program ends. The buyout is paid once. A $50,000 file on the perpetual earns more than the buyout once the client makes 10 payments. In expected terms, the perpetual wins if fewer than about {(breakEvenCancel(50000) * 100).toFixed(0)}% of clients cancel each month, and the buyout wins if more do. Month one on the perpetual still pays $580 on a $50,000 file, which covers the rep commission, so it does not create a cash problem.
+        <strong>Reading it.</strong> On the perpetual we are paid 100% of (payment − $40) on payments 1 to 4, then 35% until the program ends. The buyout is paid once, and on a file of $20,000 or more only after two client payments clear. A $50,000 file on the perpetual earns more than the buyout once the client makes 10 payments. In expected terms, the perpetual wins if fewer than about {(breakEvenCancel(50000) * 100).toFixed(0)}% of clients cancel each month, and the buyout wins if more do. Month one on the perpetual still pays $580 on a $50,000 file, which covers the rep commission, so it does not create a cash problem.
       </Callout>
 
       <Row cols={3} style={{ marginTop: 12 }}>
@@ -72,8 +72,8 @@ export default function BigFiles() {
           </thead>
           <tbody>
             <tr>
-              <td style={td}>One-time buyout</td>
-              {BIG.map((p) => <td key={p.code} style={tdNum}>{fmtMoney(PAYOUT[PROGS.indexOf(p)])}</td>)}
+              <td style={td}>Expected buyout (needs two payments)</td>
+              {BIG.map((p) => <td key={p.code} style={tdNum}>{fmtMoney(expectedBuyout(p.min, cancel / 100))}</td>)}
             </tr>
             <tr>
               <td style={td}>Expected perpetual</td>
@@ -82,7 +82,7 @@ export default function BigFiles() {
             <tr>
               <td style={{ ...td, fontWeight: 800 }}>Better choice</td>
               {BIG.map((p) => {
-                const perp = expectedPerpetual(p.min, cancel / 100) > PAYOUT[PROGS.indexOf(p)];
+                const perp = expectedPerpetual(p.min, cancel / 100) > expectedBuyout(p.min, cancel / 100);
                 return <td key={p.code} style={{ ...tdNum, fontWeight: 800, color: perp ? T.good : T.warn }}>{perp ? 'Perpetual' : 'Buyout'}</td>;
               })}
             </tr>

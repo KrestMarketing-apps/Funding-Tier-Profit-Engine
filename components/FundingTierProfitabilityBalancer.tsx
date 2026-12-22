@@ -23,7 +23,7 @@ import { CONSUMER_SHIELD, DEFAULT_ASSUMPTIONS } from "./fundingTierEngine";
 export type CsPayoutOption = "perpetual" | "buyout";
 
 const CS_BUYOUT = DEFAULT_ASSUMPTIONS.consumerShield.buyout;
-/** Enrollment File Buyout advance — (payment − $40) × 65% × 6, or × 100% × 6 at $20k+. */
+/** Enrollment File Buyout advance — (payment − $40) × 65% × 6, or × 100% × 6 at $20k+ (two client payments). */
 function csBuyoutPayout(debt: number) {
   return debt >= 4000 ? CONSUMER_SHIELD.buyoutPayout(debt, DEFAULT_ASSUMPTIONS) : 0;
 }
@@ -356,12 +356,14 @@ function analyzeDeal(a: DealAnalysisArgs): DealAnalysis {
   // on the same basis as Level Debt's 8%: a file whose first payment cleared.
   const csBuy       = prog ? round2(csBuyoutPayout(debt)) : 0;
   const csIsBuy     = a.csPayout === "buyout";
-  const csBuyScore  = csBuy * (1 + urgencyBias * 0.6);
+  // $20k+ files need the second payment too: Shield's figure is that about 85% make it.
+  const csBuyExp    = round2(csBuy * (debt >= CS_BUYOUT.highDebtMinDebt ? 0.85 : 1));
+  const csBuyScore  = csBuyExp * (1 + urgencyBias * 0.6);
 
   const cs = {
     key: "CS" as const, name: csIsBuy ? `${BACKEND_META.CS.name} (Buyout)` : BACKEND_META.CS.name,
     payoutOption: a.csPayout, buyoutPayout: csBuy, buyoutRate: csBuyoutRate(debt),
-    perpetualExpected: csExpected, perpetualNet: round2(csExpected - csRep), buyoutNet: round2(csBuy - csRep),
+    perpetualExpected: csExpected, perpetualNet: round2(csExpected - csRep), buyoutNet: round2(csBuyExp - csRep),
     perpetualFull: csFull, perpetualBreakEven: csBE, perpetualLiabilityClear: csBE !== null ? csBE + 4 : null,
     eligible: !!prog,
     ineligibleReason: prog ? "" : "Consumer Shield requires at least $4,000 in enrolled debt.",
@@ -370,7 +372,7 @@ function analyzeDeal(a: DealAnalysisArgs): DealAnalysis {
     revAfter2: csRev2, revAfter4: csRev4,
     revAtHalf: prog ? csRevenueAt(Math.max(1, Math.floor(csTerm * 0.5)), csNet, csTerm) : 0,
     breakEvenRefMonth: csBERef, breakEvenRefRevenue: csRevBE,
-    expectedRevenue: csIsBuy ? csBuy : csExpected, fullRevenue: csIsBuy ? csBuy : csFull,
+    expectedRevenue: csIsBuy ? csBuyExp : csExpected, fullRevenue: csIsBuy ? csBuy : csFull,
     adjustedScore: prog ? (csIsBuy ? csBuyScore : csScoreRaw) : -1,
     breakEvenMonth: csIsBuy ? (prog && csBuy >= ldRev ? 1 : null) : csBE,
     liabilityClearMonth: csIsBuy ? (prog ? 1 : null) : (csBE !== null ? csBE + 4 : null),
@@ -378,7 +380,7 @@ function analyzeDeal(a: DealAnalysisArgs): DealAnalysis {
     timeline: csTimeline,
     effective: csEff,
     repCost: csRep,
-    netRevenue: round2((csIsBuy ? csBuy : csExpected) - csRep),
+    netRevenue: round2((csIsBuy ? csBuyExp : csExpected) - csRep),
   };
 
   // ── Elite Legal Practice / Legacy Capital ─────────────────
@@ -906,7 +908,7 @@ function PayoutCatchUp({ analysis }: { analysis: DealAnalysis }) {
       total: ld.fullRevenue, paidAs: "8% of enrolled debt, once", cash: "Once — 20th of Month 3",
       clear: "After Payment 2", tl: [] },
     { id: "CSB", name: "Consumer Shield", tag: "File buyout", color: FT_BLUE, eligible: cs.eligible, oneTime: true,
-      total: cs.buyoutPayout, paidAs: `Net payment × ${Math.round(cs.buyoutRate * 100)}% × 6, once`, cash: "Once — ~1 month after Payment 1 clears",
+      total: cs.buyoutPayout, paidAs: `Net payment × ${Math.round(cs.buyoutRate * 100)}% × 6, once`, cash: cs.buyoutRate >= 1 ? "Once — ~1 month after Payment 2 clears" : "Once — ~1 month after Payment 1 clears",
       clear: "Clawback terms not stated in payout schedule", tl: [] },
     { id: "CSP", name: "Consumer Shield", tag: "Perpetuity", color: FT_BLUE, eligible: cs.eligible, oneTime: false,
       total: cs.perpetualFull, paidAs: `100% of net Mo 1–4, then 35% · ${cs.term} mo`, cash: "Monthly, ~1 month behind each payment",
@@ -2271,7 +2273,7 @@ export default function FundingTierProfitabilityBalancer({ mode = "admin" }: { m
             {(["perpetual", "buyout"] as const).map(o => (
               <button key={o} type="button" onClick={() => setCsPayout(o)}
                 title={o === "buyout"
-                  ? "Enrollment File Buyout — one advance once Payment 1 clears: (payment − $40) × 65% × 6, or × 100% × 6 at $20k+"
+                  ? "Enrollment File Buyout — one advance once Payment 1 clears (Payments 1 and 2 at $20k+): (payment − $40) × 65% × 6, or × 100% × 6 at $20k+"
                   : "Monthly perpetuity — 100% of net payment months 1–4, then 35% for the rest of the term"}
                 style={{ padding:"6px 10px", borderRadius:7, fontSize:11.5, fontWeight:800, cursor:"pointer",
                   border:`1px solid ${csPayout === o ? "#2dd4bf" : "rgba(255,255,255,0.22)"}`,
@@ -2480,7 +2482,7 @@ export default function FundingTierProfitabilityBalancer({ mode = "admin" }: { m
               <MetricCard title="File Buyout" highlight={deal.cs.eligible && csPayout === "buyout"}
                 value={deal.cs.eligible ? money.format(deal.cs.buyoutPayout) : "N/A"}
                 inlineTag={deal.cs.eligible && deal.debtAmount > 0 ? `${(deal.cs.buyoutPayout / deal.debtAmount * 100).toFixed(2)}% of debt` : undefined}
-                tooltip={`Enrollment File Buyout: ${money.format(deal.cs.netPayment)} net × ${Math.round(deal.cs.buyoutRate * 100)}% × 6 = ${money.format(deal.cs.buyoutPayout)}, paid once the first month's payment (or both split payments) clears. Replaces every perpetuity payment on the file.`} />
+                tooltip={`Enrollment File Buyout: ${money.format(deal.cs.netPayment)} net × ${Math.round(deal.cs.buyoutRate * 100)}% × 6 = ${money.format(deal.cs.buyoutPayout)}, paid once the first month's payment (or both split payments) clears; files of $20k+ need two months to clear. Replaces every perpetuity payment on the file.`} />
               <MetricCard title="Perpetual — Expected"
                 value={deal.cs.eligible ? money.format(deal.cs.perpetualExpected) : "N/A"}
                 inlineTag={deal.cs.eligible && deal.debtAmount > 0 ? `${(deal.cs.perpetualExpected / deal.debtAmount * 100).toFixed(2)}% of debt` : undefined}
@@ -2517,7 +2519,7 @@ export default function FundingTierProfitabilityBalancer({ mode = "admin" }: { m
         <Accordion title="Consumer Shield Revenue Milestones" defaultOpen={true} accent={FT_BLUE} badge="Hover dots for detail">
           {csPayout === "buyout" && (
             <div style={{ fontSize:12.5, color:"#1552a8", background:"#dbeafe", border:"1px solid #bfdbfe", borderRadius:8, padding:"8px 11px", marginBottom:12 }}>
-              File buyout selected — this file would be bought out for <strong>{money.format(deal.cs.buyoutPayout)}</strong> once Payment 1 clears.
+              File buyout selected — this file would be bought out for <strong>{money.format(deal.cs.buyoutPayout)}</strong> once Payment 1 clears (two payments on $20k+ files).
               The curve below is the perpetuity it replaces.
             </div>
           )}

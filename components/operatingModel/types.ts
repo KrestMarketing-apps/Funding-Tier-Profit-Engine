@@ -361,6 +361,8 @@ export interface ShieldBuyoutTerms {
   highDebtRate: number;
   highDebtMinDebt: number;
   triggerDealMonth: number;
+  /** $20k+ files need two client payments. Defaults to 2 when absent from saved inputs. */
+  highDebtTriggerDealMonth?: number;
 }
 
 export interface LegacyBand { code: string; min: number; max: number; total: number }

@@ -36,13 +36,16 @@ export default function ElectionPlanner({ inputs }: { inputs: ModelInputs }) {
       for (let m = 1; m <= prog.term; m++) t += ((s[m] ?? 0) / (s[1] || 1)) * shield.perpetualRevenueForDealMonth(debt, m, inputs.consumerShield);
       return t;
     };
-    let lo = 0, hi = 80; for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (expected(mid) > buyout) lo = mid; else hi = mid; }
+    // $20k+ buyouts need the second payment too, so their expected value falls with cancellation.
+    const need = shield.buyoutTriggerMonth(debt, inputs.consumerShield);
+    const buyExp = (c: number) => { const s = curve(c, need + 1); return buyout * (s[need] ?? 0) / (s[1] || 1); };
+    let lo = 0, hi = 80; for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (expected(mid) > buyExp(mid)) lo = mid; else hi = mid; }
     const s = curve(cancel, prog.term + 2); let cum = 0, cross = 0;
-    for (let m = 1; m <= prog.term; m++) { cum += ((s[m] ?? 0) / (s[1] || 1)) * shield.perpetualRevenueForDealMonth(debt, m, inputs.consumerShield); if (!cross && cum >= buyout) cross = m; }
+    for (let m = 1; m <= prog.term; m++) { cum += ((s[m] ?? 0) / (s[1] || 1)) * shield.perpetualRevenueForDealMonth(debt, m, inputs.consumerShield); if (!cross && cum >= buyExp(cancel)) cross = m; }
     const perp = expected(cancel), down = expected(Math.max(cancel, 15)), up = expected(Math.min(cancel, 6));
     const per100k = 100000 / debt;
-    return { debt, payment: prog.payment, rep, buyout, full, perp, down, up, breakeven: lo, cross, buyoutNet: buyout - rep, perpNet: perp - rep,
-      buyoutPer100k: (buyout - rep) * per100k, perpPer100k: (perp - rep) * per100k, rate: shield.buyoutRate(debt, inputs.consumerShield) };
+    return { debt, payment: prog.payment, rep, buyout, full, perp, down, up, breakeven: lo, cross, buyoutNet: buyExp(cancel) - rep, perpNet: perp - rep,
+      buyoutPer100k: (buyExp(cancel) - rep) * per100k, perpPer100k: (perp - rep) * per100k, rate: shield.buyoutRate(debt, inputs.consumerShield) };
   };
   const elpRow = (debt: number) => {
     const term = legacy.getMaxTerm(debt, inputs.legacy); if (!term) return null;

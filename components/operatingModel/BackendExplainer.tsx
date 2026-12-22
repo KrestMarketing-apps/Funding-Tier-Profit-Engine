@@ -61,14 +61,15 @@ function buildDeal(id: ColId, inputs: ModelInputs, debt: number): Deal {
     const p = shield.getProgram(debt, t);
     const pay = shield.buyoutPayout(debt, t);
     const rate = shield.buyoutRate(debt, t);
-    add(t.buyout.triggerDealMonth, pay);
+    const trigger = shield.buyoutTriggerMonth(debt, t);
+    add(trigger, pay);
     return {
       id, name: BRANDS.CS.name, option: 'File buyout', oneTime: true,
       eligible: !!p && debt >= t.minDebt, minDebt: t.minDebt,
       howPaid: p
-        ? `One payment: (${fmtMoney(p.payment)} − ${fmtMoney(t.servicingDeductionPerPayment)}) × ${fmtPct(rate * 100, 0)} × ${t.buyout.months} months, after the first payment clears`
+        ? `One payment: (${fmtMoney(p.payment)} − ${fmtMoney(t.servicingDeductionPerPayment)}) × ${fmtPct(rate * 100, 0)} × ${t.buyout.months} months, after ${trigger > 1 ? 'the first two client payments clear' : 'the first payment clears'}`
         : '—',
-      cash, total: pay, firstCash: t.buyout.triggerDealMonth + lag, lastCash: t.buyout.triggerDealMonth + lag,
+      cash, total: pay, firstCash: trigger + lag, lastCash: trigger + lag,
     };
   }
 
