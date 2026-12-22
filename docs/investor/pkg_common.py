@@ -218,3 +218,20 @@ def write(name, title, pages):
 def draw_paid(net, draw):
     """Manager draw paid in a month: only if net profit after the draw is at least $5,000 (Exhibit A test)."""
     return draw if net - draw >= 5000 else 0
+
+
+def shield_page(section, doc, n, total):
+    """Strategic partner summary shared by the Term Sheet, Business Plan and Playbook (terms as of the Dec 21, 2026 call)."""
+    body = table([('Area', ''), ('Current understanding (verbal, not signed)', '')], [
+        ['<b>Relationship</b>', 'Shield Services (Consumer Shield) is the principal servicing and staffing partner. It is a commercial relationship: Shield holds no ownership in Funding Tier. Staffing and payout are to be two separate agreements.'],
+        ['<b>Representatives</b>', 'Four at launch, hired, trained, managed and replaced by Shield. About 1.5 weeks to staff five. Shield indicates 8 to 12 seats are possible; it advises 4 to 6 in year 1, then 30% to 40% more in years 2 and 3.'],
+        ['<b>Staffing fee</b>', '$1,000 per representative per week, four billed weeks a month: $16,000 for four. A fee reduction in proportion to a shortfall below about 100 enrollments a month was suggested; it is not in the figures.'],
+        ['<b>Representative pay</b>', '$450 per paid file, flat (Shield\'s recommendation; to be confirmed by the Manager).'],
+        ['<b>Included by Shield</b>', 'Phones, dialer, CRM, call recording and coaching. All reports and calls visible to the Company. The Company pays credit pulls and documents.'],
+        ['<b>Payouts to the Company</b>', 'File buyout after the first cleared client payment. Files of $20,000 and more need a second payment or the buyout is charged back. Remittance timing to be fixed in writing (described as weekly; the payout document states the 10th and 24th).'],
+        ['<b>Calls and hours</b>', 'Shield supplies the calls, 9:00 AM to 5:00 PM Eastern, no Saturdays. Possible later: after-hours calls at no call cost and 75 to 80 daytime calls a day at about $2 to $3 each. Neither is in the figures.'],
+        ['<b>Client care</b>', 'Call within 24 hours of enrollment and two to three times before the first payment. The client stays with the Company until the first payment.'],
+        ['<b>Disclosed matters</b>', 'Shield reports three TCPA matters in two years, settled at Shield\'s cost. Indemnity to be written into the agreement.'],
+        ['<b>Required before launch</b>', 'Written fee, billing, representative pay, payout and chargeback schedule, replacement, exit, indemnity, data access and non-solicitation of Company clients. Without written terms the Company moves to Plan B, C or D.'],
+    ], 'sm', ['2in', '7.7in'])
+    return page(section, 'Strategic Partner — Shield Services', 'The initial set-up behind the projections. Terms are as discussed through December 21, 2026; no final priced contract has been received.', body, doc, n, total)

@@ -17,9 +17,9 @@ Q.append(page('Exhibit A · 1', 'The Securities, The Price And The Money',
   ('Investor', 'Paul Dillenback, directly or through an investment entity wholly owned by him.'),
   ('Securities', 'Membership interests representing thirty percent (30%) of all membership interests on a fully issued basis; the founder, Nathan Pottish, holds seventy percent (70%).'),
   ('Purchase price', 'One hundred thousand dollars ($100,000), <b>paid once, in full at closing</b>, with the full 30% issued at closing. Capital not yet deployed is held in the Company\'s high-yield interest-bearing account.'),
-  ('Use of proceeds', 'Launch roster (three offshore closers at $12 / hour, or the Plan C / Plan D alternatives in the Business Plan), purchased live transfers at $14 per call, software and telephony, legal and accounting costs of the transaction, insurance, and the first direct-mail test once the operating reserve is met.'),
+  ('Use of proceeds', 'Initial set-up (Plan A): four representatives supplied by Shield Services at $16,000 a month with Shield supplying the calls, credit pulls and documents, the Company\'s system, legal and accounting costs of the transaction, insurance, and the first direct-mail test once the operating reserve is met. Plans B, C and D in the Business Plan are fallbacks if Shield terms are not agreed in writing.'),
   ('Distributions (waterfall)', 'Available cash is applied each month in this order:' + ol([
-    'Operating costs, including US-based closer commissions, offshore performance bonuses and clawbacks, and marketing within budget;',
+    'Operating costs, including the Shield staffing fee and representative pay, US-based closer commissions, offshore performance bonuses and clawbacks, and marketing within budget;',
     'An operating reserve equal to six months of operating overhead plus a chargeback buffer sized on trailing-twelve-month commission paid, held in the high-yield account;',
     'Quarterly tax distributions to each member equal to the member\'s allocated taxable income multiplied by an assumed combined rate set by the Company\'s accountant;',
     'The Manager\'s draw (below);',
@@ -28,6 +28,8 @@ Q.append(page('Exhibit A · 1', 'The Securities, The Price And The Money',
     'Thereafter seventy percent (70%) to the founder and thirty percent (30%) to the Investor, with the Manager\'s performance bonus paid quarterly from distributable profit above $20,000 per month.'])),
   ('Accounts', 'Operating reserve and undistributed proceeds are held in a high-yield, interest-bearing business account; the operating account holds about one month of spend. Interest earned belongs to the Company.'),
  ]), doc, 2, T))
+
+Q.append(shield_page('Exhibit A · 1A', doc, 3, T))
 
 Q.append(page('Exhibit A · 2', 'Compensation, Buyback And Continuity',
  'How the Manager is paid, the founder\'s options to buy back part of the Investor\'s interest, and what happens to each member\'s interest on death, disability or a decision to sell.',
@@ -111,9 +113,10 @@ Q.append(page('Exhibit A · 5', 'Rights, Services, Confidentiality And Closing',
 
 # Exhibit C — compensation schedule
 Q.append(page('Exhibit C', 'Compensation Schedule',
- 'Who is paid what, from which money, and when. Only US-based W-2 closers earn commission from a file\'s payout; offshore closers are paid hourly plus a KPI bonus; the Manager is paid through the distribution agreement.',
+ 'Who is paid what, from which money, and when. Shield-supplied representatives (Plan A) and US-based W-2 closers earn per-file pay; offshore closers are paid hourly plus a KPI bonus; the Manager is paid through the distribution agreement.',
  table([('Role', ''), ('Base pay', ''), ('Variable pay', ''), ('Paid from / when', ''), ('Not paid', '')], [
   ['<b>Owner-operator / Manager</b> (Nathan Pottish)', 'Draw $10,000 / mo in profitable months; $12,500 after 3 consecutive profitable months', '10% of distributable profit above $20,000 / mo, quarterly, after investor payback; 70% member share', 'Distribution agreement — steps 4, 6 and 7 of the waterfall', 'No commission, SPIFF, bonus or override on files he closes'],
+  ['<b>Shield-supplied representative</b> (Plan A, initial set-up)', '$1,000 per representative per week to Shield, four billed weeks a month', '$450 per paid file, flat', 'Shield invoice and commission run', 'Files that never make a first payment'],
   ['<b>Offshore / BPO closer</b> (Egypt, CallBlade; or Plan C vendor)', '$12 / hour, 40 hours / week, 3-seat minimum' + math('$12 × 40 × 4.333 = $2,080 / mo'), '<b>Performance bonus 3–6% of monthly hourly pay</b> (plan default 4.5%), earned on monthly KPIs — deal quality (first-pay rate), hours, attentiveness (QC score) — and paid as a flat % of the revenue the closer generated' + math('$2,080 × 4.5% = $94 / mo at target'), 'Vendor invoice, monthly, from operating costs (step 1)', 'No commission on enrolled debt; no override'],
   ['<b>US-based W-2 closer</b> (Plan D, or later hires)', 'Draw / hourly at or above state minimum wage for every hour (California $16.90)' + math('$16.90 × 40 × 4.333 ≈ $2,929 / mo incl. payroll taxes'), 'Commission per file, paid when the file reaches its payout month and survives: settlement 0.75–1.25% of enrolled debt by monthly volume tier; validation $275 ($15k band) to $400 ($25k); resolution $275–$400; daily-deal bonus $50 / deal at 3+ per day, $75 at 5+', 'Commission run after remittance reconciliation; clawed back if the file fails before payout', 'Commission on files that never make a first payment'],
   ['<b>Team lead</b> (added at the 4th closer)', '$22–$26 / hour, US W-2', 'Override 0.1–0.25% of enrolled volume closed by the team', 'Payroll + monthly commission run', 'Override on the Manager\'s own files'],
