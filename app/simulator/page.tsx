@@ -1,10 +1,14 @@
+import { cookies } from "next/headers";
+import { COOKIE, readSession } from "../../lib/session";
 import { PROGS, MID } from "../../components/shieldPayouts/model";
 import { CUT_MIN, PRESETS, PUB_DEFAULTS, advanceFor, cutPayoutFor, parseInputs, payoutAtDebt, payoutFor, pctRange, simulate, type PubInputs } from "../../components/shieldPayouts/publicSim";
 
 // Public and server-rendered: no login, no client JavaScript. Every variable is a form
 // field and the result is a normal URL, so a scenario is a link and the browser's
 // Print command saves it as a PDF. It shows only what Shield pays Funding Tier and
-// what Funding Tier pays Shield. Funding Tier's own rep pay and other costs are not here.
+// what Funding Tier pays Shield. The one exception is rep commission, which is rendered
+// only for a signed-in admin and never reaches anyone else's browser.
+const REP_COMMISSION = 450;
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Shield Services In-House Reps: Scenario Simulator", robots: { index: false, follow: false } };
 
@@ -52,7 +56,14 @@ function PctChart({ x }: { x: PubInputs }) {
   );
 }
 
-export default function Page({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+// This path is open in middleware, so the session cookie is verified here.
+async function isAdmin(): Promise<boolean> {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) return false;
+  return (await readSession(cookies().get(COOKIE)?.value, secret))?.role === "admin";
+}
+
+export default async function Page({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   const x = parseInputs(searchParams);
   const r = simulate(x);
   const qs = new URLSearchParams();
@@ -60,6 +71,16 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
   add("reps", x.reps); add("wk", x.perRepWeek); add("clear", x.clearPct); add("fee", x.feePerRepWeek); add("wkb", x.weeksBilled); add("svc", x.servicesPerRepMonth); add("p2", x.secondPayPct);
   add("cut", x.cutPct); add("cuta", x.cutAmt); add("pn", x.perpN); add("pp", x.perpPct);
   PROGS.forEach((_, i) => { add("m" + i, x.mix[i]); });
+  const admin = await isAdmin();
+  const asShield = admin && searchParams.view === "shield";
+  const internal = admin && !asShield;
+  const rcRaw = Number(typeof searchParams.rc === "string" && searchParams.rc !== "" ? searchParams.rc : REP_COMMISSION);
+  const rc = Number.isFinite(rcRaw) && rcRaw >= 0 ? Math.min(rcRaw, 100000) : REP_COMMISSION;
+  // Commission is owed on every file whose first payment clears. On files at the cliff and up it is
+  // taken back from the rep when the second payment never completes.
+  const commFiles = r.paidMonth * (1 - r.above20 * (1 - x.secondPayPct / 100));
+  const repPay = commFiles * rc;
+  const afterRep = r.leftForOurCosts - repPay;
   const link = "?" + qs.toString();
   const mixSum = x.mix.reduce((a, b) => a + b, 0);
 
@@ -70,6 +91,11 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
     ["We pay Shield a month", "-" + $(r.shieldFee + r.services), `${x.reps} reps, fee plus documents`],
     ["Left to cover our own costs", $(r.leftForOurCosts), "Before our rep pay and overhead", r.leftForOurCosts < 0],
   ];
+
+  if (internal) {
+    kpis[3] = ["Rep commission a month", "-" + $(repPay), `${$(rc)} per first paid file`];
+    kpis.push(["Left after rep pay", $(afterRep), "Before overhead", afterRep < 0]);
+  }
 
   const tiles: [string, string, string?][] = [
     ["Gross enrollments a week", f1(r.enrollWeek), "Files signed, before first-payment failures"],
@@ -85,6 +111,13 @@ export default function Page({ searchParams }: { searchParams: Record<string, st
     ["Debt settlement would pay on the same debt", r.settleEligible ? pc(x.settlementPct / 100, 1) : "Not eligible", r.settleEligible ? `${$(r.settlementPerFile)} a file, against ${$(r.payPerFile)} here` : `Average debt is under the ${$(x.settleMin)} settlement minimum, so only this program fits`],
     ["Share of paid files at the cliff or above", pc(r.above20, 0), `${$(x.cliff)} of enrolled debt and up`],
   ];
+  if (internal) {
+    tiles.splice(9, 0,
+      ["Rep commission a month", "-" + $(repPay), `${f1(commFiles)} files × ${$(rc)}, after ${$(x.cliff)}+ clawbacks`],
+      ["Left after rep commission", $(afterRep), "Before overhead"],
+    );
+    tiles[8] = ["Left to cover our own costs", $(r.leftForOurCosts), "Before rep pay and overhead"];
+  }
 
   return (
     <div className="ft">
@@ -149,10 +182,10 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
             Please check every payment, rate, fee and the buyout rule against what Shield actually pays. These are estimates, not Shield&rsquo;s written schedule.
           </p>
           <div className="pills noprint">
-            {PRESETS.map((p) => <a key={p.key} href={`?s=${p.key}`} title={p.blurb} className={"pill" + (activeKey === p.key ? " on" : "")}>{p.name}</a>)}
+            {PRESETS.map((p) => <a key={p.key} href={`?s=${p.key}${asShield ? "&view=shield" : ""}`} title={p.blurb} className={"pill" + (activeKey === p.key ? " on" : "")}>{p.name}</a>)}
             <a href="?" className="pill">Reset</a>
           </div>
-          <div className="kpis">
+          <div className="kpis" style={internal ? { gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))" } : undefined}>
             {kpis.map(([l, v, h, w]) => (
               <div key={l} className={"kpi" + (w ? " warn" : "")}><div className="l">{l}</div><div className="v mono">{v}</div><div className="h">{h}</div></div>
             ))}
@@ -160,8 +193,21 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
         </div>
       </header>
       <main className="body">
+      {admin && (
+        <div className="noprint card" style={{ fontSize: 12.5, lineHeight: 1.55, borderColor: "#fcd34d", background: "#fffbeb" }}>
+          {internal
+            ? <><b>Internal view.</b> Rep commission shows because you are signed in as admin. Visitors who are not signed in do not see it. Switch views before you screen-share or save a PDF for Shield. <a href={link + "&view=shield"}>Show what Shield sees</a></>
+            : <><b>Shield view.</b> Rep commission is hidden. <a href={link}>Back to internal view</a></>}
+        </div>
+      )}
 
       <form method="get" className="noprint card">
+        {asShield && <input type="hidden" name="view" value="shield" />}
+        {internal && (
+          <div style={{ maxWidth: 260, marginBottom: 12 }}>
+            <Field label="Rep commission per first paid file ($)" name="rc" value={rc} hint="Internal. Not shown to Shield" />
+          </div>
+        )}
         <div className="terms">
           Terms used: the buyout is (client payment − {$(x.deduction)} servicing) × {x.monthsMultiple} months × {x.stdRatePct}% under {$(x.cliff)} of enrolled debt and {x.highRatePct}% at {$(x.cliff)} and up, paid once, after the first payment clears. Debt settlement is compared at {x.settlementPct}% of enrolled debt, from {$(x.settleMin)}. These are fixed on this page. Please tell us if any of them is wrong.
         </div>
@@ -206,7 +252,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
           <a href={link} style={{ fontSize: 12, color: MUTED }}>Permanent link to these numbers</a>
         </div>
       </form>
-      <script dangerouslySetInnerHTML={{ __html: `(function(){var ins=[].slice.call(document.querySelectorAll('.mixin')),t=document.getElementById('mixtotal');function tot(){return ins.reduce(function(a,e){return a+(+e.value||0)},0)}function show(){var s=tot();t.textContent='Now: '+Math.round(s*100)/100+'%, '+Math.max(0,Math.round((100-s)*100)/100)+'% left.';t.style.color=s>=99.995?'#0f766e':'#b45309'}ins.forEach(function(e){e.addEventListener('input',function(){var o=tot()-(+e.value||0),v=+e.value||0;if(v<0)v=0;if(v>100-o)v=Math.max(0,100-o);if(String(v)!==e.value&&e.value!=='')e.value=v;show()})});show()})();document.getElementById('pdf').onclick=function(){window.print()};document.getElementById('copy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(function(){b.textContent='Link copied'},function(){b.textContent='Copy it from the address bar'})};` }} />
+      <script dangerouslySetInnerHTML={{ __html: `(function(){var ins=[].slice.call(document.querySelectorAll('.mixin')),t=document.getElementById('mixtotal');function tot(){return ins.reduce(function(a,e){return a+(+e.value||0)},0)}function show(){var s=tot();t.textContent='Now: '+Math.round(s*100)/100+'%, '+Math.max(0,Math.round((100-s)*100)/100)+'% left.';t.style.color=s>=99.995?'#0f766e':'#b45309'}ins.forEach(function(e){e.addEventListener('input',function(){var o=tot()-(+e.value||0),v=+e.value||0;if(v<0)v=0;if(v>100-o)v=Math.max(0,100-o);if(String(v)!==e.value&&e.value!=='')e.value=v;show()})});show()})();document.getElementById('pdf').onclick=function(){window.print()};document.getElementById('copy').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText((function(){var u=new URL(location.href);u.searchParams.delete('rc');u.searchParams.delete('view');return u.href})()):Promise.reject()).then(function(){b.textContent='Link copied'},function(){b.textContent='Copy it from the address bar'})};` }} />
 
       <section className="card"><h2>Results</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(215px,1fr))", gap: 10 }}>
